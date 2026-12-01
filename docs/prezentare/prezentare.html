@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>FUMURI – prezentarea platformei (v1.4.0)</title>
+<style>
+@font-face { font-family: "Big Shoulders Display"; src: url("../../src/assets/fonts/big-shoulders-display-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Big Shoulders Display"; src: url("../../src/assets/fonts/big-shoulders-display-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Jost"; src: url("../../src/assets/fonts/jost-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Jost"; src: url("../../src/assets/fonts/jost-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --coal: #141110; --coal-2: #1b1715; --ash: #3b3532; --smoke: #a39a90; --bone: #f3eadb; --dim: #d4cabb; --ember: #c41f10; --hot: #ff8d78; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Jost", system-ui, sans-serif; color: var(--bone); background: var(--coal); font-size: 19px; line-height: 1.45; }
+.slide { width: 1280px; height: 720px; padding: 56px 64px 54px; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: var(--coal); display: flex; flex-direction: column; }
+.slide:last-child { page-break-after: auto; break-after: auto; }
+.slide::after { content: attr(data-n) " · FUMURI – platforma de comenzi · v1.4.0"; position: absolute; left: 64px; bottom: 22px; font-size: 12px; letter-spacing: 0.04em; color: var(--smoke); }
+.kicker { font-size: 14px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--hot); font-weight: 600; margin-bottom: 10px; }
+h1, h2 { font-family: "Big Shoulders Display", Impact, sans-serif; text-transform: uppercase; font-weight: 800; line-height: 1.04; letter-spacing: 0.005em; }
+h1 { font-size: 92px; }
+h2 { font-size: 50px; margin-bottom: 20px; max-width: 1000px; }
+p { color: var(--dim); }
+p + p { margin-top: 10px; }
+ul { list-style: none; display: grid; gap: 9px; }
+li { padding-left: 22px; position: relative; color: var(--dim); }
+li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 10px; height: 2px; background: var(--ember); }
+li strong, p strong { color: var(--bone); font-weight: 600; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; flex: 1; min-height: 0; align-items: start; }
+.cols--text-img { grid-template-columns: 440px 1fr; }
+.cols--img-text { grid-template-columns: 1fr 420px; }
+.shot { border: 1px solid var(--ash); border-radius: 6px; overflow: hidden; background: #000; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+.shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.shot--h { height: 448px; }
+.shots { display: grid; gap: 16px; }
+.shots--2 { grid-template-columns: 1fr 1fr; }
+.shots--3 { grid-template-columns: 1fr 1fr 1fr; }
+.shots figure { display: flex; flex-direction: column; min-height: 0; }
+.shots .shot { height: 350px; }
+figcaption { font-size: 14px; color: var(--smoke); margin-top: 8px; }
+.phone { width: 214px; height: 448px; border: 1px solid var(--ash); border-radius: 22px; overflow: hidden; background: #000; box-shadow: 0 18px 50px rgba(0,0,0,.55); flex: none; }
+.phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.row { display: flex; gap: 22px; align-items: flex-start; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 8px; }
+.stat { border-top: 2px solid var(--ember); padding-top: 14px; }
+.stat b { display: block; font-family: "Big Shoulders Display", Impact, sans-serif; font-weight: 800; font-size: 58px; line-height: 1; color: var(--bone); }
+.stat span { display: block; margin-top: 8px; font-size: 16px; color: var(--dim); }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px 34px; }
+.grid3 h3, .grid2 h3 { font-size: 20px; font-weight: 600; color: var(--bone); margin-bottom: 6px; padding-top: 12px; border-top: 2px solid var(--ember); }
+.grid3 p, .grid2 p { font-size: 16.5px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 44px; }
+.cover { justify-content: flex-end; padding-bottom: 86px; background: linear-gradient(90deg, rgba(20,17,16,.96) 0%, rgba(20,17,16,.78) 46%, rgba(20,17,16,.15) 100%), url("../../src/uploads/site/smoker-pulpa.jpg") center / cover no-repeat; }
+.cover img.logo { width: 150px; margin-bottom: auto; }
+.cover h1 { font-size: 78px; }
+.cover .kicker { max-width: none; font-size: 14px; color: var(--hot); margin-top: 0; }
+.cover p { font-size: 22px; max-width: 640px; margin-top: 14px; color: var(--bone); }
+.cover .meta { font-size: 15px; color: var(--smoke); margin-top: 26px; }
+.note { font-size: 15px; color: var(--smoke); margin-top: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 17px; }
+th { text-align: left; color: var(--smoke); font-weight: 500; font-size: 14px; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--ash); }
+td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--ash); color: var(--dim); vertical-align: top; }
+td:first-child { color: var(--bone); font-weight: 500; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<section class="slide cover" data-n="01">
+  <img class="logo" src="../../src/assets/img/logo-dark-bg.svg" alt="FUMURI">
+  <p class="kicker">Prezentarea platformei · versiunea 1.4.0</p>
+  <h1>Comenzi, precomenzi<br>și tot ce ține de ele</h1>
+  <p>Site-ul oficial al restaurantului FUMURI din Târgu Mureș: vinde platourile de sărbători, primește comenzi și rezervări și se administrează dintr-un singur loc.</p>
+  <p class="meta">restaurantfumuri.ro · dezvoltat de VITIM SRL · decembrie 2026</p>
+</section>
+
+<section class="slide" data-n="02">
+  <p class="kicker">Pe scurt</p>
+  <h2>Un site care vinde și un birou din care îl conduci</h2>
+  <div class="grid3" style="margin-top:6px">
+    <div><h3>Pentru clienți</h3><p>Pagini de campanie pentru Crăciun și Revelion, meniu, coș, alegerea zilei și a orei de ridicare, plată la ridicare sau cu cardul. Fără cont obligatoriu.</p></div>
+    <div><h3>Pentru bucătărie</h3><p>„Comenzile zilei” pe telefon sau tabletă, lista de producție pe zi și pe intervale, capacitate controlată ca să nu se strângă prea multe comenzi la aceeași oră.</p></div>
+    <div><h3>Pentru proprietar</h3><p>FUMURI Control Center: produse, prețuri, campanii, promoții, clienți, plăți, texte, emailuri, backup și actualizări – în română, fără programator.</p></div>
+    <div><h3>Mai mult decât comenzi</h3><p>Rezervări de mese și evenimente, cereri de catering cu ofertă, program de fidelitate FUMURI Club, pagini de brand: Meat Atlas și Smoke Lab.</p></div>
+    <div><h3>Făcut pentru hosting obișnuit</h3><p>PHP și MySQL pe cPanel. Se instalează dintr-o arhivă ZIP în 15 minute și se actualizează tot prin ZIP, cu backup și revenire automată.</p></div>
+    <div><h3>Fără date inventate</h3><p>Meniul vine din meniul digital al restaurantului. Ce lipsea din materiale este marcat „de completat” și apare într-o listă de lucru.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-n="03">
+  <p class="kicker">Site-ul public</p>
+  <h2>Prima pagină: foc, fum și un singur îndemn – comandă</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="shot shot--h" style="flex:1"><img src="../img/home.jpg" alt="Prima pagină pe desktop"></div>
+    <div class="phone"><img src="../img/m-home.jpg" alt="Prima pagină pe telefon"></div>
+    <ul style="width:330px;font-size:17.5px">
+      <li><strong>Atmosferă:</strong> fum animat și jar în antet, fără să încetinească pagina</li>
+      <li><strong>Campania activă</strong> este primul buton și primul link din meniu</li>
+      <li><strong>Telefonul</strong> restaurantului, mereu la un clic</li>
+      <li>Română, maghiară și engleză</li>
+      <li>Gândit întâi pentru telefon</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-n="04">
+  <p class="kicker">Campanii de sărbători</p>
+  <h2>„De Crăciun, noi pregătim focul. Tu aduni familia la masă.”</h2>
+  <div class="shots shots--3">
+    <figure><div class="shot"><img src="../img/craciun.jpg" alt=""></div><figcaption>Pagină proprie pentru fiecare campanie: Crăciun, Revelion</figcaption></figure>
+    <figure><div class="shot"><img src="../img/craciun-platouri.jpg" alt=""></div><figcaption>Platourile, cu compoziție, gramaj și preț</figcaption></figure>
+    <figure><div class="shot"><img src="../img/cos.jpg" alt=""></div><figcaption>Coșul se deschide pe loc, fără schimbarea paginii</figcaption></figure>
+  </div>
+  <ul style="grid-template-columns:1fr 1fr;gap:8px 40px;margin-top:18px;font-size:17px">
+    <li>Termen-limită pentru precomenzi și zile de ridicare stabilite de tine</li>
+    <li>Stoc pe platou: când se termină, platoul apare „epuizat”</li>
+    <li>Reducere automată la ridicare personală (5%), cupoane</li>
+    <li>Campaniile se pornesc și se opresc dintr-un clic</li>
+  </ul>
+</section>
+
+<section class="slide" data-n="05">
+  <p class="kicker">Finalizarea comenzii</p>
+  <h2>Clientul alege ziua și ora. Tu controlezi câte comenzi încap.</h2>
+  <div class="cols cols--img-text">
+    <div class="row" style="height:448px">
+      <div class="shot shot--h" style="flex:1"><img src="../img/checkout.jpg" alt="Pagina de finalizare a comenzii"></div>
+      <div class="phone"><img src="../img/m-checkout.jpg" alt=""></div>
+    </div>
+    <ul style="font-size:17.5px">
+      <li><strong>Intervale orare</strong> cu număr maxim de comenzi; cele pline nu mai pot fi alese</li>
+      <li><strong>Plată la ridicare</strong> sau <strong>cu cardul</strong> (Stripe), integral ori avans</li>
+      <li>Locul se ține rezervat cât durează plata; dacă plata nu se face, se eliberează singur</li>
+      <li>Două comenzi trimise în aceeași secundă nu pot ocupa același ultim loc</li>
+      <li>Confirmare pe email pentru client și pentru restaurant</li>
+      <li>Clientul își urmărește comanda dintr-un link propriu</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-n="06">
+  <p class="kicker">Mai mult decât platouri</p>
+  <h2>Rezervări, catering și paginile care spun povestea</h2>
+  <div class="shots shots--3">
+    <figure><div class="shot"><img src="../img/rezervari.jpg" alt=""></div><figcaption><strong style="color:var(--bone)">Rezervări</strong> de mese și evenimente, cu confirmare</figcaption></figure>
+    <figure><div class="shot"><img src="../img/catering.jpg" alt=""></div><figcaption><strong style="color:var(--bone)">Catering</strong>: clientul își compune meniul, tu trimiți oferta</figcaption></figure>
+    <figure><div class="shot"><img src="../img/atlas.jpg" alt=""></div><figcaption><strong style="color:var(--bone)">Meat Atlas</strong>: ilustrație interactivă a bucăților de vită</figcaption></figure>
+  </div>
+  <p class="note" style="font-size:16.5px;color:var(--dim);margin-top:18px">Fiecare modul se pornește separat din Control Center. Cât timp este oprit, nu apare nici în meniu, nici în Google.</p>
+</section>
+
+<section class="slide" data-n="07">
+  <p class="kicker">FUMURI Club · nou în 1.4.0</p>
+  <h2>Clienții care revin primesc ceva înapoi</h2>
+  <div class="cols cols--img-text">
+    <div class="row" style="height:448px">
+      <div class="shot shot--h" style="flex:1"><img src="../img/club-cont.jpg" alt="Contul unui membru FUMURI Club"></div>
+      <div class="phone"><img src="../img/m-club.jpg" alt=""></div>
+    </div>
+    <ul style="font-size:17.5px">
+      <li><strong>Puncte</strong> pentru fiecare comandă finalizată</li>
+      <li><strong>Niveluri</strong> – Jar, Flacără, Foc mare – cu cashback opțional</li>
+      <li><strong>Portofel</strong> folosit direct la plată</li>
+      <li><strong>Recompense</strong>: puncte schimbate pe cupoane</li>
+      <li><strong>Carduri cadou</strong> emise de restaurant</li>
+      <li><strong>Recomandări</strong> între prieteni</li>
+      <li>Cont fără parolă: intrare cu link pe email</li>
+      <li>Toate valorile le stabilești tu; clubul pornește oprit</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-n="08">
+  <p class="kicker">FUMURI Control Center</p>
+  <h2>Ziua de lucru, dintr-o privire</h2>
+  <div class="shots shots--3">
+    <figure><div class="shot"><img src="../img/a-panou.jpg" alt=""></div><figcaption>Panou: comenzi noi, încasări, ce mai este de făcut înainte de lansare</figcaption></figure>
+    <figure><div class="shot"><img src="../img/a-comenzi.jpg" alt=""></div><figcaption>Comenzi: căutare, filtre, export CSV</figcaption></figure>
+    <figure><div class="shot"><img src="../img/a-comanda.jpg" alt=""></div><figcaption>Fișa comenzii: status, încasări, note, istoric</figcaption></figure>
+  </div>
+  <ul style="grid-template-columns:1fr 1fr;gap:8px 40px;margin-top:18px;font-size:17px">
+    <li>Patru roluri: proprietar, manager, marketing, personal</li>
+    <li>Autentificare în doi pași și jurnal cu cine ce a modificat</li>
+  </ul>
+</section>
+
+<section class="slide" data-n="09">
+  <p class="kicker">Pentru bucătărie și predare</p>
+  <h2>Ce pregătim, pentru ce oră, cât a rămas liber</h2>
+  <div class="row" style="flex:1;min-height:0">
+    <div class="phone"><img src="../img/m-a-azi.jpg" alt="Comenzile zilei pe telefon"></div>
+    <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <figure><div class="shot" style="height:300px"><img src="../img/a-productie.jpg" alt=""></div><figcaption>Lista de producție: total pe produs și pe intervale, gata de tipărit</figcaption></figure>
+      <figure><div class="shot" style="height:300px"><img src="../img/a-capacitate.jpg" alt=""></div><figcaption>Capacitate: locuri pe interval, zile sau ore blocate</figcaption></figure>
+      <p style="grid-column:1 / -1;font-size:17px"><strong>Comenzile zilei</strong> (stânga) este ecranul personalului: comenzile grupate pe ore, cu un singur buton pentru pasul următor – „Începe pregătirea”, „Gata”, „Predată”. La „Gata”, clientul primește email.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-n="10">
+  <p class="kicker">Catalog și vânzări</p>
+  <h2>Schimbi un preț sau pornești o promoție în câteva secunde</h2>
+  <div class="shots shots--3">
+    <figure><div class="shot"><img src="../img/a-produse.jpg" alt=""></div><figcaption>Produse: preț, gramaj, ingrediente, alergeni, fotografii, stoc</figcaption></figure>
+    <figure><div class="shot"><img src="../img/a-campanii.jpg" alt=""></div><figcaption>Campanii: perioadă, zile de ridicare, produse, stoc pe platou</figcaption></figure>
+    <figure><div class="shot"><img src="../img/a-club-setari.jpg" alt=""></div><figcaption>FUMURI Club: puncte, niveluri, recompense, carduri cadou</figcaption></figure>
+  </div>
+  <ul style="grid-template-columns:1fr 1fr;gap:8px 40px;margin-top:18px;font-size:17px">
+    <li>Cupoane cu limită de utilizări, perioadă, comandă minimă, excluderi</li>
+    <li>Texte, pagini, emailuri și traduceri editabile fără programator</li>
+  </ul>
+</section>
+
+<section class="slide" data-n="11">
+  <p class="kicker">Mentenanță · nou în 1.4.0</p>
+  <h2>Site-ul îți spune singur dacă ceva nu este în regulă</h2>
+  <div class="cols cols--img-text">
+    <div class="shot shot--h"><img src="../img/a-mentenanta.jpg" alt="Modulul Mentenanță"></div>
+    <ul style="font-size:17.5px">
+      <li><strong>Verificări</strong>: cron, backup, spațiu, erori, email – cu ce ai de făcut la fiecare</li>
+      <li><strong>Mod de mentenanță</strong> cu mesajul tău; tu vezi site-ul în continuare</li>
+      <li><strong>Backup automat</strong>, zilnic sau săptămânal</li>
+      <li><strong>Unelte</strong>: curățenie, recalculare capacitate, optimizare</li>
+      <li><strong>Jurnale</strong> citite direct din browser</li>
+      <li><strong>Actualizări prin ZIP</strong>, semnate; la eroare, revenire automată la versiunea anterioară</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide" data-n="12">
+  <p class="kicker">Calitate verificată</p>
+  <h2>Auditul versiunii 1.4.0, în cifre</h2>
+  <div class="stats">
+    <div class="stat"><b>483</b><span>teste automate, toate trecute</span></div>
+    <div class="stat"><b>0</b><span>linkuri rupte din 464 verificate</span></div>
+    <div class="stat"><b>100</b><span>Lighthouse: accesibilitate, bune practici, SEO</span></div>
+    <div class="stat"><b>0</b><span>vulnerabilități cunoscute în dependențe</span></div>
+  </div>
+  <div class="grid2" style="margin-top:34px">
+    <div><h3>Ce s-a probat</h3><p>Instalare din arhivă, actualizare reală în lanț de la 1.0.0 la 1.4.0 cu păstrarea datelor, comenzi simultane, plăți duplicate și întârziate, afișare pe 4 lățimi de ecran, accesibilitate WCAG A și AA, revizuire independentă de securitate.</p></div>
+    <div><h3>Ce a ieșit</h3><p>21 de probleme mici și medii, toate corectate și acoperite de teste. Nicio problemă gravă. Detalii în raportul de audit.</p></div>
+  </div>
+  <p class="note">Performanța Lighthouse pe mobil, măsurată local: 80–100 în funcție de pagină. Valoarea reală se măsoară pe hosting, după instalare.</p>
+</section>
+
+<section class="slide" data-n="13">
+  <p class="kicker">Până la lansare</p>
+  <h2>Ce mai trebuie – de la restaurant și pe server</h2>
+  <div class="grid2">
+    <div>
+      <h3>De la restaurant</h3>
+      <ul style="font-size:17px;margin-top:6px">
+        <li><strong>Platourile de Crăciun și de Revelion</strong>: compoziție, gramaj, preț, fotografii</li>
+        <li>Termenul precomenzilor, zilele și orele de ridicare</li>
+        <li>Adresa, programul, datele firmei</li>
+        <li>Alergenii preparatelor</li>
+        <li>Textele juridice verificate de un consilier</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Pe serverul real</h3>
+      <ul style="font-size:17px;margin-top:6px">
+        <li>Instalare pe cPanel, certificat HTTPS, sarcina cron</li>
+        <li>Email prin SMTP, cu SPF și DKIM</li>
+        <li>O plată de probă cu cardul (întâi TEST, apoi LIVE)</li>
+        <li>O comandă cap-coadă de pe un telefon</li>
+        <li>Primul backup descărcat</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note" style="margin-top:22px">Lista completă, pas cu pas: „Checklist de lansare” și „Ghid de utilizare”. Aceleași puncte apar în Control Center, la „Înainte de lansare”.</p>
+</section>
+
+<section class="slide" data-n="14">
+  <p class="kicker">Livrabile</p>
+  <h2>Ce primești</h2>
+  <table>
+    <tr><th>Livrabil</th><th>Unde</th><th>Pentru ce</th></tr>
+    <tr><td>Arhiva de instalare</td><td>dist/FUMURI-v1.4.0-install.zip</td><td>instalare nouă pe cPanel</td></tr>
+    <tr><td>Pachet de actualizare</td><td>dist/FUMURI-v1.4.0-update.zip</td><td>trecerea de la 1.3.0, din Control Center → Actualizări</td></tr>
+    <tr><td>Ghid de utilizare</td><td>docs/FUMURI-ghid-de-utilizare.pdf</td><td>clienți, personal, administrare – cap-coadă</td></tr>
+    <tr><td>Instalare pe cPanel</td><td>docs/instalare-cpanel.md</td><td>pașii de instalare și verificare</td></tr>
+    <tr><td>Checklist de lansare</td><td>docs/checklist-lansare.md</td><td>ce se bifează înainte de lansare</td></tr>
+    <tr><td>Raport de audit și de testare</td><td>docs/raport-audit.md, docs/raport-testare.md</td><td>ce s-a verificat și cu ce rezultat</td></tr>
+    <tr><td>Documentație tehnică</td><td>docs/documentatie-tehnica.md, docs/structura-baza-de-date.md</td><td>pentru dezvoltatori</td></tr>
+    <tr><td>Cod sursă și teste</td><td>src/, frontend/, tests/, tools/</td><td>întreținere și dezvoltare</td></tr>
+  </table>
+  <p class="note" style="margin-top:20px">Contact restaurant: +40749841894 · office@restaurantfumuri.ro</p>
+</section>
+
+</body>
+</html>

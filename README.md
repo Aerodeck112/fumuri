@@ -15,6 +15,8 @@ administrare proprie (FUMURI Control Center) cu modul de mentenanță, instalare
 | Arhiva de instalare | `dist/FUMURI-v1.4.0-install.zip` |
 | Pachete de actualizare | `dist/FUMURI-v1.1.0-update.zip` (1.0.0 → 1.1.0), `dist/FUMURI-v1.2.0-update.zip` (1.1.0 → 1.2.0), `dist/FUMURI-v1.3.0-update.zip` (1.2.0 → 1.3.0), `dist/FUMURI-v1.4.0-update.zip` (1.3.0 → 1.4.0) (se încarcă în Control Center → Actualizări) |
 | Cod sursă | `src/` (aplicația), `frontend/` (surse CSS/JS), `tools/`, `tests/` |
+| Prezentarea platformei (PDF) | [`docs/FUMURI-prezentare.pdf`](docs/FUMURI-prezentare.pdf) |
+| Ghid de utilizare cap-coadă (PDF) | [`docs/FUMURI-ghid-de-utilizare.pdf`](docs/FUMURI-ghid-de-utilizare.pdf) · sursă: [`docs/ghid-utilizare.md`](docs/ghid-utilizare.md) |
 | Instrucțiuni de instalare pe cPanel | [`docs/instalare-cpanel.md`](docs/instalare-cpanel.md) |
 | Manualul administratorului | [`docs/manual-administrator.md`](docs/manual-administrator.md) |
 | Checklist de lansare | [`docs/checklist-lansare.md`](docs/checklist-lansare.md) |
