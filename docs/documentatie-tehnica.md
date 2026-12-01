@@ -1,4 +1,4 @@
-# FUMURI – documentație tehnică (v1.0.0)
+# FUMURI – documentație tehnică (v1.1.0)
 
 Platforma oficială de comenzi și precomenzi a restaurantului FUMURI, Târgu Mureș. Dezvoltator: VITIM SRL.
 
@@ -163,7 +163,7 @@ Arhitectura este modulară: un modul nou înseamnă migrație + serviciu + contr
 | Modul planificat | Puncte de plecare existente |
 |---|---|
 | FUMURI Club (puncte, cashback, portofel, niveluri, recomandări) | tabelele `loyalty_accounts`, `loyalty_transactions`; `customers`; cârlige în `Orders::markPaid` / `changeStatus` |
-| Rezervări de mese și evenimente | modelul `slots` / `order_days` (capacitate pe interval) |
+| Rezervări de mese și evenimente | **livrat în v1.1.0**: `Services/Reservations`, tabela `reservations`, pagina `/rezervari`, Control Center → Rezervări |
 | Catering, configurator | campaniile (pagină + produse + reguli proprii), opțiunile de produs, vânzarea la kg |
 | Butcher Shop, Meat Atlas, Smoke Lab, Live Fire, FUMURI on Wheels | pagini de conținut + categorii `kind` noi; componentele vizuale din `frontend/` |
 | Carduri cadou | `coupons` (valoare fixă, o utilizare) ca bază |

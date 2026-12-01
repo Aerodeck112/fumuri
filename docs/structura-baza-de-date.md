@@ -5,7 +5,7 @@ Generat automat din baza de date (`php tools/gen-docs.php db`). Motor: InnoDB, s
 Convenții: sumele sunt în **bani** (1 leu = 100), cantitățile sunt `DECIMAL(9,3)` (permit vânzarea la kg), datele sunt în ora României.
 Schema se creează și se actualizează exclusiv prin migrații versionate (`src/app/migrations/NNNN_nume.php`).
 
-## Tabele (36)
+## Tabele (37)
 
 | Tabel | Rol |
 |---|---|
@@ -39,6 +39,7 @@ Schema se creează și se actualizează exclusiv prin migrații versionate (`src
 | [`product_option_groups`](#product_option_groups) | Ce grupuri de opțiuni are fiecare produs. |
 | [`promotions`](#promotions) | Promoții automate (ex. reducerea pentru ridicare personală). |
 | [`rate_limits`](#rate_limits) | Contoare pentru limitarea de rată (autentificare, comenzi, cupoane, formular de contact). |
+| [`reservations`](#reservations) | Rezervări de mese și cereri de evenimente (v1.1.0): zi, oră, persoane, status, date de contact. |
 | [`settings`](#settings) | Setări cheie–valoare (JSON) editabile din Control Center: datele firmei, plăți, email, SEO, tracking. Secretele (chei Stripe, parola SMTP) sunt criptate. |
 | [`slots`](#slots) | Intervale concrete pe zile, cu capacitate și contoare de rezervare (blocate cu `SELECT … FOR UPDATE` la comandă). |
 | [`slot_templates`](#slot_templates) | Programul săptămânal al intervalelor de ridicare/livrare (șablon). |
@@ -612,6 +613,30 @@ Contoare pentru limitarea de rată (autentificare, comenzi, cupoane, formular de
 | `key` | char(64) | nu |  | PRI |
 | `hits` | int(10) unsigned | nu | `0` |  |
 | `expires_at` | int(10) unsigned | nu |  | MUL |
+
+## reservations
+
+Rezervări de mese și cereri de evenimente (v1.1.0): zi, oră, persoane, status, date de contact.
+
+| Coloană | Tip | Null | Implicit | Cheie |
+|---|---|---|---|---|
+| `id` | int(10) unsigned | nu |  | PRI auto_increment |
+| `token` | char(40) | nu |  | UNI |
+| `kind` | varchar(10) | nu | `table` |  |
+| `event_type` | varchar(30) | da |  |  |
+| `day` | date | nu |  | MUL |
+| `time` | time | nu |  |  |
+| `guests` | smallint(5) unsigned | nu |  |  |
+| `status` | varchar(12) | nu | `new` | MUL |
+| `customer_name` | varchar(150) | nu |  |  |
+| `customer_phone` | varchar(30) | nu |  |  |
+| `customer_email` | varchar(190) | nu |  | MUL |
+| `notes` | text | da |  |  |
+| `admin_note` | varchar(500) | da |  |  |
+| `locale` | varchar(5) | nu | `ro` |  |
+| `admin_id` | int(10) unsigned | da |  |  |
+| `created_at` | datetime | nu |  |  |
+| `updated_at` | datetime | da |  |  |
 
 ## settings
 

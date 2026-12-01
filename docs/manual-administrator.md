@@ -40,6 +40,15 @@ Lista completă, cu căutare (număr, nume, telefon, email) și filtre (status, 
 - **Centralizator zilnic** (din Comenzi): toate comenzile unei zile, în ordinea intervalelor, cu sume de încasat și căsuță de bifat.
 - **Exportă CSV**: comenzile filtrate, pentru Excel.
 
+### Rezervări de mese și evenimente (din v1.1.0)
+Modulul este **oprit** la instalare. Îl pornești din **Rezervări → Setări rezervări**:
+
+1. Completează **orele la care se poate rezerva** (prima și ultima oră de sosire, pe zile).
+2. Opțional: **numărul total de locuri** și **durata unei rezervări** – sistemul refuză automat cererile care nu mai încap. Fără acest număr, fiecare cerere așteaptă confirmarea ta.
+3. Bifează „Rezervările sunt active pe site”. Apare „Rezervări” în meniu și pagina `/rezervari`.
+
+Clientul alege masă (până la numărul maxim de persoane setat) sau **eveniment** (aniversare, corporate, botez, nuntă), ziua, ora și numărul de persoane. Primești email la fiecare cerere. În listă apeși **Confirmă** sau **Refuză** (poți scrie un mesaj pentru client – primește email), apoi **Au venit** / **Nu au venit**. Clientul își poate anula singur rezervarea din linkul primit. „Zile fără rezervări” blochează date anume (de exemplu 25 decembrie). Personalul restaurantului vede rezervările, dar nu poate schimba setările.
+
 ## 3. Produse, categorii, fotografii
 
 - **Produse → Produs nou**: denumire, categorie, preț (în lei), unitate (bucată, platou, porție, kg, set), gramaj, număr de persoane, ingrediente (separate prin virgulă), fotografie.

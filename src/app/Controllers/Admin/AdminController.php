@@ -22,6 +22,7 @@ abstract class AdminController
             ['Comenzi', 'comenzi', 'orders'],
             ['Comenzile zilei', 'azi', 'staff'],
             ['Listă de producție', 'comenzi/productie', 'orders'],
+            ['Rezervări', 'rezervari', 'reservations'],
             ['Capacitate și intervale', 'capacitate', 'schedule'],
         ],
         'Catalog' => [

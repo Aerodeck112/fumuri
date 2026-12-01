@@ -661,6 +661,11 @@ label { font-weight: 500; }
 .error-page p { margin-top: 1rem; color: var(--bone-dim); }
 .error-page__actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 2rem !important; }
 
+.res-photo { border-radius: var(--radius); overflow: hidden; margin-bottom: 1.6rem; }
+.res-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.contact__form .choices { margin-bottom: 0.4rem; }
+.contact__form .check { margin: 1rem 0 0.4rem; }
+
 /* ---------- Subsol ---------- */
 .site-footer { position: relative; background: #0d0b0a; padding: clamp(3rem, 7vw, 6rem) 0 1.5rem; }
 .site-footer__ember { position: absolute; inset: 0 0 auto 0; height: 2px; background: linear-gradient(90deg, transparent, var(--ember) 20%, var(--glow) 50%, var(--ember) 80%, transparent); }

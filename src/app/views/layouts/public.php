@@ -105,6 +105,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElem
         <li><a class="site-nav__hot" href="<?= e(url('/' . $nc['slug'] . '/')) ?>"><?= e(t('nav.campaign.' . $nc['theme']) !== 'nav.campaign.' . $nc['theme'] ? t('nav.campaign.' . $nc['theme']) : $nc['name']) ?></a></li>
         <?php endforeach; ?>
         <li><a href="<?= e(url('/meniu')) ?>"><?= e(t('nav.menu')) ?></a></li>
+        <?php if (\Fumuri\Services\Reservations::enabled()): ?><li><a href="<?= e(url('/rezervari')) ?>"><?= e(t('nav.reservations')) ?></a></li><?php endif; ?>
         <li><a href="<?= e(url('/contact')) ?>"><?= e(t('nav.contact')) ?></a></li>
         <?php if (count($enabledLocales) > 1): ?>
         <li class="site-nav__langs">

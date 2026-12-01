@@ -1,12 +1,12 @@
-# Raport de testare FUMURI v1.0.0
+# Raport de testare FUMURI v1.1.0
 
-Data rulării: 01.12.2026 20:30  
+Data rulării: 01.12.2026 20:41  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 10 s)
+Comandă: `php tests/run.php` (durată: 10.6 s)
 
 ## Rezultat
 
-**302 verificări reușite, 0 eșuate.**
+**327 verificări reușite, 0 eșuate.**
 
 Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
 
@@ -20,12 +20,13 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 6. Comenzi simultane (concurență) | 9 | 0 |
 | 7. Plăți online (Stripe Checkout simulat) | 28 | 0 |
 | 8. Administrare: acces, roluri, statusuri | 39 | 0 |
-| 9. Toate paginile de administrare | 33 | 0 |
+| 9. Toate paginile de administrare | 34 | 0 |
 | 10. Încărcarea fișierelor | 5 | 0 |
 | 11. Backup și restaurare | 5 | 0 |
 | 12. Actualizări prin ZIP | 29 | 0 |
 | 13. Instalare din arhiva ZIP | 18 | 0 |
 | 14. Module de administrare: salvări și validări | 38 | 0 |
+| 15. Rezervări de mese și evenimente | 24 | 0 |
 
 ## 1. Pagini publice și protecția fișierelor
 
@@ -241,6 +242,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Control Center: /campanii se încarcă fără erori
 - ✅ Control Center: /campanii/nou se încarcă fără erori
 - ✅ Control Center: /promotii se încarcă fără erori
+- ✅ Control Center: /rezervari se încarcă fără erori
 - ✅ Control Center: /clienti se încarcă fără erori
 - ✅ Control Center: /plati se încarcă fără erori
 - ✅ Control Center: /pagini se încarcă fără erori
@@ -279,7 +281,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 
 ## 12. Actualizări prin ZIP
 
-- ✅ Pachetul de actualizare 1.0.1 a fost construit și semnat
+- ✅ Pachetul de actualizare 1.1.1 a fost construit și semnat
 - ✅ Pachetul conține doar fișierele modificate (3)
 - ✅ Fișier modificat după semnare → respins (integritate SHA-256)
 - ✅ Manifest modificat → semnătură invalidă → respins
@@ -294,7 +296,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Pachetul modificat încărcat prin Control Center este respins și șters
 - ✅ Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare
 - ✅ Fără parola administratorului, actualizarea nu pornește
-- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.0.1
+- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.1.1
 - ✅ Migrația din pachet a fost rulată
 - ✅ Fișierele eliminate din noua versiune sunt șterse
 - ✅ Comenzile, prețurile, fotografiile și configurația NU au fost modificate de actualizare
@@ -370,6 +372,33 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Limbi: /en/meniu răspunde în engleză
 - ✅ Limbi: o limbă dezactivată nu mai este publică
 - ✅ Campania dezactivată dispare de pe site (pagină, meniu, prima pagină)
+
+## 15. Rezervări de mese și evenimente
+
+- ✅ Modulul de rezervări este oprit implicit (pagina nu există până la activare)
+- ✅ Cât timp este oprit, „Rezervări” nu apare în meniu
+- ✅ Activarea fără program de rezervări este refuzată
+- ✅ După activare: pagina /rezervari și linkul din meniu sunt publice
+- ✅ Rezervările apar în sitemap și în datele structurate
+- ✅ Cereri invalide (oră în afara programului, zi blocată, prea departe, prea multe persoane, telefon greșit, fără acord) → refuzate
+- ✅ Cerere de rezervare trimisă de pe alt site → 403
+- ✅ Cererea validă este înregistrată „în așteptare”
+- ✅ Clientul și restaurantul primesc email
+- ✅ Pagina rezervării afișează mesajul clientului escapat
+- ✅ Aceeași persoană nu poate trimite de două ori aceeași rezervare
+- ✅ Cererea de eveniment (60 de persoane, botez) este înregistrată
+- ✅ Rezervările apar în Control Center (date escapate)
+- ✅ Confirmarea din administrare trimite email clientului
+- ✅ Tranziție de status nepermisă → refuzată
+- ✅ Personalul vede rezervările, dar nu și setările
+- ✅ Personalul nu poate modifica setările rezervărilor
+- ✅ Clientul își poate anula rezervarea din linkul primit
+- ✅ Cererile în masă de la aceeași adresă IP sunt limitate
+- ✅ Cu locuri disponibile și confirmare automată, rezervarea este confirmată pe loc
+- ✅ Capacitate 10 locuri: a doua rezervare de 6 persoane în același interval este refuzată
+- ✅ Rezervările care încap (4 persoane) sau sunt la altă oră (prânz) sunt acceptate
+- ✅ 8 cereri simultane de câte 4 persoane pentru 10 locuri → exact 2 acceptate (fără suprarezervare)
+- ✅ Dezactivarea modulului ascunde din nou pagina
 
 ## Ce NU acoperă testele automate
 

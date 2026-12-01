@@ -129,7 +129,51 @@ function forms() {
   });
 }
 
+// Rezervari: orele disponibile depind de ziua aleasa; tipul (masa / eveniment) schimba campurile.
+function reservations() {
+  const form = document.querySelector('[data-reservation]');
+  const data = document.querySelector('[data-res-calendar]');
+  if (!form || !data) return;
+  let cal = {};
+  try { cal = JSON.parse(data.textContent); } catch { return; }
+  const day = form.querySelector('[data-res-day]');
+  const time = form.querySelector('[data-res-time]');
+  const fill = () => {
+    const keep = time.value || time.dataset.selected;
+    time.innerHTML = '';
+    (cal[day.value] || []).forEach((tm) => {
+      const o = document.createElement('option');
+      o.textContent = tm;
+      if (tm === keep) o.selected = true;
+      time.appendChild(o);
+    });
+  };
+  day.addEventListener('change', fill);
+  const guests = form.querySelector('[data-res-guests]');
+  const kind = () => (form.querySelector('[data-res-kind]:checked') || { value: 'table' }).value;
+  const sync = () => {
+    const ev = kind() === 'event';
+    const box = form.querySelector('[data-res-event]');
+    if (box) box.hidden = !ev;
+    const hint = form.querySelector('[data-res-guests-hint]');
+    if (hint) hint.hidden = ev;
+    guests.max = ev ? 1000 : guests.dataset.max;
+  };
+  form.querySelectorAll('[data-res-kind]').forEach((r) => r.addEventListener('change', sync));
+  sync();
+}
+
+// Confirmare inaintea actiunilor ireversibile: <form data-confirm="Mesaj">
+function confirms() {
+  document.addEventListener('submit', (e) => {
+    const f = e.target.closest('form[data-confirm]');
+    if (f && !window.confirm(f.dataset.confirm)) e.preventDefault();
+  }, true);
+}
+
 export function initUi() {
+  reservations();
+  confirms();
   header();
   nav();
   catNav();

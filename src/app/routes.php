@@ -30,6 +30,11 @@ return static function (Router $r): void {
     $r->get('/plata/anulata', [C\CheckoutController::class, 'payCancelled']);
     $r->post('/webhooks/stripe', [C\WebhookController::class, 'stripe'], ['nocsrf']);
 
+    $r->get('/rezervari', [C\ReservationController::class, 'show']);
+    $r->post('/rezervari', [C\ReservationController::class, 'store'], ['api']);
+    $r->get('/rezervari/{token:[a-f0-9]{40}}', [C\ReservationController::class, 'view']);
+    $r->post('/rezervari/{token:[a-f0-9]{40}}/anuleaza', [C\ReservationController::class, 'cancel'], ['api']);
+
     $r->get('/sitemap.xml', [C\SystemController::class, 'sitemap']);
     $r->get('/robots.txt', [C\SystemController::class, 'robots']);
     $r->get('/feed/google-merchant.xml', [C\SystemController::class, 'merchantFeed']);
@@ -64,6 +69,10 @@ return static function (Router $r): void {
             $r->post('/comenzi/{id:\d+}/nota', [A\OrdersController::class, 'note']);
             $r->post('/comenzi/{id:\d+}/retrimite', [A\OrdersController::class, 'resend']);
         });
+        // Rezervari de mese si evenimente
+        $r->get('/rezervari', [A\ReservationsController::class, 'index'], ['perm:reservations']);
+        $r->post('/rezervari/setari', [A\ReservationsController::class, 'settings'], ['perm:reservations']);
+        $r->post('/rezervari/{id:\d+}/status', [A\ReservationsController::class, 'status'], ['perm:reservations']);
         // Interfata simplificata pentru personal
         $r->get('/azi', [A\StaffController::class, 'index'], ['perm:staff']);
         $r->post('/azi/{id:\d+}/status', [A\StaffController::class, 'status'], ['perm:staff']);

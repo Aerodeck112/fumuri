@@ -66,6 +66,7 @@ $hasTracking = Settings::get('tracking.gtm_id') || Settings::get('tracking.ga4_i
         <li><a href="<?= e(url('/' . $c['slug'] . '/')) ?>"><?= e($c['name']) ?></a></li>
         <?php endforeach; ?>
         <li><a href="<?= e(url('/meniu')) ?>"><?= e(t('nav.menu')) ?></a></li>
+        <?php if (\Fumuri\Services\Reservations::enabled()): ?><li><a href="<?= e(url('/rezervari')) ?>"><?= e(t('nav.reservations')) ?></a></li><?php endif; ?>
         <li><a href="<?= e(url('/contact')) ?>"><?= e(t('nav.contact')) ?></a></li>
       </ul>
     </nav>

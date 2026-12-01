@@ -511,6 +511,31 @@ CREATE TABLE `rate_limits` (
   KEY `idx_rl_exp` (`expires_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `reservations` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `token` char(40) NOT NULL,
+  `kind` varchar(10) NOT NULL DEFAULT 'table',
+  `event_type` varchar(30) DEFAULT NULL,
+  `day` date NOT NULL,
+  `time` time NOT NULL,
+  `guests` smallint(5) unsigned NOT NULL,
+  `status` varchar(12) NOT NULL DEFAULT 'new',
+  `customer_name` varchar(150) NOT NULL,
+  `customer_phone` varchar(30) NOT NULL,
+  `customer_email` varchar(190) NOT NULL,
+  `notes` text DEFAULT NULL,
+  `admin_note` varchar(500) DEFAULT NULL,
+  `locale` varchar(5) NOT NULL DEFAULT 'ro',
+  `admin_id` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `token` (`token`),
+  KEY `idx_res_day` (`day`,`time`),
+  KEY `idx_res_status` (`status`,`day`),
+  KEY `idx_res_email` (`customer_email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `settings` (
   `key` varchar(120) NOT NULL,
   `value` mediumtext DEFAULT NULL,

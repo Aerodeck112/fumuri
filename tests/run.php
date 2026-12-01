@@ -889,7 +889,7 @@ $section('9. Toate paginile de administrare', static function () {
     $admin = new Client();
     $admin->login();
     $pages = ['', 'comenzi', 'azi', 'comenzi/productie', 'comenzi/centralizator', 'capacitate', 'produse', 'produse/nou', 'categorii', 'optiuni', 'fotografii', 'campanii', 'campanii/nou',
-        'promotii', 'clienti', 'plati', 'pagini', 'pagini/nou', 'continut', 'traduceri', 'emailuri', 'seo', 'marketing', 'program', 'setari', 'utilizatori', 'securitate', 'backup', 'actualizari', 'profil'];
+        'promotii', 'rezervari', 'clienti', 'plati', 'pagini', 'pagini/nou', 'continut', 'traduceri', 'emailuri', 'seo', 'marketing', 'program', 'setari', 'utilizatori', 'securitate', 'backup', 'actualizari', 'profil'];
     foreach ($pages as $p) {
         $r = $admin->get('/control' . ($p !== '' ? '/' . $p : ''));
         T::ok($r['code'] === 200 && !preg_match('/Fatal error|Warning<\/b>|Notice<\/b>|Deprecated<\/b>|Uncaught/', $r['body']), 'Control Center: /' . ($p ?: 'panou') . ' se încarcă fără erori', 'cod ' . $r['code'] . ' ' . mb_substr(strip_tags($r['body']), 0, 200));
@@ -948,11 +948,15 @@ $section('11. Backup și restaurare', static function () use ($xmas, $combo) {
 
 $section('12. Actualizări prin ZIP', static function () use ($repo) {
     resetLimits();
+    $v0 = (string)(require SITE . '/app/version.php');
+    [$va, $vb, $vc] = array_map('intval', explode('.', $v0));
+    $v1 = "$va.$vb." . ($vc + 1);
+    $v2 = "$va.$vb." . ($vc + 2);
     $next = WORK . '/next';
     sh("rm -rf $next && mkdir -p $next && rsync -a --exclude '/storage/*' --exclude '/uploads/*' " . SITE . "/ $next/");
-    file_put_contents($next . '/app/version.php', "<?php\nreturn '1.0.1';\n");
-    file_put_contents($next . '/app/migrations/0004_test_update.php', "<?php\nreturn static function (\\Fumuri\\Core\\Db \$db): void { \\Fumuri\\Core\\Settings::setDefault('test.update_marker', 'ok'); };\n");
-    file_put_contents($next . '/app/views/public/error.php', file_get_contents($next . '/app/views/public/error.php') . "\n<!-- v1.0.1 -->\n");
+    file_put_contents($next . '/app/version.php', "<?php\nreturn '$v1';\n");
+    file_put_contents($next . '/app/migrations/9001_test_update.php', "<?php\nreturn static function (\\Fumuri\\Core\\Db \$db): void { \\Fumuri\\Core\\Settings::setDefault('test.update_marker', 'ok'); };\n");
+    file_put_contents($next . '/app/views/public/error.php', file_get_contents($next . '/app/views/public/error.php') . "\n<!-- next -->\n");
     @unlink($next . '/app/lang/en.php');
     $installZip = WORK . '/base-install.zip';
     sh('php ' . escapeshellarg($repo . '/tools/build-release.php') . ' install --src=' . SITE . ' --dist=' . WORK . '/dist0');
@@ -961,12 +965,12 @@ $section('12. Actualizări prin ZIP', static function () use ($repo) {
     @mkdir(WORK . '/dist1');
     $pkg = WORK . '/dist1/update-ok.zip';
     $log = $build($pkg);
-    T::ok(is_file($pkg), 'Pachetul de actualizare 1.0.1 a fost construit și semnat', $log);
+    T::ok(is_file($pkg), 'Pachetul de actualizare ' . $v1 . ' a fost construit și semnat', $log);
     $z = new ZipArchive();
     $z->open($pkg);
     $manifest = json_decode((string)$z->getFromName('manifest.json'), true);
     $z->close();
-    T::ok(count($manifest['files']) <= 6 && isset($manifest['files']['app/version.php'], $manifest['files']['app/migrations/0004_test_update.php']), 'Pachetul conține doar fișierele modificate (' . count($manifest['files']) . ')');
+    T::ok(count($manifest['files']) <= 6 && isset($manifest['files']['app/version.php'], $manifest['files']['app/migrations/9001_test_update.php']), 'Pachetul conține doar fișierele modificate (' . count($manifest['files']) . ')');
 
     $U = '\Fumuri\Services\Updater';
     // 1) pachet modificat dupa semnare
@@ -1001,7 +1005,7 @@ $section('12. Actualizări prin ZIP', static function () use ($repo) {
         $path = WORK . '/dist1/evil-' . bin2hex(random_bytes(4)) . '.zip';
         $z = new ZipArchive();
         $z->open($path, ZipArchive::CREATE);
-        $manifest = ['name' => 'fumuri', 'version' => '1.0.2', 'min_version' => '1.0.0', 'created_at' => date('c'), 'files' => [], 'delete' => []];
+        $manifest = ['name' => 'fumuri', 'version' => '99.0.0', 'min_version' => '1.0.0', 'created_at' => date('c'), 'files' => [], 'delete' => []];
         foreach ($files as $rel => $content) {
             $manifest['files'][$rel] = hash('sha256', $content);
             $z->addFromString('files/' . $rel, $content);
@@ -1035,27 +1039,27 @@ $section('12. Actualizări prin ZIP', static function () use ($repo) {
     $page = $admin->get('/control/actualizari');
     $ch = curl_init(BASE . '/control/actualizari/incarca');
     curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_POST => true, CURLOPT_COOKIEFILE => $admin->jar, CURLOPT_COOKIEJAR => $admin->jar,
-        CURLOPT_HTTPHEADER => ['Origin: ' . BASE], CURLOPT_POSTFIELDS => ['_csrf' => Client::csrf($page['body']), 'package' => new CURLFile($tampered, 'application/zip', 'FUMURI-v1.0.1-update.zip')]]);
+        CURLOPT_HTTPHEADER => ['Origin: ' . BASE], CURLOPT_POSTFIELDS => ['_csrf' => Client::csrf($page['body']), 'package' => new CURLFile($tampered, 'application/zip', 'FUMURI-update.zip')]]);
     curl_exec($ch);
     curl_close($ch);
     T::ok(!is_file(SITE . '/storage/updates/pending.zip'), 'Pachetul modificat încărcat prin Control Center este respins și șters');
     $page = $admin->get('/control/actualizari');
     $ch = curl_init(BASE . '/control/actualizari/incarca');
     curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_POST => true, CURLOPT_COOKIEFILE => $admin->jar, CURLOPT_COOKIEJAR => $admin->jar,
-        CURLOPT_HTTPHEADER => ['Origin: ' . BASE], CURLOPT_POSTFIELDS => ['_csrf' => Client::csrf($page['body']), 'package' => new CURLFile($pkg, 'application/zip', 'FUMURI-v1.0.1-update.zip')]]);
+        CURLOPT_HTTPHEADER => ['Origin: ' . BASE], CURLOPT_POSTFIELDS => ['_csrf' => Client::csrf($page['body']), 'package' => new CURLFile($pkg, 'application/zip', 'FUMURI-update.zip')]]);
     curl_exec($ch);
     curl_close($ch);
     $page = $admin->get('/control/actualizari');
-    T::ok(is_file(SITE . '/storage/updates/pending.zip') && str_contains($page['body'], 'Actualizare pregătită: versiunea 1.0.1') && str_contains($page['body'], 'Test actualizare'), 'Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare');
+    T::ok(is_file(SITE . '/storage/updates/pending.zip') && str_contains($page['body'], 'Actualizare pregătită: versiunea ' . $v1) && str_contains($page['body'], 'Test actualizare'), 'Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare');
     $ordersBefore = (int)val('SELECT COUNT(*) FROM orders');
     $priceBefore = (int)val("SELECT price_cents FROM products WHERE slug = 'southern-combo'");
     $uploadsBefore = count(glob(SITE . '/uploads/catalog/*'));
     $configBefore = md5_file(SITE . '/storage/config.php');
     $r = $admin->adminPost('/control/actualizari/aplica', ['current' => 'parola-gresita'], '/control/actualizari');
-    T::ok((string)(require SITE . '/app/version.php') === '1.0.0' || trim(sh('php -r ' . escapeshellarg('echo require "' . SITE . '/app/version.php";'))) === '1.0.0', 'Fără parola administratorului, actualizarea nu pornește');
+    T::ok((string)(require SITE . '/app/version.php') === $v0 || trim(sh('php -r ' . escapeshellarg('echo require "' . SITE . '/app/version.php";'))) === $v0, 'Fără parola administratorului, actualizarea nu pornește');
     $r = $admin->adminPost('/control/actualizari/aplica', ['current' => ADMIN_PASS], '/control/actualizari');
     $ver = trim(sh('php -r ' . escapeshellarg('echo require "' . SITE . '/app/version.php";')));
-    T::eq($ver, '1.0.1', 'Actualizarea a fost aplicată: versiunea instalată este 1.0.1');
+    T::eq($ver, $v1, 'Actualizarea a fost aplicată: versiunea instalată este ' . $v1);
     T::eq(json_decode((string)val("SELECT `value` FROM settings WHERE `key` = 'test.update_marker'")), 'ok', 'Migrația din pachet a fost rulată');
     T::ok(!is_file(SITE . '/app/lang/en.php') || !isset($manifest['delete'][0]), 'Fișierele eliminate din noua versiune sunt șterse');
     T::ok((int)val('SELECT COUNT(*) FROM orders') === $ordersBefore && (int)val("SELECT price_cents FROM products WHERE slug = 'southern-combo'") === $priceBefore && count(glob(SITE . '/uploads/catalog/*')) === $uploadsBefore && md5_file(SITE . '/storage/config.php') === $configBefore,
@@ -1072,9 +1076,9 @@ $section('12. Actualizări prin ZIP', static function () use ($repo) {
     // 7) actualizare care esueaza la migrare => revenire automata
     $bad = WORK . '/bad';
     sh("rm -rf $bad && mkdir -p $bad && rsync -a --exclude '/storage/*' --exclude '/uploads/*' " . SITE . "/ $bad/");
-    file_put_contents($bad . '/app/version.php', "<?php\nreturn '1.0.2';\n");
-    file_put_contents($bad . '/app/migrations/0005_broken.php', "<?php\nreturn static function (\\Fumuri\\Core\\Db \$db): void { \$db->pdo->exec('CREATE TABLE half_done (id INT)'); \$db->pdo->exec('ALTER TABLE tabela_inexistenta ADD x INT'); };\n");
-    file_put_contents($bad . '/app/views/public/error.php', file_get_contents($bad . '/app/views/public/error.php') . "\n<!-- v1.0.2 stricat -->\n");
+    file_put_contents($bad . '/app/version.php', "<?php\nreturn '$v2';\n");
+    file_put_contents($bad . '/app/migrations/9002_broken.php', "<?php\nreturn static function (\\Fumuri\\Core\\Db \$db): void { \$db->pdo->exec('CREATE TABLE half_done (id INT)'); \$db->pdo->exec('ALTER TABLE tabela_inexistenta ADD x INT'); };\n");
+    file_put_contents($bad . '/app/views/public/error.php', file_get_contents($bad . '/app/views/public/error.php') . "\n<!-- stricat -->\n");
     sh('php ' . escapeshellarg($repo . '/tools/build-release.php') . ' install --src=' . SITE . ' --dist=' . WORK . '/dist2');
     $base2 = glob(WORK . '/dist2/*-install.zip')[0] ?? '';
     $badPkg = WORK . '/dist1/update-bad.zip';
@@ -1082,8 +1086,8 @@ $section('12. Actualizări prin ZIP', static function () use ($repo) {
     copy($badPkg, SITE . '/storage/updates/pending.zip');
     $admin->adminPost('/control/actualizari/aplica', ['current' => ADMIN_PASS], '/control/actualizari');
     $ver = trim(sh('php -r ' . escapeshellarg('echo require "' . SITE . '/app/version.php";')));
-    T::eq($ver, '1.0.1', 'Actualizare cu migrație defectă: fișierele revin la versiunea anterioară');
-    T::ok(!is_file(SITE . '/app/migrations/0005_broken.php') && !str_contains((string)file_get_contents(SITE . '/app/views/public/error.php'), 'stricat'), 'Fișierele noi sunt eliminate, cele înlocuite sunt restaurate');
+    T::eq($ver, $v1, 'Actualizare cu migrație defectă: fișierele revin la versiunea anterioară');
+    T::ok(!is_file(SITE . '/app/migrations/9002_broken.php') && !str_contains((string)file_get_contents(SITE . '/app/views/public/error.php'), 'stricat'), 'Fișierele noi sunt eliminate, cele înlocuite sunt restaurate');
     T::ok((int)val("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'half_done'") === 0 && (int)val('SELECT COUNT(*) FROM orders') === $ordersBefore, 'Baza de date este restaurată din backupul automat (modificările parțiale dispar, comenzile rămân)');
     T::ok(!is_file(SITE . '/storage/maintenance.flag') && (new Client())->get('/')['code'] === 200, 'După revenire, site-ul este din nou online');
     T::ok(val("SELECT status FROM update_log ORDER BY id DESC LIMIT 1") === 'failed', 'Eșecul este consemnat în jurnalul de actualizări');
@@ -1263,6 +1267,8 @@ $section('14. Module de administrare: salvări și validări', static function (
     T::ok((new Client())->get('/platouri-craciun/')['code'] === 404 && !str_contains((new Client())->get('/')['body'], '/platouri-craciun/'), 'Campania dezactivată dispare de pe site (pagină, meniu, prima pagină)');
     q('UPDATE campaigns SET is_active = 1 WHERE id = ?', [$xmas]);
 });
+
+require __DIR__ . '/reservations.php';
 
 // ------------------------------------------------------------------ rulare
 $start = microtime(true);

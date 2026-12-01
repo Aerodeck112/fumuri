@@ -46,6 +46,7 @@ if ($what === 'db') {
         'backups' => 'Evidența arhivelor de backup din storage/backups.',
         'update_log' => 'Jurnalul actualizărilor aplicate.',
         'migrations' => 'Migrațiile de schemă aplicate.',
+        'reservations' => 'Rezervări de mese și cereri de evenimente (v1.1.0): zi, oră, persoane, status, date de contact.',
         'loyalty_accounts' => 'Pregătire FUMURI Club (inactiv în v1.0): puncte, portofel, nivel, cod de recomandare.',
         'loyalty_transactions' => 'Pregătire FUMURI Club (inactiv în v1.0): tranzacții de puncte / cashback.',
     ];

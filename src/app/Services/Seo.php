@@ -79,7 +79,7 @@ final class Seo
             'priceRange' => '$$',
             'currenciesAccepted' => 'RON',
             'menu' => abs_url('/meniu'),
-            'acceptsReservations' => false,
+            'acceptsReservations' => Reservations::enabled(),
         ];
         if ($b['description'] !== '') {
             $data['description'] = $b['description'];
@@ -178,6 +178,9 @@ final class Seo
     {
         $db = App::db();
         $e = [['/', date('Y-m-d'), '1.0'], ['/meniu', date('Y-m-d'), '0.9'], ['/contact', null, '0.5']];
+        if (Reservations::enabled()) {
+            $e[] = ['/rezervari', null, '0.8'];
+        }
         foreach (Campaigns::visible() as $c) {
             $e[] = ['/' . $c['slug'] . '/', substr((string)($c['updated_at'] ?: $c['created_at']), 0, 10), '0.9'];
         }
