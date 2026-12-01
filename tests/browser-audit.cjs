@@ -100,6 +100,12 @@ async function crawl() {
         return { over, worst };
       });
       if (o.over > 1) report.overflow.push(`${w}px ${path}: +${o.over}px (${o.worst})`);
+      // meniul principal: pe ecranele de laptop si desktop sta pe un singur rand, fara forma compacta
+      if (w >= 1280 && ['/', '/hu', '/en', '/meniu'].includes(path)) {
+        const nav = await page.evaluate(() => ({ compact: document.documentElement.classList.contains('nav-compact'),
+          rows: new Set([...document.querySelectorAll('.site-nav > ul > li')].map((l) => Math.round(l.getBoundingClientRect().top / 6))).size }));
+        if (nav.compact || nav.rows !== 1) report.overflow.push(`${w}px ${path}: meniul nu este pe un singur rand (randuri: ${nav.rows}, compact: ${nav.compact})`);
+      }
       pagesChecked++;
       if (w === 360 || w === 1280) axePasses += await axeRun(page, `${w}px ${path}`);
     }

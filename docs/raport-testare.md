@@ -1,8 +1,8 @@
-# Raport de testare FUMURI v1.4.0
+# Raport de testare FUMURI v1.4.1
 
-Data rulării: 01.12.2026 21:39  
+Data rulării: 01.12.2026 22:00  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 12.7 s)
+Comandă: `php tests/run.php` (durată: 11.9 s)
 
 ## Rezultat
 
@@ -292,7 +292,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 
 ## 12. Actualizări prin ZIP
 
-- ✅ Pachetul de actualizare 1.4.1 a fost construit și semnat
+- ✅ Pachetul de actualizare 1.4.2 a fost construit și semnat
 - ✅ Pachetul conține doar fișierele modificate (3)
 - ✅ Fișier modificat după semnare → respins (integritate SHA-256)
 - ✅ Manifest modificat → semnătură invalidă → respins
@@ -307,7 +307,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Pachetul modificat încărcat prin Control Center este respins și șters
 - ✅ Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare
 - ✅ Fără parola administratorului, actualizarea nu pornește
-- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.4.1
+- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.4.2
 - ✅ Migrația din pachet a fost rulată
 - ✅ Fișierele eliminate din noua versiune sunt șterse
 - ✅ Comenzile, prețurile, fotografiile și configurația NU au fost modificate de actualizare

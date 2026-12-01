@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname, '..');
 const only = process.argv[2] || '';
+const version = (fs.readFileSync(path.join(root, 'src/app/version.php'), 'utf8').match(/'([\d.]+)'/) || [])[1] || '';
 
 const guideCss = `
 @font-face { font-family: "Big Shoulders Display"; src: url("../src/assets/fonts/big-shoulders-display-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
@@ -81,7 +82,7 @@ hr { border: 0; border-top: .2mm solid #ddd4c6; margin: 5mm 0; }
     const chapters = [...md.matchAll(/^# (.+)$/gm)].map((m) => m[1]);
     const toc = `<div class="toc"><h2>Cuprins</h2><ol>${chapters.map((c) => { const m = c.match(/^(\d+)\.\s*(.+)$/); return `<li><span>${m ? m[1] : ''}</span>${m ? m[2] : c}</li>`; }).join('')}</ol></div>`;
     const html = `<!doctype html><html lang="ro"><head><meta charset="utf-8"><title>${title}</title><style>${guideCss}</style></head><body>
-      <div class="cover"><img src="../src/assets/img/logo-light-bg.svg" alt="FUMURI"><div class="k">Ghid de utilizare · versiunea 1.4.0</div><h1>${title}</h1><p>${sub}</p><div class="m">${meta}</div></div>${toc}${body}</body></html>`;
+      <div class="cover"><img src="../src/assets/img/logo-light-bg.svg" alt="FUMURI"><div class="k">Ghid de utilizare · versiunea ${version}</div><h1>${title}</h1><p>${sub}</p><div class="m">${meta}</div></div>${toc}${body}</body></html>`;
     const tmp = path.join(root, 'docs/_ghid.html');
     fs.writeFileSync(tmp, html);
     const page = await browser.newPage();
@@ -89,7 +90,7 @@ hr { border: 0; border-top: .2mm solid #ddd4c6; margin: 5mm 0; }
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
     await page.pdf({ path: path.join(root, 'docs/FUMURI-ghid-de-utilizare.pdf'), format: 'A4', printBackground: true, margin: { top: '18mm', bottom: '20mm', left: '18mm', right: '18mm' }, displayHeaderFooter: true,
-      headerTemplate: '<span></span>', footerTemplate: '<div style="width:100%;font-size:8px;color:#7a7068;padding:0 18mm;display:flex;justify-content:space-between;font-family:sans-serif"><span>FUMURI – ghid de utilizare · v1.4.0</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>' });
+      headerTemplate: '<span></span>', footerTemplate: '<div style="width:100%;font-size:8px;color:#7a7068;padding:0 18mm;display:flex;justify-content:space-between;font-family:sans-serif"><span>FUMURI – ghid de utilizare · v' + version + '</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>' });
     fs.unlinkSync(tmp);
     console.log('OK docs/FUMURI-ghid-de-utilizare.pdf');
     await page.close();

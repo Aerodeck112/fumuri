@@ -1,4 +1,4 @@
-# FUMURI – documentație tehnică (v1.4.0)
+# FUMURI – documentație tehnică (v1.4.1)
 
 Platforma oficială de comenzi și precomenzi a restaurantului FUMURI, Târgu Mureș. Dezvoltator: VITIM SRL.
 

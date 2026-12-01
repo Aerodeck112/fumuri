@@ -2,6 +2,8 @@
 
 Data: 1 decembrie 2026 · Versiune auditată: 1.4.0 (arhiva `dist/FUMURI-v1.4.0-install.zip`, pachetul `dist/FUMURI-v1.4.0-update.zip`)
 
+> **Actualizare – v1.4.1.** Meniul principal al site-ului stă acum pe un singur rând pe toate ecranele de laptop și desktop (de la 1140 px lățime în sus, în română, maghiară și engleză); sub această lățime se folosește meniul compact. După modificare au fost rulate din nou suita automată (483 / 483) și auditul din browser (464 de adrese, 158 de afișări, 0 probleme; 5.048 de verificări de accesibilitate trecute), care verifică acum și că meniul este pe un singur rând. Lanțul de actualizări reale include acum și pasul 1.4.0 → 1.4.1 (42 / 42).
+
 ## Concluzie
 
 Platforma este pregătită tehnic pentru lansare. Toate verificările automate trec, nu a rămas deschisă nicio problemă găsită în audit, iar instalarea și actualizarea au fost probate cap-coadă cu arhivele reale. Auditul a găsit **21 de probleme** (niciuna gravă); toate au fost corectate în această versiune și sunt acoperite de teste.

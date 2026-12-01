@@ -62,7 +62,23 @@ function nav() {
   btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
-  window.matchMedia('(min-width: 1561px)').addEventListener('change', () => set(false));
+  window.matchMedia('(min-width: 1100px)').addEventListener('change', () => set(false));
+
+  // Meniul sta mereu pe un singur rand: daca la latimea curenta nu incape, se foloseste forma compacta.
+  const root = document.documentElement;
+  const inner = document.querySelector('.site-header__inner');
+  const fit = () => {
+    if (!inner || window.innerWidth < 1100) { root.classList.remove('nav-compact'); return; }
+    const wasOpen = menu.classList.contains('is-open');
+    root.classList.remove('nav-compact');
+    const overflows = inner.scrollWidth > inner.clientWidth + 1 || menu.getBoundingClientRect().height > inner.clientHeight;
+    root.classList.toggle('nav-compact', overflows);
+    if (wasOpen && !overflows) set(false);
+  };
+  fit();
+  let raf = 0;
+  window.addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 }
 
 // Evidentiaza categoria curenta in bara de categorii a meniului.
