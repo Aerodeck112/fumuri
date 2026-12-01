@@ -114,6 +114,9 @@ O comandă cu cardul devine „Achitată” numai după confirmarea Stripe. Dac�
 - **Marketing**: Google Tag Manager, Analytics 4, Google Ads, Meta Pixel. Scripturile se încarcă doar după acordul vizitatorului.
 - **Clienți**: lista clienților, export CSV, ștergerea datelor personale la cerere (comenzile rămân, anonimizate).
 
+### Pagini de brand (din v1.3.0)
+Site-ul are patru pagini noi: **Meat Atlas** (`/meat-atlas`, ilustrație interactivă a bucăților de vită), **Smoke Lab** (`/smoke-lab`, cum funcționează afumarea lentă), **Restaurant** (`/restaurant`) și **On Wheels** (`/on-wheels`). Sunt active implicit și apar în meniu și în subsol. Le poți ascunde din **Texte prima pagină → Pagini de brand**. Pagina Restaurant preia adresa, telefonul și programul din Setări generale; On Wheels afișează linkurile de social media dacă sunt completate.
+
 ## 9. Setări, securitate, backup, actualizări
 
 - **Setări generale**: datele restaurantului și ale firmei, rețele sociale, prefixul numărului de comandă, comenzi din meniul zilnic (implicit oprite – se comandă doar din campanii), comanda de cron.

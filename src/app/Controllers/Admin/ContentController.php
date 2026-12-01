@@ -73,4 +73,14 @@ final class ContentController extends AdminController
         }
         $this->to('continut', $changed ? 'Textele primei pagini au fost salvate.' : 'Nu ai modificat nimic.', $changed ? 'success' : 'info');
     }
+
+    /** Activarea paginilor de brand (Meat Atlas, Smoke Lab, Restaurant, On Wheels). */
+    public function brand(Request $req): never
+    {
+        foreach (array_keys(\Fumuri\Controllers\BrandController::PAGES) as $key) {
+            \Fumuri\Core\Settings::set('brand.' . $key, $req->bool($key));
+        }
+        $this->audit('content.brand_pages', 'settings');
+        $this->to('continut#brand', 'Paginile de brand au fost actualizate.');
+    }
 }

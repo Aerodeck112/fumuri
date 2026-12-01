@@ -1,12 +1,12 @@
-# Raport de testare FUMURI v1.2.0
+# Raport de testare FUMURI v1.3.0
 
-Data rulării: 01.12.2026 20:49  
+Data rulării: 01.12.2026 21:00  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 10.3 s)
+Comandă: `php tests/run.php` (durată: 11.1 s)
 
 ## Rezultat
 
-**350 verificări reușite, 0 eșuate.**
+**361 verificări reușite, 0 eșuate.**
 
 Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
 
@@ -28,6 +28,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 14. Module de administrare: salvări și validări | 38 | 0 |
 | 15. Rezervări de mese și evenimente | 24 | 0 |
 | 16. Catering: configurator și oferte | 22 | 0 |
+| 17. Meat Atlas și pagini de brand | 11 | 0 |
 
 ## 1. Pagini publice și protecția fișierelor
 
@@ -283,7 +284,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 
 ## 12. Actualizări prin ZIP
 
-- ✅ Pachetul de actualizare 1.2.1 a fost construit și semnat
+- ✅ Pachetul de actualizare 1.3.1 a fost construit și semnat
 - ✅ Pachetul conține doar fișierele modificate (3)
 - ✅ Fișier modificat după semnare → respins (integritate SHA-256)
 - ✅ Manifest modificat → semnătură invalidă → respins
@@ -298,7 +299,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Pachetul modificat încărcat prin Control Center este respins și șters
 - ✅ Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare
 - ✅ Fără parola administratorului, actualizarea nu pornește
-- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.2.1
+- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.3.1
 - ✅ Migrația din pachet a fost rulată
 - ✅ Fișierele eliminate din noua versiune sunt șterse
 - ✅ Comenzile, prețurile, fotografiile și configurația NU au fost modificate de actualizare
@@ -426,6 +427,20 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Cerere cu livrare și doar cu descrierea evenimentului (fără produse) → acceptată
 - ✅ Personalul restaurantului nu are acces la cererile de catering
 - ✅ Dezactivarea modulului ascunde din nou pagina
+
+## 17. Meat Atlas și pagini de brand
+
+- ✅ Pagina /meat-atlas se încarcă și are conținutul așteptat
+- ✅ Pagina /smoke-lab se încarcă și are conținutul așteptat
+- ✅ Pagina /restaurant se încarcă și are conținutul așteptat
+- ✅ Pagina /on-wheels se încarcă și are conținutul așteptat
+- ✅ Atlasul are 13 bucăți, fiecare cu zonă în ilustrație și fișă proprie
+- ✅ Fiecare bucată are denumire, echivalent internațional, localizare, caracter și mod de gătire; zonele duc la fișele lor
+- ✅ Ilustrația este accesibilă (zone cu etichete, navigabile din tastatură)
+- ✅ Atlasul are date structurate, URL canonic și apare în sitemap
+- ✅ Paginile de brand sunt legate din meniu și din subsol
+- ✅ Paginile dezactivate din administrare dispar de pe site și din sitemap
+- ✅ Reactivarea le face din nou publice
 
 ## Ce NU acoperă testele automate
 

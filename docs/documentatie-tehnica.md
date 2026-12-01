@@ -1,4 +1,4 @@
-# FUMURI – documentație tehnică (v1.2.0)
+# FUMURI – documentație tehnică (v1.3.0)
 
 Platforma oficială de comenzi și precomenzi a restaurantului FUMURI, Târgu Mureș. Dezvoltator: VITIM SRL.
 
@@ -165,7 +165,8 @@ Arhitectura este modulară: un modul nou înseamnă migrație + serviciu + contr
 | FUMURI Club (puncte, cashback, portofel, niveluri, recomandări) | tabelele `loyalty_accounts`, `loyalty_transactions`; `customers`; cârlige în `Orders::markPaid` / `changeStatus` |
 | Rezervări de mese și evenimente | **livrat în v1.1.0**: `Services/Reservations`, tabela `reservations`, pagina `/rezervari`, Control Center → Rezervări |
 | Catering, configurator | **livrat în v1.2.0**: `Services/Catering`, tabela `catering_requests`, coloana `products.is_catering`, pagina `/catering`, Control Center → Catering |
-| Butcher Shop, Meat Atlas, Smoke Lab, Live Fire, FUMURI on Wheels | pagini de conținut + categorii `kind` noi; componentele vizuale din `frontend/` |
+| Meat Atlas, Smoke Lab, Restaurant, On Wheels | **livrat în v1.3.0**: `BrandController`, `app/content/atlas.php` (datele bucăților), `views/public/brand/`, comutatoare `brand.*` |
+| Butcher Shop, Live Fire | pagini de conținut + categorii `kind` noi; componentele vizuale din `frontend/` |
 | Carduri cadou | `coupons` (valoare fixă, o utilizare) ca bază |
 | Marketing automatizat, CRM, rapoarte | `customers` (acord de marketing), `email_templates`, `orders`, `order_items` |
 | Livrare la domiciliu | deja implementată în flux (`delivery.enabled`, taxă, prag de gratuitate); de configurat zona |

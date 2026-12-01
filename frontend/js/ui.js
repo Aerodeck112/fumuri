@@ -62,7 +62,7 @@ function nav() {
   btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
-  window.matchMedia('(min-width: 961px)').addEventListener('change', () => set(false));
+  window.matchMedia('(min-width: 1381px)').addEventListener('change', () => set(false));
 }
 
 // Evidentiaza categoria curenta in bara de categorii a meniului.
@@ -187,6 +187,28 @@ function catering() {
   form.querySelectorAll('[data-cat-ful]').forEach((r) => r.addEventListener('change', () => { if (addr) addr.hidden = form.querySelector('[data-cat-ful]:checked').value !== 'delivery'; }));
 }
 
+// Meat Atlas: alegerea unei bucati din ilustratie sau din legenda afiseaza fisa ei.
+function atlas() {
+  const root = document.querySelector('[data-atlas]');
+  if (!root) return;
+  const select = (id, scroll) => {
+    const panel = root.querySelector(`[data-cut-panel="${CSS.escape(id)}"]`);
+    if (!panel) return;
+    root.querySelectorAll('.is-active').forEach((el) => el.classList.remove('is-active'));
+    root.querySelectorAll(`[data-cut="${CSS.escape(id)}"]`).forEach((el) => el.classList.add('is-active'));
+    panel.classList.add('is-active');
+    if (scroll && window.matchMedia('(max-width: 999px)').matches) panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+  root.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-cut]');
+    if (!a) return;
+    e.preventDefault();
+    select(a.dataset.cut, true);
+    history.replaceState(null, '', `#${a.dataset.cut}`);
+  });
+  if (window.location.hash.length > 1) select(decodeURIComponent(window.location.hash.slice(1)), false);
+}
+
 // Confirmare inaintea actiunilor ireversibile: <form data-confirm="Mesaj">
 function confirms() {
   document.addEventListener('submit', (e) => {
@@ -198,6 +220,7 @@ function confirms() {
 export function initUi() {
   reservations();
   catering();
+  atlas();
   confirms();
   header();
   nav();

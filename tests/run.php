@@ -1270,6 +1270,7 @@ $section('14. Module de administrare: salvări și validări', static function (
 
 require __DIR__ . '/reservations.php';
 require __DIR__ . '/catering.php';
+require __DIR__ . '/brand.php';
 
 // ------------------------------------------------------------------ rulare
 $start = microtime(true);

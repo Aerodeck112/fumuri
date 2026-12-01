@@ -72,6 +72,15 @@ $hasTracking = Settings::get('tracking.gtm_id') || Settings::get('tracking.ga4_i
       </ul>
     </nav>
 
+    <?php $brandOn = array_filter(\Fumuri\Controllers\BrandController::PAGES, static fn($k) => \Fumuri\Controllers\BrandController::on($k), ARRAY_FILTER_USE_KEY); if ($brandOn): ?>
+    <nav aria-label="FUMURI">
+      <h2>FUMURI</h2>
+      <ul>
+        <?php foreach ($brandOn as [$bpath, $bname]): ?><li><a href="<?= e(url($bpath)) ?>"><?= e($bname) ?></a></li><?php endforeach; ?>
+      </ul>
+    </nav>
+    <?php endif; ?>
+
     <nav aria-label="<?= e(t('footer.info')) ?>">
       <h2><?= e(t('footer.info')) ?></h2>
       <ul>

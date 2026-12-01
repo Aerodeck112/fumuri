@@ -159,8 +159,8 @@ main:focus { outline: none; }
 .brand__mark { width: 30px; height: 41px; }
 .brand__word { width: 118px; height: 20px; }
 .site-nav { margin-left: auto; }
-.site-nav ul { display: flex; align-items: center; gap: clamp(1rem, 2.2vw, 2.2rem); }
-.site-nav a { display: block; padding: 0.5rem 0; font-weight: 500; text-decoration: none; position: relative; }
+.site-nav ul { display: flex; align-items: center; gap: clamp(1rem, 1.7vw, 1.9rem); }
+.site-nav a { display: block; padding: 0.5rem 0; font-weight: 500; text-decoration: none; position: relative; white-space: nowrap; }
 .site-nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0.25rem; height: 2px; background: var(--ember-hot); transform: scaleX(0); transform-origin: left; transition: transform 0.3s var(--ease); }
 .site-nav a:hover::after, .site-nav a[aria-current]::after { transform: scaleX(1); }
 .site-nav__hot { color: #fff; }
@@ -185,7 +185,7 @@ main:focus { outline: none; }
 .nav-toggle[aria-expanded="true"] i::before { transform: translateY(7px) rotate(45deg); }
 .nav-toggle[aria-expanded="true"] i::after { transform: translateY(-7px) rotate(-45deg); }
 
-@media (max-width: 960px) {
+@media (max-width: 1380px) {
   .nav-toggle { display: block; }
   .header-phone span { display: none; }
   .header-phone { padding: 0.6rem; }
@@ -678,6 +678,59 @@ label { font-weight: 500; }
 .cat-items li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--ash); }
 .cat-items strong { display: block; font-weight: 500; line-height: 1.3; }
 .cat-items span { color: var(--smoke); font-size: var(--step--1); }
+
+/* ---------- Meat Atlas ---------- */
+.atlas { display: grid; gap: clamp(1.5rem, 4vw, 4rem); padding-bottom: var(--band); align-items: start; }
+@media (min-width: 1000px) { .atlas { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .atlas__panel { position: sticky; top: calc(var(--header-h) + 1.5rem); } }
+.atlas__map svg { width: 100%; height: auto; overflow: visible; }
+.atlas__horn { fill: var(--ash); }
+.atlas__cut path { fill: var(--anthracite); stroke: var(--coal); stroke-width: 3; stroke-linejoin: round; transition: fill 0.25s; cursor: pointer; }
+.atlas__cut text { fill: var(--bone-dim); font: 600 17px var(--font-body); text-anchor: middle; dominant-baseline: middle; pointer-events: none; transition: fill 0.25s; }
+.atlas__cut:hover path { fill: var(--ash); }
+.atlas__cut.is-active path { fill: var(--ember); }
+.atlas__cut.is-active text { fill: #fff; }
+.atlas__cut:focus-visible { outline: none; }
+.atlas__cut:focus-visible path { stroke: var(--bone); stroke-width: 4; }
+.atlas__legend { counter-reset: cut; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.2rem 1.2rem; margin-top: 1.5rem; }
+.atlas__legend li { counter-increment: cut; }
+.atlas__legend a { display: flex; gap: 0.6rem; padding: 0.45rem 0; text-decoration: none; color: var(--bone-dim); border-bottom: 1px solid var(--ash); }
+.atlas__legend a::before { content: counter(cut); min-width: 1.4rem; font-weight: 600; color: var(--smoke); font-variant-numeric: tabular-nums; }
+.atlas__legend a:hover, .atlas__legend a.is-active { color: #fff; }
+.atlas__legend a.is-active { border-bottom-color: var(--ember-hot); }
+.atlas__legend a.is-active::before { color: var(--ember-hot); }
+.cut { padding: 1.6rem 0; border-top: 2px solid var(--ember); scroll-margin-top: calc(var(--header-h) + 1rem); }
+.js .atlas__panel .cut { display: none; }
+.js .atlas__panel .cut.is-active { display: block; animation: cut-in 0.35s var(--ease); }
+@keyframes cut-in { from { opacity: 0; transform: translateY(8px); } }
+.cut__method { color: var(--glow); font-weight: 500; margin-bottom: 0.4rem; }
+.cut__intl { color: var(--smoke); margin-top: 0.3rem; }
+.cut dl { margin-top: 1.4rem; }
+.cut dt { font-size: var(--step--1); color: var(--smoke); margin-top: 1.1rem; }
+.cut dd { margin-top: 0.2rem; max-width: 56ch; }
+.atlas-notes h2:first-child { margin-top: 0; }
+.atlas-notes__small { font-size: var(--step--1); color: var(--smoke); }
+.atlas-notes .btn { margin: 1rem 0.5rem 0 0; }
+.prose .btn--primary, .prose .btn--primary:hover { color: #fff; }
+
+/* ---------- Smoke Lab si pagini de brand ---------- */
+.lab-steps { counter-reset: lab; display: grid; gap: clamp(2rem, 4vw, 3.5rem) clamp(2rem, 5vw, 5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); padding-block: clamp(1rem, 3vw, 2rem) var(--band); }
+.lab-steps > section { counter-increment: lab; border-top: 2px solid var(--ember); padding-top: 1.1rem; }
+.lab-steps > section::before { content: counter(lab); font-family: var(--font-display); font-weight: 900; font-size: var(--step-4); line-height: 0.9; color: var(--ember-hot); display: block; }
+.lab-steps h2 { font-family: var(--font-display); font-weight: 800; font-size: var(--step-2); text-transform: uppercase; line-height: 1.05; margin-top: 0.5rem; }
+.lab-steps p { color: var(--bone-dim); margin-top: 0.8rem; max-width: 58ch; }
+.lab-steps strong { color: var(--bone); font-weight: 600; }
+.temps { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+.temps th, .temps td { text-align: left; padding: 0.8rem 1rem 0.8rem 0; border-bottom: 1px solid var(--ash); vertical-align: top; }
+.temps th { font-size: var(--step--1); font-weight: 500; color: var(--smoke); }
+.temps td:first-child { font-weight: 600; color: var(--bone); }
+.temps td { color: var(--bone-dim); font-variant-numeric: tabular-nums; }
+.table-scroll { overflow-x: auto; }
+.brand-split { display: grid; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding-block: clamp(1.5rem, 4vw, 3rem); }
+@media (min-width: 900px) { .brand-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .brand-split--flip > :first-child { order: 2; } }
+.brand-split img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
+.brand-split h2 { font-family: var(--font-display); font-weight: 800; font-size: var(--step-3); text-transform: uppercase; line-height: 1.04; }
+.brand-split p { color: var(--bone-dim); margin-top: 1rem; max-width: 54ch; }
+.brand-split .btn { margin-top: 1.4rem; margin-right: 0.5rem; }
 
 /* ---------- Subsol ---------- */
 .site-footer { position: relative; background: #0d0b0a; padding: clamp(3rem, 7vw, 6rem) 0 1.5rem; }

@@ -52,3 +52,17 @@ $imgField = static function (string $name, string $label, string $current, strin
     <a class="btn" href="<?= e(admin_url('fotografii')) ?>">Încarcă fotografii noi</a>
   </div>
 </form>
+
+<section class="card" id="brand">
+  <h2>Pagini de brand</h2>
+  <p class="lead">Paginile de mai jos fac parte din site (din v1.3.0). Debifează o pagină ca să o ascunzi din meniu, din subsol și din sitemap.</p>
+  <form method="post" action="<?= e(admin_url('continut/brand')) ?>">
+    <?= csrf_field() ?>
+    <div class="form-grid">
+      <?php foreach (\Fumuri\Controllers\BrandController::PAGES as $bk => [$bpath, $bname]): ?>
+      <?= f_check($bk, 'FUMURI ' . $bname, \Fumuri\Controllers\BrandController::on($bk), $bpath) ?>
+      <?php endforeach; ?>
+    </div>
+    <div class="form-actions"><button class="btn btn--primary" type="submit">Salvează</button></div>
+  </form>
+</section>

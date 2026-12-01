@@ -35,6 +35,10 @@ return static function (Router $r): void {
     $r->get('/rezervari/{token:[a-f0-9]{40}}', [C\ReservationController::class, 'view']);
     $r->post('/rezervari/{token:[a-f0-9]{40}}/anuleaza', [C\ReservationController::class, 'cancel'], ['api']);
 
+    $r->get('/meat-atlas', [C\BrandController::class, 'atlas']);
+    $r->get('/smoke-lab', [C\BrandController::class, 'smokeLab']);
+    $r->get('/restaurant', [C\BrandController::class, 'restaurant']);
+    $r->get('/on-wheels', [C\BrandController::class, 'wheels']);
     $r->get('/catering', [C\CateringController::class, 'show']);
     $r->post('/catering', [C\CateringController::class, 'store'], ['api']);
     $r->get('/catering/{token:[a-f0-9]{40}}', [C\CateringController::class, 'view']);
@@ -156,6 +160,7 @@ return static function (Router $r): void {
             $r->get('/pagini/{id:\d+}', [A\PagesController::class, 'form']);
             $r->post('/pagini/salveaza', [A\PagesController::class, 'save']);
             $r->post('/pagini/{id:\d+}/sterge', [A\PagesController::class, 'delete']);
+            $r->post('/continut/brand', [A\ContentController::class, 'brand']);
             $r->get('/continut', [A\ContentController::class, 'index']);
             $r->post('/continut', [A\ContentController::class, 'save']);
             $r->get('/traduceri', [A\TranslationsController::class, 'index']);
