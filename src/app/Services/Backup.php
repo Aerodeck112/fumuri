@@ -29,12 +29,7 @@ final class Backup
 
     public static function maintenance(bool $on): void
     {
-        $f = App::storage('maintenance.flag');
-        if ($on) {
-            file_put_contents($f, date('c'));
-        } elseif (is_file($f)) {
-            unlink($f);
-        }
+        Maintenance::setMode($on);
     }
 
     /**

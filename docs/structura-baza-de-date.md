@@ -5,7 +5,7 @@ Generat automat din baza de date (`php tools/gen-docs.php db`). Motor: InnoDB, s
 Convenții: sumele sunt în **bani** (1 leu = 100), cantitățile sunt `DECIMAL(9,3)` (permit vânzarea la kg), datele sunt în ora României.
 Schema se creează și se actualizează exclusiv prin migrații versionate (`src/app/migrations/NNNN_nume.php`).
 
-## Tabele (38)
+## Tabele (40)
 
 | Tabel | Rol |
 |---|---|
@@ -23,8 +23,10 @@ Schema se creează și se actualizează exclusiv prin migrații versionate (`src
 | [`customers`](#customers) | Clienți (fără cont): email, nume, telefon, acord de marketing, statistici. |
 | [`email_log`](#email_log) | Jurnalul emailurilor trimise. |
 | [`email_templates`](#email_templates) | Șabloanele emailurilor tranzacționale (editabile). |
-| [`loyalty_accounts`](#loyalty_accounts) | Pregătire FUMURI Club (inactiv în v1.0): puncte, portofel, nivel, cod de recomandare. |
-| [`loyalty_transactions`](#loyalty_transactions) | Pregătire FUMURI Club (inactiv în v1.0): tranzacții de puncte / cashback. |
+| [`gift_cards`](#gift_cards) | Carduri cadou (v1.4.0): cod unic, valoare, stare (active / redeemed / void), expirare, cine l-a folosit. |
+| [`loyalty_accounts`](#loyalty_accounts) | Conturile FUMURI Club (v1.4.0): puncte, puncte din comenzi (pentru nivel), portofel, nivel, cod de recomandare, token de intrare (doar hash). |
+| [`loyalty_rewards`](#loyalty_rewards) | Recompensele FUMURI Club (v1.4.0): cost în puncte, valoarea cuponului, comanda minimă. |
+| [`loyalty_transactions`](#loyalty_transactions) | Mișcările din conturile FUMURI Club: puncte din comenzi, cashback, bonusuri, recompense, plăți și returnări din portofel, carduri cadou, ajustări. |
 | [`media`](#media) | Biblioteca de fotografii (cale, dimensiuni, text alternativ). Variantele WebP stau pe disc lângă original. |
 | [`migrations`](#migrations) | Migrațiile de schemă aplicate. |
 | [`options`](#options) | Opțiunile unui grup, cu diferență de preț. |
@@ -306,26 +308,62 @@ Jurnalul emailurilor trimise.
 | `is_active` | tinyint(1) | nu | `1` |  |
 | `updated_at` | datetime | da |  |  |
 
+## gift_cards
+
+Carduri cadou (v1.4.0): cod unic, valoare, stare (active / redeemed / void), expirare, cine l-a folosit.
+
+| Coloană | Tip | Null | Implicit | Cheie |
+|---|---|---|---|---|
+| `id` | int(10) unsigned | nu |  | PRI auto_increment |
+| `code` | varchar(24) | nu |  | UNI |
+| `amount_cents` | int(10) unsigned | nu |  |  |
+| `status` | varchar(10) | nu | `active` |  |
+| `note` | varchar(255) | da |  |  |
+| `expires_at` | date | da |  |  |
+| `redeemed_by` | int(10) unsigned | da |  |  |
+| `redeemed_at` | datetime | da |  |  |
+| `admin_id` | int(10) unsigned | da |  |  |
+| `created_at` | datetime | nu |  |  |
+
 ## loyalty_accounts
 
-Pregătire FUMURI Club (inactiv în v1.0): puncte, portofel, nivel, cod de recomandare.
+Conturile FUMURI Club (v1.4.0): puncte, puncte din comenzi (pentru nivel), portofel, nivel, cod de recomandare, token de intrare (doar hash).
 
 | Coloană | Tip | Null | Implicit | Cheie |
 |---|---|---|---|---|
 | `id` | int(10) unsigned | nu |  | PRI auto_increment |
 | `customer_id` | int(10) unsigned | nu |  | UNI |
 | `points` | int(11) | nu | `0` |  |
+| `lifetime_points` | int(11) | nu | `0` |  |
 | `wallet_cents` | int(11) | nu | `0` |  |
 | `tier` | varchar(30) | nu | `base` |  |
 | `referral_code` | varchar(20) | da |  | UNI |
 | `referred_by` | int(10) unsigned | da |  |  |
 | `created_at` | datetime | nu |  |  |
+| `login_token_hash` | char(64) | da |  |  |
+| `login_token_expires` | datetime | da |  |  |
+| `last_login_at` | datetime | da |  |  |
 
 Chei străine: `customer_id` → `customers.id`.
 
+## loyalty_rewards
+
+Recompensele FUMURI Club (v1.4.0): cost în puncte, valoarea cuponului, comanda minimă.
+
+| Coloană | Tip | Null | Implicit | Cheie |
+|---|---|---|---|---|
+| `id` | int(10) unsigned | nu |  | PRI auto_increment |
+| `name` | varchar(150) | nu |  |  |
+| `points_cost` | int(10) unsigned | nu |  |  |
+| `value_cents` | int(10) unsigned | nu |  |  |
+| `min_order_cents` | int(10) unsigned | nu | `0` |  |
+| `is_active` | tinyint(1) | nu | `1` |  |
+| `sort` | int(11) | nu | `0` |  |
+| `created_at` | datetime | nu |  |  |
+
 ## loyalty_transactions
 
-Pregătire FUMURI Club (inactiv în v1.0): tranzacții de puncte / cashback.
+Mișcările din conturile FUMURI Club: puncte din comenzi, cashback, bonusuri, recompense, plăți și returnări din portofel, carduri cadou, ajustări.
 
 | Coloană | Tip | Null | Implicit | Cheie |
 |---|---|---|---|---|
@@ -428,6 +466,8 @@ Comenzi și precomenzi: status, plată, interval, client, totaluri, rezervare te
 | `total_cents` | int(10) unsigned | nu | `0` |  |
 | `due_now_cents` | int(10) unsigned | nu | `0` |  |
 | `paid_cents` | int(10) unsigned | nu | `0` |  |
+| `wallet_cents` | int(10) unsigned | nu | `0` |  |
+| `club_account_id` | int(10) unsigned | da |  |  |
 | `discounts` | text | da |  |  |
 | `coupon_id` | int(10) unsigned | da |  |  |
 | `coupon_code` | varchar(40) | da |  |  |

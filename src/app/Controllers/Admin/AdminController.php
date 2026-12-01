@@ -35,6 +35,7 @@ abstract class AdminController
         'Vânzări' => [
             ['Campanii sezoniere', 'campanii', 'promotions'],
             ['Promoții și cupoane', 'promotii', 'promotions'],
+            ['FUMURI Club', 'club', 'club'],
             ['Clienți', 'clienti', 'customers'],
             ['Plăți', 'plati', 'payments'],
         ],
@@ -51,6 +52,7 @@ abstract class AdminController
             ['Setări generale', 'setari', 'settings'],
             ['Utilizatori și roluri', 'utilizatori', 'users'],
             ['Securitate', 'securitate', 'security'],
+            ['Mentenanță', 'mentenanta', 'maintenance'],
             ['Backup', 'backup', 'backup'],
             ['Actualizări', 'actualizari', 'updates'],
         ],

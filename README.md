@@ -5,14 +5,15 @@ Dezvoltator: VITIM SRL.
 
 Aplicație PHP 8.3 + MySQL/MariaDB, fără framework, gândită pentru hosting cPanel standard: site public cinematic,
 landing page-uri de campanie (Crăciun, Revelion), coș, precomenzi cu zi și interval orar, capacitate și stocuri,
-promoții și cupoane, plăți Stripe Checkout, administrare proprie (FUMURI Control Center), instalare și actualizări prin ZIP.
+promoții și cupoane, plăți Stripe Checkout, rezervări de mese, catering, FUMURI Club (puncte, portofel, carduri cadou),
+administrare proprie (FUMURI Control Center) cu modul de mentenanță, instalare și actualizări prin ZIP.
 
 ## Livrabile
 
 | Ce | Unde |
 |---|---|
-| Arhiva de instalare | `dist/FUMURI-v1.3.0-install.zip` |
-| Pachete de actualizare | `dist/FUMURI-v1.1.0-update.zip` (1.0.0 → 1.1.0), `dist/FUMURI-v1.2.0-update.zip` (1.1.0 → 1.2.0), `dist/FUMURI-v1.3.0-update.zip` (1.2.0 → 1.3.0) (se încarcă în Control Center → Actualizări) |
+| Arhiva de instalare | `dist/FUMURI-v1.4.0-install.zip` |
+| Pachete de actualizare | `dist/FUMURI-v1.1.0-update.zip` (1.0.0 → 1.1.0), `dist/FUMURI-v1.2.0-update.zip` (1.1.0 → 1.2.0), `dist/FUMURI-v1.3.0-update.zip` (1.2.0 → 1.3.0), `dist/FUMURI-v1.4.0-update.zip` (1.3.0 → 1.4.0) (se încarcă în Control Center → Actualizări) |
 | Cod sursă | `src/` (aplicația), `frontend/` (surse CSS/JS), `tools/`, `tests/` |
 | Instrucțiuni de instalare pe cPanel | [`docs/instalare-cpanel.md`](docs/instalare-cpanel.md) |
 | Manualul administratorului | [`docs/manual-administrator.md`](docs/manual-administrator.md) |

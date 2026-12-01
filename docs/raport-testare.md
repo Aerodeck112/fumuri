@@ -1,12 +1,12 @@
-# Raport de testare FUMURI v1.3.0
+# Raport de testare FUMURI v1.4.0
 
-Data rulării: 01.12.2026 21:00  
+Data rulării: 01.12.2026 21:21  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 11.1 s)
+Comandă: `php tests/run.php` (durată: 12.7 s)
 
 ## Rezultat
 
-**361 verificări reușite, 0 eșuate.**
+**467 verificări reușite, 0 eșuate.**
 
 Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
 
@@ -19,8 +19,8 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 5. Stocuri și capacitate | 16 | 0 |
 | 6. Comenzi simultane (concurență) | 9 | 0 |
 | 7. Plăți online (Stripe Checkout simulat) | 28 | 0 |
-| 8. Administrare: acces, roluri, statusuri | 39 | 0 |
-| 9. Toate paginile de administrare | 35 | 0 |
+| 8. Administrare: acces, roluri, statusuri | 41 | 0 |
+| 9. Toate paginile de administrare | 39 | 0 |
 | 10. Încărcarea fișierelor | 5 | 0 |
 | 11. Backup și restaurare | 5 | 0 |
 | 12. Actualizări prin ZIP | 29 | 0 |
@@ -29,6 +29,8 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 15. Rezervări de mese și evenimente | 24 | 0 |
 | 16. Catering: configurator și oferte | 22 | 0 |
 | 17. Meat Atlas și pagini de brand | 11 | 0 |
+| 18. FUMURI Club: puncte, niveluri, portofel, recompense, carduri cadou | 77 | 0 |
+| 19. Mentenanță: mod de mentenanță, verificări, unelte, jurnale | 23 | 0 |
 
 ## 1. Pagini publice și protecția fișierelor
 
@@ -216,6 +218,8 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Personalul NU are acces la /control/backup
 - ✅ Personalul NU are acces la /control/actualizari
 - ✅ Personalul NU are acces la /control/clienti
+- ✅ Personalul NU are acces la /control/club
+- ✅ Personalul NU are acces la /control/mentenanta
 - ✅ Personalul poate avansa statusul unei comenzi
 - ✅ Personalul NU poate anula comenzi
 - ✅ Activarea 2FA generează un secret TOTP și un cod QR
@@ -246,6 +250,10 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Control Center: /promotii se încarcă fără erori
 - ✅ Control Center: /rezervari se încarcă fără erori
 - ✅ Control Center: /catering se încarcă fără erori
+- ✅ Control Center: /club se încarcă fără erori
+- ✅ Control Center: /club/setari se încarcă fără erori
+- ✅ Control Center: /club/carduri se încarcă fără erori
+- ✅ Control Center: /mentenanta se încarcă fără erori
 - ✅ Control Center: /clienti se încarcă fără erori
 - ✅ Control Center: /plati se încarcă fără erori
 - ✅ Control Center: /pagini se încarcă fără erori
@@ -284,7 +292,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 
 ## 12. Actualizări prin ZIP
 
-- ✅ Pachetul de actualizare 1.3.1 a fost construit și semnat
+- ✅ Pachetul de actualizare 1.4.1 a fost construit și semnat
 - ✅ Pachetul conține doar fișierele modificate (3)
 - ✅ Fișier modificat după semnare → respins (integritate SHA-256)
 - ✅ Manifest modificat → semnătură invalidă → respins
@@ -299,7 +307,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Pachetul modificat încărcat prin Control Center este respins și șters
 - ✅ Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare
 - ✅ Fără parola administratorului, actualizarea nu pornește
-- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.3.1
+- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.4.1
 - ✅ Migrația din pachet a fost rulată
 - ✅ Fișierele eliminate din noua versiune sunt șterse
 - ✅ Comenzile, prețurile, fotografiile și configurația NU au fost modificate de actualizare
@@ -441,6 +449,112 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Paginile de brand sunt legate din meniu și din subsol
 - ✅ Paginile dezactivate din administrare dispar de pe site și din sitemap
 - ✅ Reactivarea le face din nou publice
+
+## 18. FUMURI Club: puncte, niveluri, portofel, recompense, carduri cadou
+
+- ✅ Clubul este oprit implicit: fără pagină publică și fără link în meniu
+- ✅ Cu clubul oprit, pagina de comandă nu oferă înscrierea
+- ✅ Cu clubul oprit nu se acordă puncte
+- ✅ Două niveluri cu același prag → setările sunt refuzate
+- ✅ Cashback peste 50% → refuzat
+- ✅ Clubul este activ după salvarea setărilor
+- ✅ Administratorul activează clubul și stabilește punctele, nivelurile și bonusurile
+- ✅ Pagina /club afișează regulile reale din setări (niveluri, praguri, bonus de bun venit) și apare în meniu
+- ✅ Clubul apare în sitemap, iar regulamentul are pagină proprie
+- ✅ Control Center avertizează că regulamentul este un model de verificat
+- ✅ Înscrieri invalide (fără acord, email greșit, nume prea scurt, robot) → refuzate
+- ✅ Înscriere trimisă de pe alt site → 403
+- ✅ Înscriere validă → cont creat, 10 puncte de bun venit (nu contează la nivel), cod de recomandare
+- ✅ Membrul primește pe email linkul de intrare
+- ✅ Răspunsul este același pentru o adresă neînscrisă (nu se poate afla cine este membru), fără email trimis
+- ✅ A doua înscriere cu aceeași adresă nu dublează contul sau bonusul
+- ✅ Tokenul de intrare este păstrat doar ca hash în baza de date
+- ✅ Contul nu poate fi văzut fără autentificare
+- ✅ Deschiderea linkului (de exemplu de un scaner de email) nu consumă tokenul și nu autentifică
+- ✅ Confirmarea intrării de pe alt site → 403
+- ✅ După confirmare, membrul își vede contul (numele este escapat)
+- ✅ Linkul de intrare poate fi folosit o singură dată
+- ✅ Un link expirat (peste 30 de minute) este refuzat
+- ✅ La plasarea comenzii nu se acordă încă puncte
+- ✅ Pagina comenzii anunță punctele pe care le va aduce (166)
+- ✅ Comandă finalizată de 166,25 lei → 166 puncte; membrul urcă la „Flacără”; cashback 0% la nivelul de pornire
+- ✅ Punctele unei comenzi nu se acordă de două ori (idempotent)
+- ✅ O comandă anulată nu aduce puncte
+- ✅ A doua comandă, la nivelul „Flacără”: cashback 5% = 8,31 lei în portofel; 332 puncte din comenzi → „Foc mare”
+- ✅ Un vizitator neautentificat nu vede portofelul; i se oferă înscrierea în club
+- ✅ Portofelul NU poate fi folosit doar cunoscând adresa de email a unui membru
+- ✅ Membrul autentificat vede soldul din portofel în pagina de comandă
+- ✅ Totalul se recalculează cu portofelul: 166,25 − 8,31 = 157,94 lei de plată
+- ✅ Comandă cu portofel: 8,31 lei scăzuți din portofel și înregistrați ca plată parțială; totalul comenzii rămâne 166,25 lei
+- ✅ Plata din portofel apare în evidența plăților
+- ✅ La anulare, suma se întoarce în portofel
+- ✅ Returnarea în portofel nu se poate face de două ori
+- ✅ Punctele și cashback-ul se calculează fără suma plătită din portofel (157 puncte; 10% din 157,94 = 15,79 lei)
+- ✅ Card + portofel: la Stripe se trimite doar diferența (150,46 lei)
+- ✅ Suma sesiunii Stripe este exact diferența
+- ✅ După plata cu cardul, comanda este achitată integral (portofel + card)
+- ✅ Pe durata plății cu cardul, suma din portofel este reținută
+- ✅ Dacă plata cu cardul nu se finalizează, comanda expiră și suma revine în portofel
+- ✅ Când portofelul acoperă toată comanda, nu se mai deschide plata cu cardul: comanda este direct achitată
+- ✅ Ajustarea manuală cere un motiv
+- ✅ Soldul de puncte nu poate deveni negativ
+- ✅ Ajustarea manuală (−42 puncte, −1,50 lei) este aplicată, nu schimbă nivelul și apare în jurnalul de audit
+- ✅ Administratorul definește recompensele (cele incomplete sunt refuzate)
+- ✅ Membrul vede recompensele și câte puncte îi mai trebuie pentru cele scumpe
+- ✅ Recompensă fără puncte suficiente → refuzată
+- ✅ Schimbul de puncte fără token CSRF → refuzat
+- ✅ 100 de puncte → cupon de 10 lei de unică folosință, valabil 30 de zile
+- ✅ Codul cuponului apare în contul membrului
+- ✅ Cuponul din recompensă funcționează în coș ca orice cupon
+- ✅ Cuponul din recompensă nu poate fi folosit a doua oară
+- ✅ Carduri cadou cu date invalide (număr, valoare, expirare în trecut) → refuzate
+- ✅ Se emit 3 carduri de 50 lei, cu coduri unice
+- ✅ Cardurile apar în Control Center (nota este escapată)
+- ✅ Un card cadou nu poate fi încărcat fără autentificare în club
+- ✅ Cod de card inexistent → refuzat
+- ✅ Codul (scris cu litere mici și cratime) încarcă 50 lei în portofel
+- ✅ Același card nu poate fi folosit a doua oară
+- ✅ Cardurile anulate sau expirate sunt refuzate
+- ✅ Un card deja folosit nu mai poate fi anulat
+- ✅ Ghicirea codurilor de card este limitată (limită de încercări)
+- ✅ Un prieten se înscrie cu codul de recomandare al Mariei
+- ✅ Nimeni nu se poate recomanda pe sine
+- ✅ Prima comandă finalizată a prietenului: el primește 20 de puncte bonus, Maria primește 50
+- ✅ Bonusul de recomandare se acordă o singură dată
+- ✅ Bifa „Vreau să intru în FUMURI Club” de la comandă creează contul
+- ✅ Comanda la care s-a înscris îi aduce deja puncte
+- ✅ Membrii și istoricul lor apar în Control Center (date escapate)
+- ✅ Exportul CSV al membrilor funcționează
+- ✅ Exportul CSV al cardurilor cadou funcționează
+- ✅ Personalul de restaurant nu are acces la FUMURI Club
+- ✅ Ieșirea din cont funcționează
+- ✅ Ștergerea datelor unui client (GDPR) șterge și contul lui de club, cu istoricul
+
+## 19. Mentenanță: mod de mentenanță, verificări, unelte, jurnale
+
+- ✅ Pagina Mentenanță afișează verificările, uneltele și starea sistemului
+- ✅ Personalul nu are acces la Mentenanță și la jurnale
+- ✅ Mentenanță activă: vizitatorii primesc 503 cu textele alese (escapate)
+- ✅ Tot site-ul public este oprit; autentificarea în Control Center rămâne disponibilă
+- ✅ Administratorul autentificat vede site-ul normal, cu un avertisment
+- ✅ Webhook-urile de plată sunt procesate și în mentenanță (nu primesc 503)
+- ✅ Sarcina cron rulează și în mentenanță
+- ✅ Textele pot fi schimbate cât timp mentenanța este activă
+- ✅ După dezactivare, site-ul este din nou public
+- ✅ Pornirea și oprirea mentenanței apar în jurnalul de audit
+- ✅ Verificările semnalează rezervările neplătite care nu au fost eliberate
+- ✅ „Curățenie periodică” șterge sesiunile și jurnalele vechi și eliberează rezervările expirate
+- ✅ „Recalculează capacitatea” reface contoarele din comenzile reale
+- ✅ „Golește memoria temporară” șterge fișierele temporare
+- ✅ Backupul rapid, optimizarea tabelelor și regenerarea imaginilor rulează fără erori și sunt auditate
+- ✅ O unealtă necunoscută este refuzată
+- ✅ Întreținerea automată se salvează (păstrarea jurnalelor: minimum 30 de zile)
+- ✅ Backupul automat zilnic se face o singură dată pe zi (după ora 3:00)
+- ✅ Jurnalele pot fi citite din Control Center (conținut escapat)
+- ✅ Jurnalul poate fi filtrat după text
+- ✅ Verificările semnalează erorile recente din jurnale
+- ✅ Vizualizatorul de jurnale nu poate citi alte fișiere (config.php, căi cu ../)
+- ✅ Jurnalul poate fi descărcat
 
 ## Ce NU acoperă testele automate
 

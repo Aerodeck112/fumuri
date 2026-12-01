@@ -48,8 +48,10 @@ if ($what === 'db') {
         'migrations' => 'Migrațiile de schemă aplicate.',
         'catering_requests' => 'Cereri de catering (v1.2.0): eveniment, produse și cantități cerute (instantaneu JSON), estimare, ofertă finală, stare.',
         'reservations' => 'Rezervări de mese și cereri de evenimente (v1.1.0): zi, oră, persoane, status, date de contact.',
-        'loyalty_accounts' => 'Pregătire FUMURI Club (inactiv în v1.0): puncte, portofel, nivel, cod de recomandare.',
-        'loyalty_transactions' => 'Pregătire FUMURI Club (inactiv în v1.0): tranzacții de puncte / cashback.',
+        'loyalty_accounts' => 'Conturile FUMURI Club (v1.4.0): puncte, puncte din comenzi (pentru nivel), portofel, nivel, cod de recomandare, token de intrare (doar hash).',
+        'loyalty_transactions' => 'Mișcările din conturile FUMURI Club: puncte din comenzi, cashback, bonusuri, recompense, plăți și returnări din portofel, carduri cadou, ajustări.',
+        'loyalty_rewards' => 'Recompensele FUMURI Club (v1.4.0): cost în puncte, valoarea cuponului, comanda minimă.',
+        'gift_cards' => 'Carduri cadou (v1.4.0): cod unic, valoare, stare (active / redeemed / void), expirare, cine l-a folosit.',
     ];
     $md = "# Structura bazei de date FUMURI\n\nGenerat automat din baza de date (`php tools/gen-docs.php db`). Motor: InnoDB, set de caractere utf8mb4.\n\n"
         . "Convenții: sumele sunt în **bani** (1 leu = 100), cantitățile sunt `DECIMAL(9,3)` (permit vânzarea la kg), datele sunt în ora României.\n"

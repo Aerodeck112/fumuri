@@ -259,3 +259,15 @@ details.box > div { padding: 4px 14px 14px; }
   a { color: inherit; text-decoration: none; }
   .print-break { break-before: page; }
 }
+
+/* Mentenanta + FUMURI Club */
+.checks { display: grid; gap: 10px; }
+.checks li { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: start; }
+.checks .badge { justify-self: start; }
+.tools { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+.tool { display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); }
+.tool .sub { display: block; }
+.reward-row { padding: 14px 0; border-top: 1px solid var(--line); }
+.reward-row:first-of-type { border-top: 0; }
+pre.log:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.checks .sub, .checks strong { display: block; }

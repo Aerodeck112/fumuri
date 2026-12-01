@@ -62,7 +62,7 @@ function nav() {
   btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
-  window.matchMedia('(min-width: 1381px)').addEventListener('change', () => set(false));
+  window.matchMedia('(min-width: 1561px)').addEventListener('change', () => set(false));
 }
 
 // Evidentiaza categoria curenta in bara de categorii a meniului.

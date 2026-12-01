@@ -185,7 +185,7 @@ main:focus { outline: none; }
 .nav-toggle[aria-expanded="true"] i::before { transform: translateY(7px) rotate(45deg); }
 .nav-toggle[aria-expanded="true"] i::after { transform: translateY(-7px) rotate(-45deg); }
 
-@media (max-width: 1380px) {
+@media (max-width: 1560px) {
   .nav-toggle { display: block; }
   .header-phone span { display: none; }
   .header-phone { padding: 0.6rem; }
@@ -762,6 +762,51 @@ label { font-weight: 500; }
 .consent .btn--ghost { border-color: #6b625b; color: var(--coal); background: none; }
 .consent .btn--ghost:hover { background: rgba(20, 17, 16, 0.08); border-color: var(--coal); }
 .consent :focus-visible { outline-color: var(--coal); }
+
+.maintenance-note { position: fixed; inset: auto 0 0 0; z-index: 90; margin: 0; border-radius: 0; text-align: center; font-size: 0.95em; }
+
+/* ==========================================================================
+   FUMURI Club
+   ========================================================================== */
+.club-tiers, .club-rewards { margin-top: clamp(1.5rem, 3vw, 2.5rem); display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.club-tiers li, .club-rewards li { padding: 1.3rem 1.4rem; background: var(--coal-2); border: 1px solid var(--ash); border-top: 2px solid var(--ember); border-radius: var(--radius); }
+.band--intro .club-rewards li { background: var(--coal); }
+.club-tiers h3, .club-rewards h3 { font-family: var(--font-display); font-weight: 800; font-size: var(--step-2); text-transform: uppercase; line-height: 1.1; color: var(--bone); }
+.club-tiers p, .club-rewards p { color: var(--bone-dim); margin-top: 0.4rem; }
+.club-tiers__min, .club-rewards__cost { color: #ff8d78 !important; font-weight: 600; font-variant-numeric: tabular-nums; }
+.club-rewards__cost { margin: 0 0 0.3rem !important; }
+.club-note { margin-top: 1.2rem; color: var(--smoke); font-size: var(--step--1); max-width: 68ch; }
+.club-forms { display: grid; gap: clamp(1.5rem, 4vw, 3rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; padding-block: var(--band); }
+.club-form { background: var(--coal-2); border: 1px solid var(--ash); border-radius: var(--radius); padding: clamp(1.3rem, 3vw, 2rem); scroll-margin-top: 6rem; }
+.club-form h2 { font-family: var(--font-display); font-weight: 800; font-size: var(--step-2); text-transform: uppercase; color: var(--bone); }
+.club-form > p { color: var(--bone-dim); margin-top: 0.5rem; }
+.club-form .btn { margin-top: 1.2rem; }
+.club-box { margin: 0 0 1rem; padding: 0.9rem 1rem; border: 1px solid var(--ash); border-left: 3px solid var(--ember); border-radius: var(--radius); background: var(--coal); }
+.club-box__title { font-weight: 600; color: var(--bone); }
+.club-box__note { margin-top: 0.3rem; font-size: var(--step--1); color: var(--bone-dim); }
+.club-box .check { margin-top: 0.5rem; }
+.club-stats { display: flex; flex-wrap: wrap; gap: 0.8rem 2.5rem; margin-top: 1.6rem; }
+.club-stats dt { color: var(--smoke); font-size: var(--step--1); }
+.club-stats dd { font-family: var(--font-display); font-weight: 800; font-size: var(--step-3); line-height: 1.1; color: var(--bone); font-variant-numeric: tabular-nums; }
+.club-progress { margin-top: 1.4rem; height: 8px; max-width: 420px; background: var(--ash); border-radius: 99px; overflow: hidden; }
+.club-progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--ember), var(--ember-hot)); border-radius: 99px; }
+.club-list { display: grid; gap: 0.7rem; margin-top: 0.6rem; }
+.club-list li { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; justify-content: space-between; padding-bottom: 0.7rem; border-bottom: 1px solid var(--ash); }
+.club-list li.is-off { opacity: 0.55; }
+.club-list small { display: block; color: var(--bone-dim); font-size: var(--step--1); }
+.club-list form { margin: 0; }
+.club-list__need { color: var(--smoke); font-size: var(--step--1); }
+.club-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.04em; color: var(--bone); }
+.club-code--link { padding: 0.7rem 0.9rem; background: var(--coal); border: 1px dashed var(--ash); border-radius: var(--radius); font-size: 0.92em; letter-spacing: 0; user-select: all; overflow-wrap: anywhere; }
+.club-account .order-card .field + .btn { margin-top: 0.9rem; }
+.club-history { margin-top: 1.2rem; }
+.club-table { overflow-x: auto; margin-top: 0.6rem; }
+.club-table table { width: 100%; border-collapse: collapse; font-size: 0.96em; }
+.club-table th { text-align: left; color: var(--smoke); font-weight: 500; font-size: var(--step--1); padding: 0.4rem 0.8rem 0.4rem 0; border-bottom: 1px solid var(--ash); }
+.club-table td { padding: 0.55rem 0.8rem 0.55rem 0; border-bottom: 1px solid var(--ash); }
+.club-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-right: 0; }
+.club-logout { margin-top: 1.6rem; color: var(--smoke); font-size: var(--step--1); display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+.club-logout button { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
 
 /* ==========================================================================
    Miscare

@@ -69,15 +69,31 @@ $isAdmin = $req->path === '/control' || str_starts_with($req->path, '/control/')
 Response::securityHeaders($isAdmin);
 
 // ------------------------------------------------------------------ Mentenanta
-$maintenance = is_file(App::storage('maintenance.flag'));
-if ($maintenance && !$isAdmin && !str_starts_with($req->path, '/webhooks/')) {
-    http_response_code(503);
-    header('Retry-After: 300');
-    header('Content-Type: text/html; charset=utf-8');
-    echo '<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Revenim imediat | FUMURI</title>'
-        . '<body style="margin:0;background:#141110;color:#f3eadb;font:17px/1.6 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px">'
-        . '<div><h1 style="font-size:28px;margin:0 0 12px">Aprindem focul. Revenim în câteva minute.</h1><p style="margin:0;opacity:.8">Site-ul este în curs de actualizare.</p></div></body></html>';
-    exit;
+// Raman accesibile: administrarea, webhook-urile de plata si sarcina cron.
+// Administratorii autentificati vad site-ul normal, ca sa il poata verifica inainte de redeschidere.
+$maintenanceFlag = App::storage('maintenance.flag');
+if (is_file($maintenanceFlag) && !$isAdmin && !str_starts_with($req->path, '/webhooks/') && !str_starts_with($req->path, '/cron/')) {
+    $bypass = false;
+    try {
+        $bypass = Session::exists() && Auth::check();
+    } catch (Throwable) {
+        // baza de date indisponibila (de exemplu in timpul unei actualizari): pagina de asteptare
+    }
+    if (!$bypass) {
+        $mt = json_decode((string)@file_get_contents($maintenanceFlag), true);
+        $mTitle = is_array($mt) && !empty($mt['title']) ? (string)$mt['title'] : 'Aprindem focul. Revenim în câteva minute.';
+        $mText = is_array($mt) && isset($mt['message']) ? (string)$mt['message'] : 'Site-ul este în curs de actualizare.';
+        http_response_code(503);
+        header('Retry-After: 600');
+        header('Cache-Control: no-store');
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!doctype html><html lang="ro"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Revenim imediat | FUMURI</title>'
+            . '<body style="margin:0;background:#141110;color:#f3eadb;font:17px/1.6 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px">'
+            . '<div style="max-width:560px"><p style="margin:0 0 18px;letter-spacing:.3em;font-weight:700">FUMURI</p><h1 style="font-size:28px;line-height:1.25;margin:0 0 12px">' . htmlspecialchars($mTitle, ENT_QUOTES, 'UTF-8') . '</h1>'
+            . '<p style="margin:0;opacity:.8">' . nl2br(htmlspecialchars($mText, ENT_QUOTES, 'UTF-8')) . '</p></div></body></html>';
+        exit;
+    }
+    define('FUMURI_MAINTENANCE_PREVIEW', true);
 }
 
 // ------------------------------------------------------------------ Limba

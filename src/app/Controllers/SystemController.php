@@ -76,23 +76,8 @@ final class SystemController extends Controller
             Response::text('forbidden', 'text/plain', 403);
         }
         $out = [];
-        $out[] = 'expired_holds=' . Orders::expireHolds(50);
-        // Curatenie: sesiuni vechi, limite de rata expirate, jurnale vechi.
-        $n = 0;
-        foreach (glob(App::storage('sessions/sess_*')) ?: [] as $f) {
-            if (@filemtime($f) < time() - 86400 * 2) {
-                @unlink($f) && $n++;
-            }
-        }
-        $out[] = 'sessions_removed=' . $n;
-        App::db()->run('DELETE FROM rate_limits WHERE expires_at < ?', [time() - 3600]);
-        App::db()->run("DELETE FROM webhook_events WHERE created_at < ?", [date('Y-m-d H:i:s', time() - 86400 * 90)]);
-        App::db()->run('DELETE FROM email_log WHERE created_at < ?', [date('Y-m-d H:i:s', time() - 86400 * 180)]);
-        App::db()->run('DELETE FROM audit_log WHERE created_at < ?', [date('Y-m-d H:i:s', time() - 86400 * 365)]);
-        foreach (glob(App::storage('logs/*.log')) ?: [] as $f) {
-            if (@filemtime($f) < time() - 86400 * 120) {
-                @unlink($f);
-            }
+        foreach (\Fumuri\Services\Maintenance::run() as $k => $v) {
+            $out[] = $k . '=' . $v;
         }
         Settings::set('cron.last_run', now());
         Response::text(implode("\n", $out) . "\nok\n");

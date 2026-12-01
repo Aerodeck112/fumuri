@@ -1,0 +1,54 @@
+<?php
+/** FUMURI Club: carduri cadou. @var array $rows @var array $totals @var string $status @var array $old */
+use Fumuri\Core\View;
+use Fumuri\Services\Club;
+
+$labels = ['active' => 'Active', 'redeemed' => 'Folosite', 'void' => 'Anulate'];
+$by = array_column($totals, null, 'status');
+?>
+<?= View::partial('admin/club/_tabs', ['tab' => 'cards']) ?>
+<div class="grid grid--side">
+  <div>
+    <nav class="tabs" aria-label="Filtre">
+      <a href="<?= e(admin_url('club/carduri')) ?>"<?= $status === '' ? ' aria-current="page"' : '' ?>>Toate</a>
+      <?php foreach ($labels as $k => $l): ?><a href="<?= e(admin_url('club/carduri', ['stare' => $k])) ?>"<?= $status === $k ? ' aria-current="page"' : '' ?>><?= e($l) ?> <span class="muted small">(<?= (int)($by[$k]['n'] ?? 0) ?> · <?= e(money((int)($by[$k]['amount'] ?? 0))) ?>)</span></a><?php endforeach; ?>
+    </nav>
+    <section class="card card--flush">
+      <?php if (!$rows): ?><p class="empty">Niciun card cadou.</p><?php else: ?>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Cod</th><th class="num">Valoare</th><th>Stare</th><th>Notă</th><th>Expiră</th><th>Emis</th><th></th></tr></thead>
+        <tbody>
+        <?php foreach ($rows as $g): $exp = $g['status'] === 'active' && $g['expires_at'] && $g['expires_at'] < date('Y-m-d'); ?>
+          <tr>
+            <td><code><?= e(Club::formatGiftCode($g['code'])) ?></code></td>
+            <td class="num"><?= e(money((int)$g['amount_cents'])) ?></td>
+            <td><?php if ($g['status'] === 'active'): ?><span class="badge <?= $exp ? 'badge--review' : 'badge--on' ?>"><?= $exp ? 'Expirat' : 'Activ' ?></span>
+              <?php elseif ($g['status'] === 'redeemed'): ?><span class="badge">Folosit</span><span class="sub"><?= e(dmy($g['redeemed_at'])) ?><?php if ($g['redeemed_by']): ?> · <a href="<?= e(admin_url('club/membru/' . (int)$g['redeemed_by'])) ?>"><?= e((string)$g['member_name']) ?></a><?php endif; ?></span>
+              <?php else: ?><span class="badge badge--off">Anulat</span><?php endif; ?></td>
+            <td><?= e((string)$g['note']) ?></td>
+            <td class="nowrap"><?= $g['expires_at'] ? e(date('d.m.Y', strtotime($g['expires_at']))) : '—' ?></td>
+            <td class="nowrap"><?= e(dmy($g['created_at'], false)) ?><span class="sub"><?= e((string)$g['admin_name']) ?></span></td>
+            <td class="actions"><?php if ($g['status'] === 'active'): ?><?= post_button(admin_url('club/carduri/' . (int)$g['id'] . '/anuleaza'), 'Anulează', ['confirm' => 'Anulezi cardul? Nu va mai putea fi folosit.', 'class' => 'btn btn--sm btn--danger']) ?><?php endif; ?></td>
+          </tr>
+        <?php endforeach; ?>
+        </tbody>
+      </table></div>
+      <?php endif; ?>
+    </section>
+    <p><a class="btn btn--sm" href="<?= e(admin_url('club/carduri/export')) ?>">Exportă toate cardurile (CSV)</a></p>
+  </div>
+  <aside>
+    <section class="card">
+      <h2 class="card__title">Emite carduri cadou</h2>
+      <p class="hint">Fiecare card are un cod unic. Membrul îl introduce în contul lui FUMURI Club, iar valoarea intră în portofel și poate fi folosită la plata comenzilor. Încasarea cardului (la restaurant) o evidențiezi separat, în casa de marcat.</p>
+      <form method="post" action="<?= e(admin_url('club/carduri')) ?>" data-confirm="Emiți cardurile?">
+        <?= csrf_field() ?>
+        <?= f_input('count', 'Număr de carduri', $old['count'] ?? 1, ['required' => true, 'attrs' => ['inputmode' => 'numeric']]) ?>
+        <?= f_input('amount', 'Valoarea unui card', $old['amount'] ?? '', ['suffix' => 'lei', 'required' => true, 'attrs' => ['inputmode' => 'decimal']]) ?>
+        <?= f_input('expires_at', 'Expiră la', $old['expires_at'] ?? '', ['type' => 'date', 'hint' => 'Opțional.']) ?>
+        <?= f_input('note', 'Notă internă', $old['note'] ?? '', ['hint' => 'De exemplu: pentru cine sau cu ce ocazie.', 'attrs' => ['maxlength' => 255]]) ?>
+        <div class="form-actions"><button class="btn btn--primary" type="submit">Emite cardurile</button></div>
+      </form>
+    </section>
+  </aside>
+</div>

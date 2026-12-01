@@ -35,6 +35,17 @@ return static function (Router $r): void {
     $r->get('/rezervari/{token:[a-f0-9]{40}}', [C\ReservationController::class, 'view']);
     $r->post('/rezervari/{token:[a-f0-9]{40}}/anuleaza', [C\ReservationController::class, 'cancel'], ['api']);
 
+    // FUMURI Club
+    $r->get('/club', [C\ClubController::class, 'show']);
+    $r->post('/club/inscriere', [C\ClubController::class, 'join'], ['api']);
+    $r->post('/club/intra', [C\ClubController::class, 'login'], ['api']);
+    $r->get('/club/intra/{token:[A-Za-z0-9]{20,80}}', [C\ClubController::class, 'enter']);
+    $r->post('/club/intra/confirma', [C\ClubController::class, 'enterPost'], ['api']);
+    $r->get('/club/cont', [C\ClubController::class, 'account']);
+    $r->post('/club/cont/recompensa', [C\ClubController::class, 'redeem']);
+    $r->post('/club/cont/card-cadou', [C\ClubController::class, 'giftCard']);
+    $r->post('/club/iesire', [C\ClubController::class, 'logout']);
+
     $r->get('/meat-atlas', [C\BrandController::class, 'atlas']);
     $r->get('/smoke-lab', [C\BrandController::class, 'smokeLab']);
     $r->get('/restaurant', [C\BrandController::class, 'restaurant']);
@@ -85,6 +96,21 @@ return static function (Router $r): void {
             $r->get('/catering/{id:\d+}', [A\CateringController::class, 'show']);
             $r->post('/catering/{id:\d+}/oferta', [A\CateringController::class, 'offer']);
             $r->post('/catering/{id:\d+}/status', [A\CateringController::class, 'status']);
+        });
+        // FUMURI Club
+        $r->group('', ['perm:club'], static function (Router $r): void {
+            $r->get('/club', [A\ClubController::class, 'index']);
+            $r->get('/club/export', [A\ClubController::class, 'export']);
+            $r->get('/club/membru/{id:\d+}', [A\ClubController::class, 'member']);
+            $r->post('/club/membru/{id:\d+}/ajustare', [A\ClubController::class, 'adjust']);
+            $r->get('/club/setari', [A\ClubController::class, 'settings']);
+            $r->post('/club/setari', [A\ClubController::class, 'saveSettings']);
+            $r->post('/club/recompensa', [A\ClubController::class, 'saveReward']);
+            $r->post('/club/recompensa/{id:\d+}/sterge', [A\ClubController::class, 'deleteReward']);
+            $r->get('/club/carduri', [A\ClubController::class, 'cards']);
+            $r->post('/club/carduri', [A\ClubController::class, 'issueCards']);
+            $r->get('/club/carduri/export', [A\ClubController::class, 'exportCards']);
+            $r->post('/club/carduri/{id:\d+}/anuleaza', [A\ClubController::class, 'voidCard']);
         });
         // Rezervari de mese si evenimente
         $r->get('/rezervari', [A\ReservationsController::class, 'index'], ['perm:reservations']);
@@ -188,6 +214,15 @@ return static function (Router $r): void {
 
         $r->get('/securitate', [A\SecurityController::class, 'index'], ['perm:security']);
         $r->post('/securitate', [A\SecurityController::class, 'save'], ['perm:security']);
+
+        // Mentenanta
+        $r->group('', ['perm:maintenance'], static function (Router $r): void {
+            $r->get('/mentenanta', [A\MaintenanceController::class, 'index']);
+            $r->post('/mentenanta/mod', [A\MaintenanceController::class, 'mode']);
+            $r->post('/mentenanta/sarcina', [A\MaintenanceController::class, 'task']);
+            $r->get('/mentenanta/jurnal', [A\MaintenanceController::class, 'log']);
+            $r->get('/mentenanta/jurnal/descarca', [A\MaintenanceController::class, 'downloadLog']);
+        });
 
         $r->get('/backup', [A\BackupController::class, 'index'], ['perm:backup']);
         $r->post('/backup/creeaza', [A\BackupController::class, 'create'], ['perm:backup']);

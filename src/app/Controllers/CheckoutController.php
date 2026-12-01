@@ -11,6 +11,7 @@ use Fumuri\Core\Session;
 use Fumuri\Core\Settings;
 use Fumuri\Core\View;
 use Fumuri\Services\Cart;
+use Fumuri\Services\Club;
 use Fumuri\Services\OrderException;
 use Fumuri\Services\Orders;
 use Fumuri\Services\Pricing;
@@ -20,8 +21,10 @@ use Fumuri\Services\Stripe;
 final class CheckoutController extends Controller
 {
     /** Datele comune pentru pagina de comanda si pentru recalcularea prin API. */
-    private function context(array $summary, string $fulfillment, string $method, ?string $email = null): array
+    private function context(array $summary, string $fulfillment, string $method, ?string $email = null, bool $useWallet = false): array
     {
+        $member = Club::current();
+        $useWallet = $useWallet && $member && (int)$member['wallet_cents'] > 0;
         $fulfillments = Orders::fulfillments();
         if (!in_array($fulfillment, $fulfillments, true)) {
             $fulfillment = $fulfillments[0] ?? 'pickup';
@@ -37,7 +40,8 @@ final class CheckoutController extends Controller
             'methods' => $methods,
             'method' => $method,
             'days' => Slots::availability($summary, $fulfillment),
-            'quote' => Pricing::quote($summary, $fulfillment, $summary['coupon'], $email, $method ?: 'pay_at_pickup'),
+            'quote' => Pricing::quote($summary, $fulfillment, $summary['coupon'], $email, $method ?: 'pay_at_pickup', $useWallet ? (int)$member['wallet_cents'] : 0),
+            'club' => ['enabled' => Club::enabled(), 'member' => $member, 'use_wallet' => $useWallet],
         ];
     }
 
@@ -48,7 +52,7 @@ final class CheckoutController extends Controller
             Response::redirect(url('/cos'));
         }
         $old = Session::pullOld();
-        $ctx = $this->context($summary, (string)($old['fulfillment'] ?? 'pickup'), (string)($old['payment_method'] ?? ''), $old['email'] ?? null);
+        $ctx = $this->context($summary, (string)($old['fulfillment'] ?? 'pickup'), (string)($old['payment_method'] ?? ''), $old['email'] ?? null, !empty($old['use_wallet']));
         return $this->render('public/checkout', $ctx + [
             'old' => $old,
             'errors' => Session::get('_errors', []),
@@ -72,7 +76,7 @@ final class CheckoutController extends Controller
             Response::json(['ok' => false, 'redirect' => url('/cos')], 409);
         }
         $j = $req->json();
-        $ctx = $this->context($summary, (string)($j['fulfillment'] ?? 'pickup'), (string)($j['payment_method'] ?? ''), isset($j['email']) ? (string)$j['email'] : null);
+        $ctx = $this->context($summary, (string)($j['fulfillment'] ?? 'pickup'), (string)($j['payment_method'] ?? ''), isset($j['email']) ? (string)$j['email'] : null, !empty($j['use_wallet']));
         $ctx['old'] = ['slot_id' => (int)($j['slot_id'] ?? 0)];
         Response::json([
             'ok' => true,
@@ -87,10 +91,13 @@ final class CheckoutController extends Controller
 
     public static function submitLabelFor(array $ctx): string
     {
+        if ((int)$ctx['quote']['wallet_cents'] > 0 && (int)$ctx['quote']['payable_cents'] === 0) {
+            return t('club.checkout.submit_wallet');
+        }
         if ($ctx['method'] === 'card') {
             return t('checkout.submit_pay', ['amount' => money($ctx['quote']['due_now_cents'])]);
         }
-        return t('checkout.submit', ['amount' => money($ctx['quote']['total_cents'])]);
+        return t('checkout.submit', ['amount' => money($ctx['quote']['payable_cents'])]);
     }
 
     private function submitLabel(array $ctx): string
@@ -113,8 +120,14 @@ final class CheckoutController extends Controller
             'notes' => $req->str('notes', 1000),
             'terms' => $req->bool('terms'),
             'marketing' => $req->bool('marketing'),
+            'use_wallet' => $req->bool('use_wallet'),
+            'club_join' => $req->bool('club_join'),
         ];
+        $member = Club::current();
+        $in['club_account_id'] = $member ? (int)$member['id'] : 0;
+        $in['club_ref'] = (string)Session::get('club_ref', '');
         $fail = static function (array $errors) use ($in): never {
+            unset($in['club_account_id'], $in['club_ref']);
             Session::flashInput($in);
             Session::set('_errors', $errors);
             Response::redirect(url('/comanda') . '#formular');
@@ -143,7 +156,7 @@ final class CheckoutController extends Controller
         }
         Cart::clear();
         Session::set('last_order', $order['token']);
-        if ($order['payment_method'] === 'card') {
+        if ($order['status'] === 'pending_payment') {
             try {
                 Response::redirect(Stripe::createCheckoutSession($order));
             } catch (\Throwable $e) {
@@ -183,6 +196,7 @@ final class CheckoutController extends Controller
             'items' => $items,
             'track' => $track,
             'canPay' => $canPay,
+            'clubPoints' => Club::enabled() && in_array($o['status'], ['new', 'confirmed', 'preparing', 'ready'], true) && Club::accountForOrder($o) ? Club::pointsFor(Club::earnBase($o)) : 0,
             'seo' => ['title' => t('order.title', ['number' => $o['number']]), 'path' => '/comanda/' . $o['token'], 'noindex' => true],
             'hideCartButton' => true,
         ]);

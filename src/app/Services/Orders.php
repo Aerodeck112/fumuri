@@ -12,7 +12,7 @@ use Fumuri\Core\Settings;
  * Comenzi si precomenzi: plasare (tranzactional, cu blocarea capacitatii si a stocului),
  * confirmarea platilor (idempotent), expirarea rezervarilor neplatite, schimbari de status.
  *
- * Ordinea de blocare a randurilor este mereu: comanda -> zi -> interval -> produse -> stoc campanie -> cupon.
+ * Ordinea de blocare a randurilor este mereu: comanda -> zi -> interval -> produse -> stoc campanie -> cupon -> cont FUMURI Club.
  */
 final class Orders
 {
@@ -145,7 +145,13 @@ final class Orders
         $db = App::db();
         $fulfillment = $in['fulfillment'];
         $method = $in['payment_method'];
-        $quote = Pricing::quote($summary, $fulfillment, $summary['coupon'], $in['email'], $method);
+        // Portofelul FUMURI Club: doar pentru membrul autentificat care a bifat folosirea lui.
+        $clubId = (int)($in['club_account_id'] ?? 0);
+        $walletAvailable = 0;
+        if ($clubId > 0 && !empty($in['use_wallet']) && Club::enabled()) {
+            $walletAvailable = max(0, (int)$db->val('SELECT wallet_cents FROM loyalty_accounts WHERE id = ?', [$clubId]));
+        }
+        $quote = Pricing::quote($summary, $fulfillment, $summary['coupon'], $in['email'], $method, $walletAvailable);
         if ($quote['errors']) {
             throw new OrderException($quote['errors'][0], 'cart');
         }
@@ -155,7 +161,9 @@ final class Orders
         if ($quote['total_cents'] <= 0) {
             throw new OrderException(t('cart.empty'), 'cart');
         }
-        $isCard = $method === 'card';
+        $wallet = (int)$quote['wallet_cents'];
+        // Plata cu cardul asteapta confirmarea doar daca ramane ceva de platit cu cardul.
+        $isCard = $method === 'card' && (int)$quote['due_now_cents'] > 0;
         $holdMinutes = max(31, Settings::int('orders.hold_minutes', 20) + 11);
         $allowedDays = Slots::candidateDays($summary);
         $lead = Slots::leadHours($summary);
@@ -163,7 +171,7 @@ final class Orders
         $campaignId = $summary['campaign_id'];
         $now = now();
 
-        $orderId = $db->tx(static function (Db $db) use ($in, $summary, $quote, $fulfillment, $method, $isCard, $holdMinutes, $allowedDays, $lead, $units, $campaignId, $now): int {
+        $orderId = $db->tx(static function (Db $db) use ($in, $summary, $quote, $fulfillment, $method, $isCard, $holdMinutes, $allowedDays, $lead, $units, $campaignId, $now, $wallet, $clubId): int {
             // 1) capacitate pe zi / interval
             $slot = Slots::reserve($db, (int)$in['slot_id'], $units, $fulfillment, $allowedDays, $lead);
 
@@ -227,7 +235,11 @@ final class Orders
                 'number' => 'TMP' . random_token(8),
                 'token' => random_token(20),
                 'status' => $isCard ? 'pending_payment' : 'new',
-                'payment_status' => 'unpaid',
+                'payment_status' => $wallet <= 0 ? 'unpaid' : ($wallet >= (int)$quote['total_cents'] ? 'paid' : 'deposit_paid'),
+                'paid_cents' => $wallet,
+                'wallet_cents' => $wallet,
+                'club_account_id' => $clubId > 0 ? $clubId : null,
+                'paid_at' => $wallet >= (int)$quote['total_cents'] ? $now : null,
                 'payment_method' => $method,
                 'payment_mode' => $quote['payment_mode'],
                 'fulfillment' => $fulfillment,
@@ -283,12 +295,23 @@ final class Orders
             if ($couponId) {
                 $db->insert('coupon_redemptions', ['coupon_id' => $couponId, 'order_id' => $id, 'customer_email' => $in['email'], 'amount_cents' => $couponAmount, 'created_at' => $now]);
             }
-            $db->insert('order_history', ['order_id' => $id, 'from_status' => null, 'to_status' => $isCard ? 'pending_payment' : 'new', 'note' => 'Comandă plasată pe site', 'created_at' => $now]);
+            // 5) portofel FUMURI Club (contul se blocheaza ultimul; soldul se verifica din nou)
+            if ($wallet > 0) {
+                Club::spendWallet($db, $clubId, $wallet, $id, $number);
+            }
+            $db->insert('order_history', ['order_id' => $id, 'from_status' => null, 'to_status' => $isCard ? 'pending_payment' : 'new', 'note' => 'Comandă plasată pe site' . ($wallet > 0 ? ' (' . money($wallet) . ' din portofelul FUMURI Club)' : ''), 'created_at' => $now]);
             return $id;
         });
 
         $order = self::find($orderId);
         Customers::sync($order);
+        if (!empty($in['club_join']) && Club::enabled()) {
+            try {
+                Club::join($order['customer_email'], $order['customer_name'], $order['customer_phone'], $in['club_ref'] ?? null);
+            } catch (\Throwable $e) {
+                App::log('error', 'Club::join la comanda: ' . $e->getMessage());
+            }
+        }
         if (!$isCard) {
             Notifications::orderPlaced($order);
         }
@@ -484,6 +507,7 @@ final class Orders
             $upd = ['status' => $to, 'updated_at' => $now];
             if ($to === 'cancelled') {
                 self::release($db, $o);
+                Club::refundWallet($db, $o);
                 $upd['cancelled_at'] = $now;
                 $upd['hold_expires_at'] = null;
             }
@@ -499,6 +523,9 @@ final class Orders
         });
         if ($from !== $to) {
             Customers::sync($order);
+            if ($to === 'completed') {
+                Club::onOrderCompleted($order);
+            }
             if ($notify) {
                 Notifications::statusChanged($order, $from, $to, $note);
             }
@@ -556,6 +583,7 @@ final class Orders
                 return false;
             }
             self::release($db, $o);
+            Club::refundWallet($db, $o);
             $now = now();
             $db->update('orders', ['status' => 'expired', 'hold_expires_at' => null, 'updated_at' => $now], 'id = ?', [$id]);
             $db->insert('order_history', ['order_id' => $id, 'from_status' => 'pending_payment', 'to_status' => 'expired', 'note' => $note, 'created_at' => $now]);
@@ -594,6 +622,9 @@ final class Orders
     public static function paymentInfo(array $o): string
     {
         $m = t('pay.method.' . $o['payment_method']);
+        if ((int)($o['wallet_cents'] ?? 0) > 0) {
+            $m .= ' + ' . t('club.checkout.wallet') . ' ' . money((int)$o['wallet_cents']);
+        }
         $total = (int)$o['total_cents'];
         $paid = (int)$o['paid_cents'];
         if ($o['payment_status'] === 'paid') {

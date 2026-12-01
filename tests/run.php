@@ -843,7 +843,7 @@ $section('8. Administrare: acces, roluri, statusuri', static function () use ($x
     $staff = new Client();
     $staff->login('staff@fumuri.test', 'Test-Staff-2026-Pass');
     T::eq($staff->get('/control/azi')['code'], 200, 'Personalul vede „Comenzile zilei”');
-    foreach (['/control/comenzi', '/control/setari', '/control/utilizatori', '/control/plati', '/control/backup', '/control/actualizari', '/control/clienti'] as $u) {
+    foreach (['/control/comenzi', '/control/setari', '/control/utilizatori', '/control/plati', '/control/backup', '/control/actualizari', '/control/clienti', '/control/club', '/control/mentenanta'] as $u) {
         T::eq($staff->get($u)['code'], 403, "Personalul NU are acces la $u");
     }
     $res = place(prepare([[$combo, 1]], $xmas));
@@ -889,7 +889,7 @@ $section('9. Toate paginile de administrare', static function () {
     $admin = new Client();
     $admin->login();
     $pages = ['', 'comenzi', 'azi', 'comenzi/productie', 'comenzi/centralizator', 'capacitate', 'produse', 'produse/nou', 'categorii', 'optiuni', 'fotografii', 'campanii', 'campanii/nou',
-        'promotii', 'rezervari', 'catering', 'clienti', 'plati', 'pagini', 'pagini/nou', 'continut', 'traduceri', 'emailuri', 'seo', 'marketing', 'program', 'setari', 'utilizatori', 'securitate', 'backup', 'actualizari', 'profil'];
+        'promotii', 'rezervari', 'catering', 'club', 'club/setari', 'club/carduri', 'mentenanta', 'clienti', 'plati', 'pagini', 'pagini/nou', 'continut', 'traduceri', 'emailuri', 'seo', 'marketing', 'program', 'setari', 'utilizatori', 'securitate', 'backup', 'actualizari', 'profil'];
     foreach ($pages as $p) {
         $r = $admin->get('/control' . ($p !== '' ? '/' . $p : ''));
         T::ok($r['code'] === 200 && !preg_match('/Fatal error|Warning<\/b>|Notice<\/b>|Deprecated<\/b>|Uncaught/', $r['body']), 'Control Center: /' . ($p ?: 'panou') . ' se încarcă fără erori', 'cod ' . $r['code'] . ' ' . mb_substr(strip_tags($r['body']), 0, 200));
@@ -1271,6 +1271,7 @@ $section('14. Module de administrare: salvări și validări', static function (
 require __DIR__ . '/reservations.php';
 require __DIR__ . '/catering.php';
 require __DIR__ . '/brand.php';
+require __DIR__ . '/club.php';
 
 // ------------------------------------------------------------------ rulare
 $start = microtime(true);

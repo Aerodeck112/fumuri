@@ -186,6 +186,9 @@ final class Seo
         if (Catering::enabled()) {
             $e[] = ['/catering', null, '0.8'];
         }
+        if (Club::enabled()) {
+            $e[] = ['/club', null, '0.6'];
+        }
         if (Reservations::enabled()) {
             $e[] = ['/rezervari', null, '0.8'];
         }

@@ -19,6 +19,7 @@ Platforma nu conține date inventate. Următoarele lipsesc din materialele primi
 - [ ] Condițiile de anulare (până când se poate anula gratuit, ce se reține din avans). → *Pagini* → „Anulare și rambursare”.
 - [ ] Linkurile de Facebook / Instagram / TikTok. → *Setări generale*.
 - [ ] Catering (opțional, din v1.2.0): produsele din configurator, numărul minim de persoane, livrare da/nu, apoi activare. → *Catering → Setări catering*.
+- [ ] FUMURI Club (opțional, din v1.4.0): puncte pentru un leu, niveluri și cashback, bonusuri, recompense; regulamentul verificat (valabilitatea punctelor), apoi activare. → *FUMURI Club → Setări și recompense*.
 - [ ] Rezervări de mese (opțional, din v1.1.0): orele de rezervare și numărul de locuri, apoi activare. → *Rezervări → Setări rezervări*.
 
 ## B. Juridic **[obligatoriu]**
@@ -38,6 +39,7 @@ Platforma nu conține date inventate. Următoarele lipsesc din materialele primi
 - [ ] Parola contului de proprietar este unică, iar **autentificarea în doi pași** este activă. → *Contul meu*.
 - [ ] Conturi separate pentru personal (rol „Personal restaurant”) – fără parole partajate. → *Utilizatori și roluri*.
 - [ ] Primul **backup** creat și descărcat; copia fișierului `storage/config.php` păstrată separat.
+- [ ] **Mentenanță → Verificări**: toate rândurile sunt „În regulă”; backupul automat zilnic este activat. → *Mentenanță*.
 
 ## D. Plăți
 

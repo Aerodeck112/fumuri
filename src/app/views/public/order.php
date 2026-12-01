@@ -88,6 +88,7 @@ $pos = array_search($status === 'confirmed' ? 'new' : $status, ['new', 'preparin
         <div class="totals__due"><dt><?= e(t('order.rest')) ?></dt><dd><?= e(money((int)$o['total_cents'] - (int)$o['paid_cents'])) ?></dd></div>
         <?php endif; ?>
       </dl>
+      <?php if (!empty($clubPoints)): ?><p class="totals__vat"><?= e(t('club.order_earn', ['n' => number_format((int)$clubPoints, 0, ',', '.')])) ?></p><?php endif; ?>
     </section>
   </div>
 

@@ -25,7 +25,7 @@ function attrs(array $a): string
  */
 function f_input(string $name, string $label, mixed $value = '', array $opt = []): string
 {
-    $id = 'f-' . preg_replace('/[^a-z0-9]+/i', '-', $name);
+    $id = $opt['id'] ?? 'f-' . preg_replace('/[^a-z0-9]+/i', '-', $name);
     $type = $opt['type'] ?? 'text';
     $a = ($opt['attrs'] ?? []) + ['required' => !empty($opt['required']), 'placeholder' => $opt['placeholder'] ?? null];
     $h = '<div class="field' . (!empty($opt['class']) ? ' ' . e($opt['class']) : '') . '"><label for="' . e($id) . '">' . e($label) . (!empty($opt['required']) ? ' <span class="req">*</span>' : '') . '</label>';
@@ -65,9 +65,9 @@ function f_select(string $name, string $label, array $options, mixed $value = ''
 }
 
 /** Bifa (trimite 1 cand este bifata; campul ascuns asigura valoarea 0). */
-function f_check(string $name, string $label, mixed $checked = false, ?string $hint = null): string
+function f_check(string $name, string $label, mixed $checked = false, ?string $hint = null, ?string $id = null): string
 {
-    $id = 'f-' . preg_replace('/[^a-z0-9]+/i', '-', $name);
+    $id ??= 'f-' . preg_replace('/[^a-z0-9]+/i', '-', $name);
     return '<div class="field field--check"><input type="hidden" name="' . e($name) . '" value="0">'
         . '<label class="check" for="' . e($id) . '"><input type="checkbox" id="' . e($id) . '" name="' . e($name) . '" value="1"' . ($checked ? ' checked' : '') . '> <span>' . e($label)
         . ($hint ? '<small>' . e($hint) . '</small>' : '') . '</span></label></div>';

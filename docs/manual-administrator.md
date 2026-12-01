@@ -95,6 +95,38 @@ Adresele paginilor: `/platouri-craciun/` și `/platouri-revelion/`.
 - **Regula de cumul**: „se adună” (reducerile cumulabile se aplică una după alta) sau „doar cea mai mare”. Un cupon marcat necumulabil se aplică singur, numai dacă e mai avantajos pentru client.
 - **Comanda minimă** se setează în **Plăți**.
 
+### FUMURI Club (din v1.4.0)
+
+Programul de fidelitate al restaurantului. Este **oprit implicit**; îl pornești din **FUMURI Club → Setări și recompense**, după ce stabilești regulile. Nimic nu este prestabilit în afara denumirilor celor trei niveluri: punctele, pragurile, cashback-ul, bonusurile și recompensele le decizi tu.
+
+**Cum funcționează pentru client**
+
+1. Se înscrie în pagina `/club` (nume + email) sau bifează „Vreau să intru în FUMURI Club” la finalizarea comenzii.
+2. Intră în cont **fără parolă**: primește pe email un link valabil 30 de minute, de unică folosință.
+3. Comenzile făcute cu aceeași adresă de email îi aduc puncte **când comanda devine „Finalizată”** (nu la plasare). Comenzile anulate nu aduc puncte.
+4. În cont vede punctele, portofelul, nivelul, recompensele, istoricul și linkul lui de recomandare.
+
+**Setări**
+
+- **Puncte pentru fiecare leu** – se calculează din valoarea comenzii, fără taxa de livrare și fără suma plătită din portofel.
+- **Niveluri** – până la cinci, fiecare cu prag de puncte și, opțional, **cashback** (procent din valoarea comenzii care intră în portofelul membrului după finalizare). Nivelul ține cont doar de punctele câștigate din comenzi și nu scade când membrul își folosește punctele.
+- **Bonusuri** – puncte de bun venit, puncte pentru cel care recomandă și pentru cel recomandat (acordate la prima comandă finalizată a prietenului). 0 = fără bonus.
+- **Recompense** – membrul schimbă un număr de puncte pe un **cupon de unică folosință** cu valoare fixă (cod `CLUB-…`), cu comandă minimă și termen de valabilitate. Cuponul se folosește în coș, ca orice cupon.
+
+**Portofelul**
+
+Soldul din portofel (cashback + carduri cadou) se folosește la plată, din pagina de finalizare a comenzii, **numai de membrul autentificat**. Suma apare în comandă ca plată parțială („Portofel FUMURI Club”); dacă acoperă toată comanda, nu se mai cere plata cu cardul. La anularea sau expirarea comenzii, suma se întoarce automat în portofel.
+
+**Carduri cadou**
+
+În **FUMURI Club → Carduri cadou** emiți carduri cu valoare fixă (1–200 odată), opțional cu dată de expirare și notă internă. Fiecare card are un cod unic `FMR-XXXX-XXXX-XXXX`. Membrul scrie codul în contul lui, iar valoarea intră în portofel. Un card activ poate fi anulat; unul folosit, nu. Lista se exportă în CSV (pentru tipărire). Încasarea cardului o evidențiezi separat, la casa de marcat.
+
+**Membri**
+
+Lista membrilor (căutare, export CSV) și fișa fiecăruia, cu istoricul complet. **Ajustarea manuală** adaugă sau scade puncte ori sold (cu minus), cere un motiv și rămâne în istoricul membrului și în jurnalul de audit. Ștergerea datelor unui client din **Clienți** șterge și contul lui de club.
+
+**Înainte de activare**: verifică pagina **Regulamentul FUMURI Club** (în *Pagini*) – este un model și are două locuri marcate „[de completat de administrator]” (valabilitatea punctelor, termenul de anunțare a modificărilor).
+
 ## 7. Plăți
 
 - **Plată la ridicare**: activă implicit – poți lansa fără procesator de plăți.
@@ -123,7 +155,19 @@ Site-ul are patru pagini noi: **Meat Atlas** (`/meat-atlas`, ilustrație interac
 - **Securitate**: 2FA obligatoriu pentru toți utilizatorii, verificări de siguranță, **jurnalul de audit** (cine ce a modificat).
 - **Backup**: „Creează backup acum” (bază de date + fotografii), **descarcă** arhiva și păstreaz-o în afara serverului. „Restaurează” înlocuiește toate datele actuale și cere parola ta. Fă un backup înainte de orice schimbare mare și săptămânal în perioada campaniei.
 - **Actualizări**: încarci arhiva `FUMURI-vX.Y.Z-update.zip` primită de la dezvoltator → sistemul verifică semnătura și integritatea → „Aplică actualizarea” (cere parola). Se face backup automat, site-ul intră scurt în mentenanță, iar la orice eroare revine singur la versiunea anterioară. Comenzile, clienții, fotografiile și setările nu sunt atinse.
-- **Mod de mentenanță**: oprește temporar site-ul public (administrarea rămâne accesibilă).
+
+### Mentenanță (din v1.4.0)
+
+Modulul **Mentenanță** (doar pentru proprietar) adună tot ce ține de întreținerea site-ului:
+
+- **Mod de mentenanță** – oprește temporar site-ul public. Vizitatorii văd o pagină de așteptare cu titlul și mesajul scrise de tine (răspuns 503, ca Google să revină mai târziu). Tu, fiind autentificat, vezi site-ul normal, cu un avertisment jos, și poți verifica totul înainte de redeschidere. Control Center, confirmările de plată Stripe și sarcina cron continuă să funcționeze.
+- **Verificări** – starea pe scurt: drepturi de scriere, structura bazei de date, cron, vechimea ultimului backup, spațiul pe disc, rezervări neplătite neeliberate, erori din ultimele 24 de ore, email, installer. Tot ce nu este „În regulă” are scris alături ce ai de făcut.
+- **Unelte de întreținere** – *Curățenie periodică* (ce face și cron-ul), *Recalculează capacitatea* (dacă locurile afișate nu se potrivesc cu comenzile), *Golește memoria temporară*, *Regenerează imaginile lipsă*, *Optimizează baza de date*, *Backup acum*.
+- **Întreținere automată** – backup automat al bazei de date, zilnic sau săptămânal, făcut noaptea (după ora 3:00) prin cron; se păstrează ultimele 8 backupuri automate. Tot aici alegi câte zile se păstrează jurnalele (30–730).
+- **Jurnale** – citești, filtrezi după text (de exemplu un număr de comandă) și descarci jurnalele: `php-…` (erori PHP), `error-…` (erori ale aplicației), `payments-…` (plăți), `mail-…` (emailuri).
+- **Starea sistemului** – versiuni (FUMURI, PHP, baza de date), limite ale serverului, spațiu ocupat de baza de date, fotografii, backupuri și jurnale.
+
+**Rutină recomandată**: zilnic în campanie – uită-te la *Verificări*; săptămânal – descarcă un backup cu fotografii din **Backup**; lunar – *Optimizează baza de date*; înainte de orice actualizare – backup manual.
 
 ## 10. Întrebări frecvente
 

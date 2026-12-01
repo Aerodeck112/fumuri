@@ -108,6 +108,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElem
         <?php if (\Fumuri\Controllers\BrandController::on('atlas')): ?><li><a href="<?= e(url('/meat-atlas')) ?>">Meat Atlas</a></li><?php endif; ?>
         <?php if (\Fumuri\Services\Reservations::enabled()): ?><li><a href="<?= e(url('/rezervari')) ?>"><?= e(t('nav.reservations')) ?></a></li><?php endif; ?>
         <?php if (\Fumuri\Services\Catering::enabled()): ?><li><a href="<?= e(url('/catering')) ?>"><?= e(t('nav.catering')) ?></a></li><?php endif; ?>
+        <?php if (\Fumuri\Services\Club::enabled()): ?><li><a href="<?= e(url('/club')) ?>">FUMURI Club</a></li><?php endif; ?>
         <li><a href="<?= e(url('/contact')) ?>"><?= e(t('nav.contact')) ?></a></li>
         <?php if (count($enabledLocales) > 1): ?>
         <li class="site-nav__langs">
@@ -139,6 +140,9 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElem
   </div>
 </header>
 
+<?php if (defined('FUMURI_MAINTENANCE_PREVIEW')): ?>
+<p class="flash flash--error maintenance-note" role="status">Mod de mentenanță activ: vizitatorii văd pagina de așteptare. Tu vezi site-ul pentru că ești autentificat în Control Center.</p>
+<?php endif; ?>
 <?php if ($flashes): ?>
 <div class="flashes" role="status">
   <?php foreach ($flashes as $f): ?><p class="flash flash--<?= e($f['type']) ?>"><?= e($f['message']) ?></p><?php endforeach; ?>

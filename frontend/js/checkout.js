@@ -30,6 +30,7 @@ export function initCheckout() {
         payment_method: data.get('payment_method'),
         slot_id: parseInt(data.get('slot_id') || '0', 10),
         email: data.get('email'),
+        use_wallet: data.get('use_wallet') === '1',
       });
       if (res.redirect) { window.location.href = res.redirect; return; }
       if (!res.ok) { toast(res.error || 'Eroare', true); return; }

@@ -235,19 +235,50 @@ CREATE TABLE `email_templates` (
   PRIMARY KEY (`key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `gift_cards` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `code` varchar(24) NOT NULL,
+  `amount_cents` int(10) unsigned NOT NULL,
+  `status` varchar(10) NOT NULL DEFAULT 'active',
+  `note` varchar(255) DEFAULT NULL,
+  `expires_at` date DEFAULT NULL,
+  `redeemed_by` int(10) unsigned DEFAULT NULL,
+  `redeemed_at` datetime DEFAULT NULL,
+  `admin_id` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `loyalty_accounts` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `customer_id` int(10) unsigned NOT NULL,
   `points` int(11) NOT NULL DEFAULT 0,
+  `lifetime_points` int(11) NOT NULL DEFAULT 0,
   `wallet_cents` int(11) NOT NULL DEFAULT 0,
   `tier` varchar(30) NOT NULL DEFAULT 'base',
   `referral_code` varchar(20) DEFAULT NULL,
   `referred_by` int(10) unsigned DEFAULT NULL,
   `created_at` datetime NOT NULL,
+  `login_token_hash` char(64) DEFAULT NULL,
+  `login_token_expires` datetime DEFAULT NULL,
+  `last_login_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `customer_id` (`customer_id`),
   UNIQUE KEY `referral_code` (`referral_code`),
   CONSTRAINT `fk_la_cust` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `loyalty_rewards` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(150) NOT NULL,
+  `points_cost` int(10) unsigned NOT NULL,
+  `value_cents` int(10) unsigned NOT NULL,
+  `min_order_cents` int(10) unsigned NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `sort` int(11) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `loyalty_transactions` (
@@ -336,6 +367,8 @@ CREATE TABLE `orders` (
   `total_cents` int(10) unsigned NOT NULL DEFAULT 0,
   `due_now_cents` int(10) unsigned NOT NULL DEFAULT 0,
   `paid_cents` int(10) unsigned NOT NULL DEFAULT 0,
+  `wallet_cents` int(10) unsigned NOT NULL DEFAULT 0,
+  `club_account_id` int(10) unsigned DEFAULT NULL,
   `discounts` text DEFAULT NULL,
   `coupon_id` int(10) unsigned DEFAULT NULL,
   `coupon_code` varchar(40) DEFAULT NULL,

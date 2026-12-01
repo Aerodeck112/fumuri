@@ -1,4 +1,4 @@
-# FUMURI – documentație tehnică (v1.3.0)
+# FUMURI – documentație tehnică (v1.4.0)
 
 Platforma oficială de comenzi și precomenzi a restaurantului FUMURI, Târgu Mureș. Dezvoltator: VITIM SRL.
 
@@ -27,7 +27,8 @@ fumuri/
 │   │   ├── Core/             ← App, Db, Router, Request, Response, View, Session, Csrf, Auth, Totp,
 │   │   │                       Settings, RateLimiter, Audit, I18n, Mailer, Migrator
 │   │   ├── Services/         ← logica comercială: Catalog, Campaigns, Cart, Pricing, Slots, Orders,
-│   │   │                       Stripe, Notifications, Customers, Media, Seo, Backup, Updater, Setup
+│   │   │                       Stripe, Notifications, Customers, Media, Seo, Backup, Updater, Setup,
+│   │   │                       Reservations, Catering, Club, Maintenance
 │   │   ├── Controllers/      ← controlere publice; Controllers/Admin = Control Center
 │   │   ├── views/            ← șabloane PHP (layouts/, public/, admin/, emails/)
 │   │   ├── migrations/       ← migrații versionate NNNN_nume.php
@@ -91,6 +92,21 @@ Comenzile cu plată online intră în `pending_payment` și țin capacitatea și
 - Idempotență pe două niveluri: `webhook_events (provider, event_id)` și `payments (provider, provider_ref, kind)`.
 - Plată sosită după expirare: comanda se reactivează și capacitatea se re-rezervă; dacă intervalul s-a ocupat, comanda rămâne plătită și este semnalată personalului.
 - Mod TEST / LIVE cu chei separate, stocate criptat (libsodium) cu cheia aplicației din `config.php`.
+
+### FUMURI Club (`Services/Club`)
+
+- **Cont** = rând în `loyalty_accounts`, legat 1:1 de `customers` (deci de adresa de email). Fără parolă: `Club::sendLoginLink()` generează un token aleator, păstrat doar ca SHA-256, valabil 30 de minute, de unică folosință. Linkul din email deschide o pagină de confirmare; autentificarea se face abia la POST (`/club/intra/confirma`), astfel încât scanerele de email care deschid linkuri să nu consume tokenul. Răspunsul la cererea de link este identic pentru adrese înscrise și neînscrise.
+- **Mișcări**: orice modificare de sold trece prin `Club::apply()` – blochează rândul contului (`FOR UPDATE`), refuză solduri negative, scrie în `loyalty_transactions` și recalculează nivelul din `lifetime_points` (doar punctele din comenzi).
+- **Acordare** (`Club::onOrderCompleted`, apelat din `Orders::changeStatus` la trecerea în `completed`): bază = total − livrare − portofel; puncte = ⌊bază în lei × `club.points_per_leu`⌋; cashback = ⌊bază × procentul nivelului avut **înainte** de comandă⌋. Rândul `earn` se scrie mereu (chiar cu 0 puncte) și servește drept marcaj de idempotență per comandă. Bonusul de recomandare se acordă la primul `earn` al contului recomandat.
+- **Portofel la plată**: `Pricing::quote(…, $walletAvailable)` scade portofelul din suma de plată (nu din total) și păstrează minimum 2 lei pentru Stripe sau zero. În `Orders::place()` contul se blochează ultimul (ordinea de blocare: comandă → zi → interval → produse → stoc campanie → cupon → cont club), soldul se reverifică și se scrie o plată `provider = wallet`. Dacă portofelul acoperă tot, comanda nu mai trece prin `pending_payment`. `Club::refundWallet()` (anulare / expirare) este idempotent: după returnare `orders.wallet_cents` devine 0.
+- **Recompense**: `Club::redeemReward()` scade punctele și creează în aceeași tranzacție un rând în `coupons` (`CLUB-XXXXXXXX`, sumă fixă, `usage_limit = 1`).
+- **Carduri cadou**: coduri de 12 caractere dintr-un alfabet fără caractere ambigue (≈ 60 de biți), încărcare sub blocare, limită de 8 încercări pe oră per cont.
+
+### Mentenanță (`Services/Maintenance`)
+
+- **Mod de mentenanță**: fișierul-semnal `storage/maintenance.flag` conține JSON cu titlul și mesajul, ca pagina 503 să nu depindă de baza de date (rămâne funcțională și în timpul unei actualizări). În `bootstrap.php` sunt exceptate `/control`, `/webhooks/` și `/cron/`; un administrator autentificat vede site-ul normal (constanta `FUMURI_MAINTENANCE_PREVIEW` afișează un avertisment).
+- **Sarcini periodice**: `Maintenance::run()` este apelat de `/cron/{cheie}` și de unealta „Curățenie periodică”: expiră rezervările neplătite, șterge sesiuni, limite de rată, tokenuri de club expirate și jurnale vechi, face backupul automat (`maintenance.auto_backup` = `daily` / `weekly`, după ora 3:00).
+- **Jurnale**: numele cerut este comparat cu lista fișierelor existente în `storage/logs/*.log` (`Maintenance::logPath`), deci nu se pot construi căi din cerere; se citesc cel mult ultimii 512 KB.
 
 ## 5. Securitate (OWASP)
 
@@ -162,11 +178,12 @@ Arhitectura este modulară: un modul nou înseamnă migrație + serviciu + contr
 
 | Modul planificat | Puncte de plecare existente |
 |---|---|
-| FUMURI Club (puncte, cashback, portofel, niveluri, recomandări) | tabelele `loyalty_accounts`, `loyalty_transactions`; `customers`; cârlige în `Orders::markPaid` / `changeStatus` |
+| FUMURI Club (puncte, cashback, portofel, niveluri, recomandări, recompense, carduri cadou) | **livrat în v1.4.0**: `Services/Club`, `ClubController`, `Admin/ClubController`, tabelele `loyalty_accounts`, `loyalty_transactions`, `loyalty_rewards`, `gift_cards`, coloanele `orders.wallet_cents` / `club_account_id` |
+| Mentenanță | **livrat în v1.4.0**: `Services/Maintenance`, `Admin/MaintenanceController` (mod de mentenanță cu mesaj, verificări, unelte, backup automat, jurnale) |
 | Rezervări de mese și evenimente | **livrat în v1.1.0**: `Services/Reservations`, tabela `reservations`, pagina `/rezervari`, Control Center → Rezervări |
 | Catering, configurator | **livrat în v1.2.0**: `Services/Catering`, tabela `catering_requests`, coloana `products.is_catering`, pagina `/catering`, Control Center → Catering |
 | Meat Atlas, Smoke Lab, Restaurant, On Wheels | **livrat în v1.3.0**: `BrandController`, `app/content/atlas.php` (datele bucăților), `views/public/brand/`, comutatoare `brand.*` |
 | Butcher Shop, Live Fire | pagini de conținut + categorii `kind` noi; componentele vizuale din `frontend/` |
-| Carduri cadou | `coupons` (valoare fixă, o utilizare) ca bază |
+| Vânzarea online a cardurilor cadou | `gift_cards` + `Club::issueGiftCards()`; de adăugat un produs „card cadou” și emiterea automată după plată |
 | Marketing automatizat, CRM, rapoarte | `customers` (acord de marketing), `email_templates`, `orders`, `order_items` |
 | Livrare la domiciliu | deja implementată în flux (`delivery.enabled`, taxă, prag de gratuitate); de configurat zona |

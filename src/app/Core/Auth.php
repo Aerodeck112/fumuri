@@ -17,8 +17,8 @@ final class Auth
 
     /** Permisiunile fiecarui rol. "owner" are implicit toate permisiunile. */
     public const PERMISSIONS = [
-        'manager' => ['dashboard', 'orders', 'staff', 'reservations', 'catering', 'catalog', 'promotions', 'schedule', 'customers', 'content', 'emails', 'seo', 'marketing', 'payments', 'settings'],
-        'marketing' => ['dashboard', 'catalog', 'promotions', 'customers', 'content', 'seo', 'marketing'],
+        'manager' => ['dashboard', 'orders', 'staff', 'reservations', 'catering', 'catalog', 'promotions', 'club', 'schedule', 'customers', 'content', 'emails', 'seo', 'marketing', 'payments', 'settings'],
+        'marketing' => ['dashboard', 'catalog', 'promotions', 'club', 'customers', 'content', 'seo', 'marketing'],
         'staff' => ['staff', 'reservations'],
     ];
 
@@ -30,6 +30,7 @@ final class Auth
         'catering' => 'Cereri de catering',
         'catalog' => 'Produse, categorii, fotografii',
         'promotions' => 'Promoții și cupoane',
+        'club' => 'FUMURI Club',
         'schedule' => 'Program, intervale, capacitate',
         'customers' => 'Clienți',
         'content' => 'Pagini și conținut',
@@ -40,6 +41,7 @@ final class Auth
         'settings' => 'Setări generale',
         'users' => 'Utilizatori și roluri',
         'security' => 'Securitate și jurnal',
+        'maintenance' => 'Mentenanță',
         'backup' => 'Backup',
         'updates' => 'Actualizări',
     ];

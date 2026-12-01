@@ -5,7 +5,7 @@ use Fumuri\Core\View;
 
 $err = static fn(string $k): string => isset($errors[$k]) ? '<p class="field-error" id="err-' . e($k) . '">' . e($errors[$k]) . '</p>' : '';
 $inv = static fn(string $k): string => isset($errors[$k]) ? ' aria-invalid="true" aria-describedby="err-' . e($k) . '"' : '';
-$ctx = compact('summary', 'fulfillments', 'fulfillment', 'methods', 'method', 'days', 'quote', 'old');
+$ctx = compact('summary', 'fulfillments', 'fulfillment', 'methods', 'method', 'days', 'quote', 'old', 'club');
 $campaign = $summary['campaign'];
 ?>
 <div class="wrap checkout">
@@ -127,6 +127,12 @@ $campaign = $summary['campaign'];
           <input type="checkbox" name="marketing" value="1"<?= !empty($old['marketing']) ? ' checked' : '' ?>>
           <span><?= e(t('checkout.marketing')) ?></span>
         </label>
+        <?php if (!empty($club['enabled']) && empty($club['member'])): ?>
+        <label class="check">
+          <input type="checkbox" name="club_join" value="1"<?= !empty($old['club_join']) ? ' checked' : '' ?>>
+          <span><?= e(t('club.checkout.join_a')) ?> <a href="<?= e(url('/club')) ?>" target="_blank" rel="noopener">FUMURI Club</a> <?= e(t('club.checkout.join_b')) ?> <a href="<?= e(url('/regulament-fumuri-club')) ?>" target="_blank" rel="noopener"><?= e(t('club.rules_link')) ?></a>.</span>
+        </label>
+        <?php endif; ?>
       </div>
 
       <button class="btn btn--primary btn--block btn--lg" type="submit" data-submit><?= e(CheckoutController::submitLabelFor($ctx)) ?></button>

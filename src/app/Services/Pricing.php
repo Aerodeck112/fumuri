@@ -16,7 +16,7 @@ final class Pricing
      * @param array $summary rezultatul Cart::summary()
      * @return array totaluri + lista reducerilor aplicate + erori (comanda minima, cupon invalid)
      */
-    public static function quote(array $summary, string $fulfillment = 'pickup', ?string $couponCode = null, ?string $email = null, string $paymentMethod = 'pay_at_pickup'): array
+    public static function quote(array $summary, string $fulfillment = 'pickup', ?string $couponCode = null, ?string $email = null, string $paymentMethod = 'pay_at_pickup', int $walletAvailable = 0): array
     {
         $subtotal = (int)$summary['subtotal_cents'];
         $campaignId = $summary['campaign_id'] ?? null;
@@ -85,16 +85,24 @@ final class Pricing
             $errors[] = t('checkout.err.min_order', ['amount' => money($min)]);
         }
 
+        // --- portofel FUMURI Club (se scade din suma de plata, nu din total)
+        $wallet = max(0, min($walletAvailable, $total));
+        if ($paymentMethod === 'card' && $wallet > 0 && $total - $wallet > 0 && $total - $wallet < 200) {
+            // Stripe nu accepta sume sub 2 lei: lasam cel putin 2 lei pentru card.
+            $wallet = max(0, $total - 200);
+        }
+        $payable = $total - $wallet;
+
         // --- suma de plata acum (integral / avans)
         $dueNow = 0;
         $mode = 'full';
         if ($paymentMethod === 'card') {
             $mode = Settings::get('pay.mode', 'full') === 'deposit' ? 'deposit' : 'full';
             $pct = min(100, max(1, Settings::int('pay.deposit_percent', 30)));
-            $dueNow = $mode === 'deposit' ? (int)ceil($total * $pct / 100) : $total;
+            $dueNow = $mode === 'deposit' ? (int)ceil($payable * $pct / 100) : $payable;
             // Stripe nu accepta sume sub 2 lei.
             if ($dueNow > 0 && $dueNow < 200) {
-                $dueNow = min($total, 200);
+                $dueNow = min($payable, 200);
             }
         }
 
@@ -105,7 +113,9 @@ final class Pricing
             'delivery_fee_cents' => $deliveryFee,
             'total_cents' => $total,
             'due_now_cents' => $dueNow,
-            'due_later_cents' => $total - $dueNow,
+            'due_later_cents' => $payable - $dueNow,
+            'wallet_cents' => $wallet,
+            'payable_cents' => $payable,
             'payment_mode' => $mode,
             'coupon' => $coupon,
             'coupon_error' => $couponError,

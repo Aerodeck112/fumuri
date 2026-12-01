@@ -79,6 +79,7 @@ final class Customers
             );
             $db->run('UPDATE coupon_redemptions SET customer_email = ? WHERE customer_email = ?', [$anon, $c['email']]);
             $db->run('DELETE FROM email_log WHERE recipient = ?', [$c['email']]);
+            Club::deleteForCustomer($db, $customerId);
             $db->delete('customers', 'id = ?', [$customerId]);
         });
     }
