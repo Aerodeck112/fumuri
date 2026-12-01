@@ -120,21 +120,25 @@ final class Pricing
         return is_array($a) ? array_map('intval', $a) : [];
     }
 
-    /** Baza de calcul a unei reduceri: liniile eligibile (fara produse excluse din promotii). */
-    private static function base(array $lines, array $cand): int
+    /** Linia este eligibila pentru reducerea data (nu este exclusa din promotii / din cupon). */
+    private static function eligible(array $line, array $cand): bool
+    {
+        return $line['promo_eligible']
+            && !in_array((int)$line['product']['id'], $cand['excl_products'], true)
+            && !in_array((int)$line['product']['category_id'], $cand['excl_categories'], true);
+    }
+
+    /**
+     * Baza de calcul a unei reduceri: suma ramasa pe liniile eligibile.
+     * @param array<int,int> $remaining suma ramasa (bani) pe fiecare linie, dupa reducerile deja aplicate
+     */
+    private static function base(array $lines, array $cand, array $remaining): int
     {
         $sum = 0;
-        foreach ($lines as $l) {
-            if (!$l['promo_eligible']) {
-                continue;
+        foreach ($lines as $i => $l) {
+            if (self::eligible($l, $cand)) {
+                $sum += $remaining[$i];
             }
-            if (in_array((int)$l['product']['id'], $cand['excl_products'], true)) {
-                continue;
-            }
-            if (in_array((int)$l['product']['category_id'], $cand['excl_categories'], true)) {
-                continue;
-            }
-            $sum += (int)$l['total_cents'];
         }
         return $sum;
     }
@@ -151,10 +155,43 @@ final class Pricing
         return max(0, min($a, $base));
     }
 
+    /** Repartizeaza o reducere pe liniile eligibile, proportional cu suma ramasa pe fiecare. */
+    private static function allocate(array $lines, array $cand, array $remaining, int $amount): array
+    {
+        $base = self::base($lines, $cand, $remaining);
+        if ($base <= 0 || $amount <= 0) {
+            return $remaining;
+        }
+        $left = $amount;
+        $last = null;
+        foreach ($lines as $i => $l) {
+            if (!self::eligible($l, $cand) || $remaining[$i] <= 0) {
+                continue;
+            }
+            $part = min($remaining[$i], (int)floor($amount * $remaining[$i] / $base));
+            $remaining[$i] -= $part;
+            $left -= $part;
+            $last = $i;
+        }
+        // restul din rotunjiri se scade de pe liniile eligibile care mai au sold
+        foreach ($lines as $i => $l) {
+            if ($left <= 0) {
+                break;
+            }
+            if (self::eligible($l, $cand) && $remaining[$i] > 0) {
+                $take = min($left, $remaining[$i]);
+                $remaining[$i] -= $take;
+                $left -= $take;
+            }
+        }
+        return $remaining;
+    }
+
     /**
      * Aplica regulile de cumul:
      *  - setarea "promo.stacking" = best  -> se aplica doar cea mai mare reducere;
-     *  - setarea = stack -> reducerile "cumulabile" se aduna (procentele se aplica succesiv);
+     *  - setarea = stack -> reducerile "cumulabile" se aduna: fiecare se calculeaza pe suma ramasa
+     *    dupa reducerile anterioare (promotiile automate intai, apoi cuponul);
      *    o reducere necumulabila se aplica singura, doar daca este mai avantajoasa pentru client.
      */
     private static function resolve(array $candidates, array $lines): array
@@ -162,9 +199,10 @@ final class Pricing
         if (!$candidates) {
             return [];
         }
+        $full = array_map(static fn($l) => (int)$l['total_cents'], $lines);
         $single = [];
         foreach ($candidates as $c) {
-            $amt = self::amount($c, self::base($lines, $c));
+            $amt = self::amount($c, self::base($lines, $c, $full));
             if ($amt > 0) {
                 $single[] = $c + ['amount' => $amt];
             }
@@ -177,18 +215,18 @@ final class Pricing
         if (Settings::get('promo.stacking', 'stack') === 'best') {
             return self::strip($best);
         }
-        // cumul: doar candidatii cumulabili, aplicati succesiv
         $stack = [];
-        $consumed = 0;
+        $remaining = $full;
+        $total = 0;
         foreach ($candidates as $c) {
             if (!$c['stackable']) {
                 continue;
             }
-            $base = max(0, self::base($lines, $c) - $consumed);
-            $amt = self::amount($c, $base);
+            $amt = self::amount($c, self::base($lines, $c, $remaining));
             if ($amt > 0) {
+                $remaining = self::allocate($lines, $c, $remaining, $amt);
                 $stack[] = $c + ['amount' => $amt];
-                $consumed += $amt;
+                $total += $amt;
             }
         }
         $bestNonStack = null;
@@ -198,7 +236,7 @@ final class Pricing
                 break;
             }
         }
-        if ($bestNonStack && $bestNonStack['amount'] > $consumed) {
+        if ($bestNonStack && $bestNonStack['amount'] > $total) {
             return self::strip([$bestNonStack]);
         }
         return self::strip($stack ?: $best);

@@ -11,8 +11,9 @@
     "esbuild": "^0.25.0"
   },
   "dependencies": {
-    "gsap": "^3.13.0",
+    "@fontsource-variable/big-shoulders-display": "^5.2.0",
     "@fontsource-variable/jost": "^5.2.0",
-    "@fontsource-variable/big-shoulders-display": "^5.2.0"
+    "gsap": "^3.13.0",
+    "qrcode-generator": "^1.5.2"
   }
 }

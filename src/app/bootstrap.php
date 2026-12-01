@@ -59,6 +59,11 @@ set_exception_handler(static function (Throwable $e): void {
         . '<a href="./" style="color:#f3eadb">Înapoi la prima pagină</a></div></body></html>';
 });
 
+if (App::config('force_https') && !App::isHttps() && PHP_SAPI !== 'cli') {
+    header('Location: https://' . ($_SERVER['HTTP_HOST'] ?? '') . ($_SERVER['REQUEST_URI'] ?? '/'), true, 301);
+    exit;
+}
+
 $req = new Request();
 $isAdmin = $req->path === '/control' || str_starts_with($req->path, '/control/');
 Response::securityHeaders($isAdmin);

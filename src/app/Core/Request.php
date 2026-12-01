@@ -113,6 +113,9 @@ final class Request
         if ($origin === '') {
             return $site === 'same-origin';
         }
+        if (preg_match('/[\s,]/', $origin)) {
+            return false; // mai multe valori / antet malformat
+        }
         $h = parse_url($origin, PHP_URL_HOST);
         $p = parse_url($origin, PHP_URL_PORT);
         $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));

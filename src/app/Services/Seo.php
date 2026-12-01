@@ -179,7 +179,7 @@ final class Seo
         $db = App::db();
         $e = [['/', date('Y-m-d'), '1.0'], ['/meniu', date('Y-m-d'), '0.9'], ['/contact', null, '0.5']];
         foreach (Campaigns::visible() as $c) {
-            $e[] = ['/' . $c['slug'], substr((string)($c['updated_at'] ?: $c['created_at']), 0, 10), '0.9'];
+            $e[] = ['/' . $c['slug'] . '/', substr((string)($c['updated_at'] ?: $c['created_at']), 0, 10), '0.9'];
         }
         foreach ($db->all("SELECT p.slug, COALESCE(p.updated_at, p.created_at) AS m FROM products p JOIN categories c ON c.id = p.category_id
                            WHERE p.is_active = 1 AND c.is_active = 1 AND c.kind = 'food' ORDER BY p.sort") as $p) {

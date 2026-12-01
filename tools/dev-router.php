@@ -2,8 +2,8 @@
 // Router pentru serverul de dezvoltare: php -S 127.0.0.1:8080 -t src tools/dev-router.php
 // Reproduce regulile din .htaccess (directoare protejate + front controller).
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-$root = dirname(__DIR__) . '/src';
-if (preg_match('#^/(app|storage|vendor)(/|$)#', $path) || preg_match('#/\.#', $path) || preg_match('#^/uploads/.*\.(php\d?|phtml|phar)$#i', $path)) {
+$root = rtrim($_SERVER['DOCUMENT_ROOT'] ?? '', '/') ?: dirname(__DIR__) . '/src';
+if (preg_match('#^/(app|storage|vendor)(/|$)#', $path) || preg_match('#^/(composer\.(json|lock)|.*\.(sql|log|sh|bak|dist|ini|md))$#', $path) || preg_match('#/\.#', $path) || preg_match('#^/uploads/.*\.(php\d?|phtml|phar)$#i', $path)) {
     http_response_code(403);
     echo 'Forbidden';
     return true;

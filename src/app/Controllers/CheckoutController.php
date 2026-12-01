@@ -119,7 +119,7 @@ final class CheckoutController extends Controller
             Session::set('_errors', $errors);
             Response::redirect(url('/comanda') . '#formular');
         };
-        if (!RateLimiter::hit('order:' . $req->ip(), 10, 3600)) {
+        if (!RateLimiter::hit('order:' . $req->ip(), max(3, Settings::int('orders.rate_per_hour', 20)), 3600)) {
             $fail(['cart' => t('err.too_many')]);
         }
         $summary = Cart::summary();

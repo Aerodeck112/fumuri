@@ -13,7 +13,7 @@ final class Media
 {
     public const WIDTHS = [480, 960, 1600];
     public const MAX_BYTES = 12 * 1024 * 1024;
-    public const MAX_SIDE = 2400;
+    public const MAX_SIDE = 1600;
     private const MIMES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
 
     private static ?array $dims = null;
@@ -97,7 +97,7 @@ final class Media
             imagepng($img, $abs, 7);
         } else {
             imageinterlace($img, true);
-            imagejpeg($img, $abs, 84);
+            imagejpeg($img, $abs, 82);
         }
         self::makeVariants($img, $abs);
         if ($register) {
