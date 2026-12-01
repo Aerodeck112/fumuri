@@ -1,0 +1,398 @@
+[
+    {
+        "path": "catalog/southern-combo.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 593683,
+        "alt": "Platou Southern Combo FUMURI pentru două persoane",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/kentucky-combo.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 551674,
+        "alt": "Kentucky Combo cu aripioare și pulpă crocantă de pui",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/smoked-bbq-ribs-memphis.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 510480,
+        "alt": "Coaste de porc afumate Memphis cu cartofi prăjiți",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/buffalo-chicken-wings.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 567152,
+        "alt": "Aripioare de pui Buffalo",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/quesabirria.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 530088,
+        "alt": "Quesabirria cu consommé de vită",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/mac-buffalo-chicken.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 510887,
+        "alt": "Mac and cheese Buffalo Chicken",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/buffalo-kotkodak.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 480082,
+        "alt": "Loaded fries Buffalo Kotkodak",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/mac-clasic.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 554397,
+        "alt": "Mac and cheese clasic",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/csf-loaded-fries.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 519810,
+        "alt": "Loaded fries CSF cu cheddar, bacon și jalapeño",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/cheesy-pulled-pork.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 554209,
+        "alt": "Sandwich Cheesy Pulled Pork",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/classic-burrito.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 493184,
+        "alt": "Classic Burrito cu chili con carne",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/mac-kentucky.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 546939,
+        "alt": "Mac and cheese Kentucky cu pui crocant",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/mac-mad-cow.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 531995,
+        "alt": "Mac and cheese Mad Cow cu birria și jalapeño",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/original-oklahoma-smash.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 499993,
+        "alt": "Burger Original Oklahoma Smash",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/pulled-pork-feast.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 457217,
+        "alt": "Loaded fries Pulled Pork Feast",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/pulled-pork-tennessee.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 523435,
+        "alt": "Sandwich Pulled Pork Tennessee",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/smash-and-pull.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 483857,
+        "alt": "Burger Smash and Pull",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/sweet-and-heat-pulled-pork.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 524893,
+        "alt": "Sandwich Sweet & Heat Pulled Pork",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/sweet-smoke.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 516150,
+        "alt": "Burger Sweet Smoke",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/mac-texas-chicken.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 563295,
+        "alt": "Mac and cheese Texas Chicken",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/texas-kotkodak.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 473629,
+        "alt": "Loaded fries Texas Kotkodak",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/transilvanene.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 503891,
+        "alt": "Loaded fries TransilvaNene",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/truffle-shrimp-noblesse.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 472558,
+        "alt": "Loaded fries Truffle Shrimp Noblesse",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/kentucky-crispy.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 484477,
+        "alt": "Sandwich Kentucky Crispy",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/brownie.jpg",
+        "mime": "image/jpeg",
+        "width": 680,
+        "height": 510,
+        "size": 64251,
+        "alt": "Brownie cu înghețată de vanilie",
+        "folder": "catalog"
+    },
+    {
+        "path": "catalog/ciolan-afumat.jpg",
+        "mime": "image/jpeg",
+        "width": 1536,
+        "height": 2048,
+        "size": 308357,
+        "alt": "Ciolan afumat pe pat de fasole",
+        "folder": "catalog"
+    },
+    {
+        "path": "site/smoker-pulpa.jpg",
+        "mime": "image/jpeg",
+        "width": 1536,
+        "height": 2048,
+        "size": 558145,
+        "alt": "Carne afumată lent în smokerul FUMURI",
+        "folder": "site"
+    },
+    {
+        "path": "site/smoker-coaste.jpg",
+        "mime": "image/jpeg",
+        "width": 1536,
+        "height": 2048,
+        "size": 576542,
+        "alt": "Coaste de porc pe grătarul smokerului",
+        "folder": "site"
+    },
+    {
+        "path": "site/pitmaster.jpg",
+        "mime": "image/jpeg",
+        "width": 1536,
+        "height": 2048,
+        "size": 304892,
+        "alt": "Pitmasterul FUMURI întoarce coastele în smoker",
+        "folder": "site"
+    },
+    {
+        "path": "site/afumaturi-blat.jpg",
+        "mime": "image/jpeg",
+        "width": 1440,
+        "height": 1440,
+        "size": 415736,
+        "alt": "Rasol de vită și pulpă de curcan afumate la FUMURI",
+        "folder": "site"
+    },
+    {
+        "path": "site/ciolan.jpg",
+        "mime": "image/jpeg",
+        "width": 1536,
+        "height": 2048,
+        "size": 308357,
+        "alt": "Ciolan afumat FUMURI",
+        "folder": "site"
+    },
+    {
+        "path": "site/burger-ambient.jpg",
+        "mime": "image/jpeg",
+        "width": 1365,
+        "height": 2048,
+        "size": 282210,
+        "alt": "Sandwich cu pulled pork în lumina caldă a restaurantului",
+        "folder": "site"
+    },
+    {
+        "path": "site/firma-fumuri.jpg",
+        "mime": "image/jpeg",
+        "width": 1365,
+        "height": 2048,
+        "size": 357562,
+        "alt": "Firma luminoasă FUMURI - No smoke, no fun",
+        "folder": "site"
+    },
+    {
+        "path": "site/bar-interior.jpg",
+        "mime": "image/jpeg",
+        "width": 1365,
+        "height": 2048,
+        "size": 589006,
+        "alt": "Barul restaurantului FUMURI",
+        "folder": "site"
+    },
+    {
+        "path": "site/masa-burgeri.jpg",
+        "mime": "image/jpeg",
+        "width": 1365,
+        "height": 2048,
+        "size": 346113,
+        "alt": "Masă cu burgeri la FUMURI",
+        "folder": "site"
+    },
+    {
+        "path": "site/mac-selectie.jpg",
+        "mime": "image/jpeg",
+        "width": 1365,
+        "height": 2048,
+        "size": 478217,
+        "alt": "Selecție de mac and cheese FUMURI",
+        "folder": "site"
+    },
+    {
+        "path": "site/loaded-fries-selectie.jpg",
+        "mime": "image/jpeg",
+        "width": 1365,
+        "height": 2048,
+        "size": 582640,
+        "alt": "Selecție de loaded fries FUMURI",
+        "folder": "site"
+    },
+    {
+        "path": "site/burgeri-platou.jpg",
+        "mime": "image/jpeg",
+        "width": 1365,
+        "height": 2048,
+        "size": 364803,
+        "alt": "Burgeri FUMURI pe platou de lemn",
+        "folder": "site"
+    },
+    {
+        "path": "site/terasa.jpg",
+        "mime": "image/jpeg",
+        "width": 1536,
+        "height": 2048,
+        "size": 707139,
+        "alt": "Terasa restaurantului FUMURI",
+        "folder": "site"
+    },
+    {
+        "path": "site/terasa-seara.jpg",
+        "mime": "image/jpeg",
+        "width": 1536,
+        "height": 2048,
+        "size": 436014,
+        "alt": "Terasa FUMURI seara",
+        "folder": "site"
+    },
+    {
+        "path": "site/catering-bufet.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 296782,
+        "alt": "Bufet de catering FUMURI",
+        "folder": "site"
+    },
+    {
+        "path": "site/catering-platou.jpg",
+        "mime": "image/jpeg",
+        "width": 2048,
+        "height": 1365,
+        "size": 259327,
+        "alt": "Platou de catering cu mezeluri și brânzeturi",
+        "folder": "site"
+    },
+    {
+        "path": "site/catering-sandwich.jpg",
+        "mime": "image/jpeg",
+        "width": 1536,
+        "height": 2048,
+        "size": 314928,
+        "alt": "Mini sandwich-uri FUMURI la un eveniment",
+        "folder": "site"
+    },
+    {
+        "path": "site/food-truck.jpg",
+        "mime": "image/jpeg",
+        "width": 1536,
+        "height": 2048,
+        "size": 354035,
+        "alt": "FUMURI on Wheels la un festival",
+        "folder": "site"
+    }
+]

@@ -1,0 +1,9 @@
+node_modules/
+/src/vendor/
+/src/storage/*
+!/src/storage/.htaccess
+!/src/storage/.gitkeep
+/src/uploads/media/
+.DS_Store
+*.log
+/tests/tmp/

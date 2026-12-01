@@ -1,0 +1,178 @@
+<?php
+declare(strict_types=1);
+
+use Fumuri\Controllers as C;
+use Fumuri\Controllers\Admin as A;
+use Fumuri\Core\Router;
+
+return static function (Router $r): void {
+    // ------------------------------------------------------------ Site public
+    $r->get('/', [C\HomeController::class, 'home']);
+    $r->get('/meniu', [C\MenuController::class, 'index']);
+    $r->get('/produs/{slug}', [C\MenuController::class, 'product']);
+    $r->get('/contact', [C\HomeController::class, 'contact']);
+    $r->post('/contact', [C\HomeController::class, 'contactSend'], ['api']);
+
+    $r->get('/cos', [C\CartController::class, 'page']);
+    $r->get('/api/cart', [C\CartController::class, 'state'], ['api']);
+    $r->post('/api/cart/add', [C\CartController::class, 'add'], ['api']);
+    $r->post('/api/cart/update', [C\CartController::class, 'update'], ['api']);
+    $r->post('/api/cart/remove', [C\CartController::class, 'remove'], ['api']);
+    $r->post('/api/cart/coupon', [C\CartController::class, 'coupon'], ['api']);
+
+    $r->get('/comanda', [C\CheckoutController::class, 'show']);
+    $r->post('/api/checkout/quote', [C\CheckoutController::class, 'quote'], ['api']);
+    $r->post('/comanda', [C\CheckoutController::class, 'place']);
+    $r->get('/comanda/{token:[a-f0-9]{40}}', [C\CheckoutController::class, 'order']);
+    $r->post('/comanda/{token:[a-f0-9]{40}}/plateste', [C\CheckoutController::class, 'pay']);
+    $r->post('/api/order/{token:[a-f0-9]{40}}/tracked', [C\CheckoutController::class, 'tracked'], ['api']);
+    $r->get('/plata/succes', [C\CheckoutController::class, 'paySuccess']);
+    $r->get('/plata/anulata', [C\CheckoutController::class, 'payCancelled']);
+    $r->post('/webhooks/stripe', [C\WebhookController::class, 'stripe'], ['nocsrf']);
+
+    $r->get('/sitemap.xml', [C\SystemController::class, 'sitemap']);
+    $r->get('/robots.txt', [C\SystemController::class, 'robots']);
+    $r->get('/feed/google-merchant.xml', [C\SystemController::class, 'merchantFeed']);
+    $r->get('/site.webmanifest', [C\SystemController::class, 'manifest']);
+    $r->get('/cron/{key}', [C\SystemController::class, 'cron']);
+
+    // ------------------------------------------------- FUMURI Control Center
+    $r->get('/control/login', [A\AuthController::class, 'loginForm']);
+    $r->post('/control/login', [A\AuthController::class, 'login']);
+    $r->get('/control/login/2fa', [A\AuthController::class, 'twoFactorForm']);
+    $r->post('/control/login/2fa', [A\AuthController::class, 'twoFactor']);
+
+    $r->group('/control', ['admin'], static function (Router $r): void {
+        $r->post('/logout', [A\AuthController::class, 'logout']);
+        $r->get('', [A\DashboardController::class, 'index']);
+        $r->get('/profil', [A\ProfileController::class, 'show']);
+        $r->post('/profil/parola', [A\ProfileController::class, 'password']);
+        $r->post('/profil/2fa/start', [A\ProfileController::class, 'twoFactorStart']);
+        $r->post('/profil/2fa/confirma', [A\ProfileController::class, 'twoFactorConfirm']);
+        $r->post('/profil/2fa/dezactiveaza', [A\ProfileController::class, 'twoFactorDisable']);
+
+        // Comenzi
+        $r->group('', ['perm:orders'], static function (Router $r): void {
+            $r->get('/comenzi', [A\OrdersController::class, 'index']);
+            $r->get('/comenzi/export', [A\OrdersController::class, 'export']);
+            $r->get('/comenzi/productie', [A\OrdersController::class, 'production']);
+            $r->get('/comenzi/centralizator', [A\OrdersController::class, 'daily']);
+            $r->get('/comenzi/{id:\d+}', [A\OrdersController::class, 'show']);
+            $r->post('/comenzi/{id:\d+}/status', [A\OrdersController::class, 'status']);
+            $r->post('/comenzi/{id:\d+}/plata', [A\OrdersController::class, 'payment']);
+            $r->post('/comenzi/{id:\d+}/rambursare', [A\OrdersController::class, 'refund']);
+            $r->post('/comenzi/{id:\d+}/nota', [A\OrdersController::class, 'note']);
+            $r->post('/comenzi/{id:\d+}/retrimite', [A\OrdersController::class, 'resend']);
+        });
+        // Interfata simplificata pentru personal
+        $r->get('/azi', [A\StaffController::class, 'index'], ['perm:staff']);
+        $r->post('/azi/{id:\d+}/status', [A\StaffController::class, 'status'], ['perm:staff']);
+
+        // Catalog
+        $r->group('', ['perm:catalog'], static function (Router $r): void {
+            $r->get('/produse', [A\ProductsController::class, 'index']);
+            $r->get('/produse/nou', [A\ProductsController::class, 'form']);
+            $r->get('/produse/{id:\d+}', [A\ProductsController::class, 'form']);
+            $r->post('/produse/salveaza', [A\ProductsController::class, 'save']);
+            $r->post('/produse/{id:\d+}/sterge', [A\ProductsController::class, 'delete']);
+            $r->post('/produse/{id:\d+}/comuta', [A\ProductsController::class, 'toggle']);
+            $r->get('/categorii', [A\CategoriesController::class, 'index']);
+            $r->post('/categorii/salveaza', [A\CategoriesController::class, 'save']);
+            $r->post('/categorii/{id:\d+}/sterge', [A\CategoriesController::class, 'delete']);
+            $r->get('/optiuni', [A\OptionsController::class, 'index']);
+            $r->post('/optiuni/grup', [A\OptionsController::class, 'saveGroup']);
+            $r->post('/optiuni/grup/{id:\d+}/sterge', [A\OptionsController::class, 'deleteGroup']);
+            $r->post('/optiuni/optiune', [A\OptionsController::class, 'saveOption']);
+            $r->post('/optiuni/optiune/{id:\d+}/sterge', [A\OptionsController::class, 'deleteOption']);
+            $r->get('/fotografii', [A\MediaController::class, 'index']);
+            $r->post('/fotografii/incarca', [A\MediaController::class, 'upload']);
+            $r->post('/fotografii/alt', [A\MediaController::class, 'alt']);
+            $r->post('/fotografii/sterge', [A\MediaController::class, 'delete']);
+        });
+
+        // Campanii, promotii, cupoane
+        $r->group('', ['perm:promotions'], static function (Router $r): void {
+            $r->get('/campanii', [A\CampaignsController::class, 'index']);
+            $r->get('/campanii/nou', [A\CampaignsController::class, 'form']);
+            $r->get('/campanii/{id:\d+}', [A\CampaignsController::class, 'form']);
+            $r->post('/campanii/salveaza', [A\CampaignsController::class, 'save']);
+            $r->post('/campanii/{id:\d+}/comuta', [A\CampaignsController::class, 'toggle']);
+            $r->post('/campanii/{id:\d+}/produse', [A\CampaignsController::class, 'products']);
+            $r->post('/campanii/{id:\d+}/sterge', [A\CampaignsController::class, 'delete']);
+            $r->get('/promotii', [A\PromotionsController::class, 'index']);
+            $r->post('/promotii/salveaza', [A\PromotionsController::class, 'savePromotion']);
+            $r->post('/promotii/{id:\d+}/sterge', [A\PromotionsController::class, 'deletePromotion']);
+            $r->post('/promotii/reguli', [A\PromotionsController::class, 'rules']);
+            $r->post('/cupoane/salveaza', [A\PromotionsController::class, 'saveCoupon']);
+            $r->post('/cupoane/{id:\d+}/sterge', [A\PromotionsController::class, 'deleteCoupon']);
+        });
+
+        // Program, intervale, capacitate
+        $r->group('', ['perm:schedule'], static function (Router $r): void {
+            $r->get('/program', [A\ScheduleController::class, 'index']);
+            $r->post('/program/orar', [A\ScheduleController::class, 'hours']);
+            $r->post('/program/sablon', [A\ScheduleController::class, 'template']);
+            $r->post('/program/sablon/{id:\d+}/sterge', [A\ScheduleController::class, 'deleteTemplate']);
+            $r->get('/capacitate', [A\ScheduleController::class, 'capacity']);
+            $r->post('/capacitate/zi', [A\ScheduleController::class, 'day']);
+            $r->post('/capacitate/interval', [A\ScheduleController::class, 'slot']);
+            $r->post('/capacitate/interval/{id:\d+}/sterge', [A\ScheduleController::class, 'deleteSlot']);
+        });
+
+        $r->get('/clienti', [A\CustomersController::class, 'index'], ['perm:customers']);
+        $r->get('/clienti/export', [A\CustomersController::class, 'export'], ['perm:customers']);
+        $r->post('/clienti/{id:\d+}/sterge', [A\CustomersController::class, 'anonymize'], ['perm:customers']);
+
+        $r->get('/plati', [A\PaymentsController::class, 'index'], ['perm:payments']);
+        $r->post('/plati/setari', [A\PaymentsController::class, 'save'], ['perm:payments']);
+        $r->post('/plati/test', [A\PaymentsController::class, 'test'], ['perm:payments']);
+
+        // Continut
+        $r->group('', ['perm:content'], static function (Router $r): void {
+            $r->get('/pagini', [A\PagesController::class, 'index']);
+            $r->get('/pagini/nou', [A\PagesController::class, 'form']);
+            $r->get('/pagini/{id:\d+}', [A\PagesController::class, 'form']);
+            $r->post('/pagini/salveaza', [A\PagesController::class, 'save']);
+            $r->post('/pagini/{id:\d+}/sterge', [A\PagesController::class, 'delete']);
+            $r->get('/continut', [A\ContentController::class, 'index']);
+            $r->post('/continut', [A\ContentController::class, 'save']);
+            $r->get('/traduceri', [A\TranslationsController::class, 'index']);
+            $r->post('/traduceri', [A\TranslationsController::class, 'save']);
+            $r->post('/traduceri/limbi', [A\TranslationsController::class, 'locales']);
+        });
+
+        $r->get('/emailuri', [A\EmailsController::class, 'index'], ['perm:emails']);
+        $r->post('/emailuri/setari', [A\EmailsController::class, 'settings'], ['perm:emails']);
+        $r->post('/emailuri/sablon', [A\EmailsController::class, 'template'], ['perm:emails']);
+        $r->post('/emailuri/test', [A\EmailsController::class, 'test'], ['perm:emails']);
+
+        $r->get('/seo', [A\SeoController::class, 'index'], ['perm:seo']);
+        $r->post('/seo', [A\SeoController::class, 'save'], ['perm:seo']);
+        $r->get('/marketing', [A\MarketingController::class, 'index'], ['perm:marketing']);
+        $r->post('/marketing', [A\MarketingController::class, 'save'], ['perm:marketing']);
+
+        $r->get('/setari', [A\SettingsController::class, 'index'], ['perm:settings']);
+        $r->post('/setari', [A\SettingsController::class, 'save'], ['perm:settings']);
+
+        $r->get('/utilizatori', [A\UsersController::class, 'index'], ['perm:users']);
+        $r->post('/utilizatori/salveaza', [A\UsersController::class, 'save'], ['perm:users']);
+        $r->post('/utilizatori/{id:\d+}/sterge', [A\UsersController::class, 'delete'], ['perm:users']);
+        $r->post('/utilizatori/{id:\d+}/reset-2fa', [A\UsersController::class, 'reset2fa'], ['perm:users']);
+
+        $r->get('/securitate', [A\SecurityController::class, 'index'], ['perm:security']);
+        $r->post('/securitate', [A\SecurityController::class, 'save'], ['perm:security']);
+
+        $r->get('/backup', [A\BackupController::class, 'index'], ['perm:backup']);
+        $r->post('/backup/creeaza', [A\BackupController::class, 'create'], ['perm:backup']);
+        $r->get('/backup/{id:\d+}/descarca', [A\BackupController::class, 'download'], ['perm:backup']);
+        $r->post('/backup/{id:\d+}/restaureaza', [A\BackupController::class, 'restore'], ['perm:backup']);
+        $r->post('/backup/{id:\d+}/sterge', [A\BackupController::class, 'delete'], ['perm:backup']);
+
+        $r->get('/actualizari', [A\UpdatesController::class, 'index'], ['perm:updates']);
+        $r->post('/actualizari/incarca', [A\UpdatesController::class, 'upload'], ['perm:updates']);
+        $r->post('/actualizari/aplica', [A\UpdatesController::class, 'apply'], ['perm:updates']);
+        $r->post('/actualizari/anuleaza', [A\UpdatesController::class, 'discard'], ['perm:updates']);
+        $r->post('/actualizari/mentenanta', [A\UpdatesController::class, 'maintenance'], ['perm:updates']);
+        $r->post('/actualizari/migratii', [A\UpdatesController::class, 'migrate'], ['perm:updates']);
+    });
+};

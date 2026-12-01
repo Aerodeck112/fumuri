@@ -1,0 +1,114 @@
+<?php
+declare(strict_types=1);
+
+namespace Fumuri\Controllers;
+
+use Fumuri\Core\Request;
+use Fumuri\Core\Response;
+use Fumuri\Core\Settings;
+use Fumuri\Services\Campaigns;
+use Fumuri\Services\Cart;
+use Fumuri\Services\Catalog;
+use Fumuri\Services\Seo;
+
+final class MenuController extends Controller
+{
+    public function index(Request $req): string
+    {
+        $cats = Catalog::categories();
+        if (!Settings::bool('shop.show_bar_menu', true)) {
+            $cats = array_values(array_filter($cats, static fn($c) => $c['kind'] !== 'bar'));
+        }
+        $products = Catalog::activeProductsByCategory();
+        // Produse care pot fi comandate acum (meniu zilnic activ sau campanie deschisa).
+        $orderable = [];
+        $menuOn = Catalog::menuOrderingEnabled();
+        $campaignProducts = [];
+        foreach (Campaigns::visible() as $c) {
+            if (Campaigns::isOpen($c)) {
+                foreach (Campaigns::products((int)$c['id']) as $p) {
+                    $campaignProducts[(int)$p['id']] = $c;
+                }
+            }
+        }
+        foreach ($cats as $c) {
+            foreach ($products[(int)$c['id']] ?? [] as $p) {
+                $p['category_orderable'] = $c['is_orderable'];
+                if (Catalog::sellable($p) && ($menuOn || isset($campaignProducts[(int)$p['id']]))) {
+                    $orderable[(int)$p['id']] = true;
+                }
+            }
+        }
+        Seo::addSchema(Seo::breadcrumbs([[t('nav.home'), '/'], [t('nav.menu'), '/meniu']]));
+        $sections = [];
+        foreach ($cats as $c) {
+            if ($c['kind'] !== 'food') {
+                continue;
+            }
+            $items = [];
+            foreach ($products[(int)$c['id']] ?? [] as $p) {
+                $item = ['@type' => 'MenuItem', 'name' => $p['name'], 'offers' => ['@type' => 'Offer', 'price' => number_format((int)$p['price_cents'] / 100, 2, '.', ''), 'priceCurrency' => 'RON']];
+                if ($p['ingredients']) {
+                    $item['description'] = $p['ingredients'];
+                }
+                $items[] = $item;
+            }
+            $sections[] = ['@type' => 'MenuSection', 'name' => $c['name'], 'hasMenuItem' => $items];
+        }
+        Seo::addSchema(['@type' => 'Menu', 'name' => 'Meniu FUMURI', 'url' => abs_url('/meniu'), 'hasMenuSection' => $sections]);
+        return $this->render('public/menu', [
+            'cats' => $cats,
+            'products' => $products,
+            'orderable' => $orderable,
+            'menuOn' => $menuOn,
+            'seo' => [
+                'title' => t('menu.seo_title'),
+                'description' => t('menu.seo_description'),
+                'path' => '/meniu',
+                'image' => 'site/loaded-fries-selectie.jpg',
+            ],
+        ]);
+    }
+
+    public function product(Request $req): string
+    {
+        $p = Catalog::findBySlug((string)$req->params['slug']);
+        if (!$p) {
+            Response::notFound();
+        }
+        $open = Campaigns::openForProduct((int)$p['id']);
+        $campaign = null;
+        $wanted = (int)$req->get('c', 0) ?: Cart::campaignId();
+        foreach ($open as $c) {
+            if ((int)$c['id'] === $wanted) {
+                $campaign = $c;
+            }
+        }
+        $campaign ??= $open[0] ?? null;
+        $canOrder = Catalog::sellable($p) && ($campaign || Catalog::menuOrderingEnabled());
+        $available = $canOrder ? Cart::available($p, $campaign && !Catalog::menuOrderingEnabled() ? (int)$campaign['id'] : ($campaign ? (int)$campaign['id'] : null)) : null;
+        $inStock = $canOrder && ($available === null || $available > 0);
+        $url = abs_url('/produs/' . $p['slug']);
+        if (($p['category_kind'] ?? 'food') === 'food' && (int)$p['price_cents'] > 0) {
+            Seo::addSchema(Seo::productSchema($p, $url, $inStock));
+        }
+        Seo::addSchema(Seo::breadcrumbs([[t('nav.home'), '/'], [t('nav.menu'), '/meniu'], [$p['name'], '/produs/' . $p['slug']]]));
+        $desc = $p['seo_description'] ?: excerpt(trim(($p['short_description'] ? $p['short_description'] . ' ' : '') . (string)$p['ingredients']), 155);
+        return $this->render('public/product', [
+            'p' => $p,
+            'groups' => Catalog::optionGroups((int)$p['id']),
+            'allergens' => (int)$p['allergens_confirmed'] === 1 ? Catalog::allergens((int)$p['id']) : [],
+            'campaign' => $campaign,
+            'canOrder' => $canOrder,
+            'inStock' => $inStock,
+            'available' => $available,
+            'seo' => [
+                'title' => $p['seo_title'] ?: $p['name'] . ' – ' . ($p['category_name'] ?? 'Meniu'),
+                'description' => $desc ?: $p['name'],
+                'path' => '/produs/' . $p['slug'],
+                'image' => $p['image'],
+                'type' => 'product',
+            ],
+        ]);
+    }
+}
