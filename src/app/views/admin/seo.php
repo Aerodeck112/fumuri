@@ -29,11 +29,9 @@ $c = $checks;
   <div>
     <section class="card">
       <h2>Adrese utile</h2>
-      <dl class="kv">
-        <?php foreach ($links as $label => $href): ?>
-        <dt><?= e($label) ?></dt><dd><a href="<?= e($href) ?>" target="_blank" rel="noopener"><?= e($href) ?></a></dd>
-        <?php endforeach; ?>
-      </dl>
+      <?php foreach ($links as $label => $href): ?>
+      <p style="margin-bottom:10px"><span class="muted small"><?= e($label) ?></span><br><a href="<?= e($href) ?>" target="_blank" rel="noopener" style="overflow-wrap:anywhere"><?= e($href) ?></a></p>
+      <?php endforeach; ?>
       <p class="hint">Harta site-ului se actualizează singură când adaugi produse, campanii sau pagini.</p>
     </section>
   </div>

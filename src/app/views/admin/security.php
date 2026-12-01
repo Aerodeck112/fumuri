@@ -23,7 +23,7 @@ $adminNames = array_column($admins, 'name', 'id');
           : 'Directorul <code>/install</code> a fost șters.') ?>
       <?= $check($n2 === 0 ? 'ok' : 'todo', 'Autentificare în doi pași', $n2 === 0
           ? 'Toate cele ' . (int)$c['activeAdmins'] . ' conturi active o folosesc.'
-          : $n2 . ' din ' . (int)$c['activeAdmins'] . ' conturi active nu o folosesc: ' . e(implode(', ', array_column($c['no2fa'], 'name'))) . '.') ?>
+          : ($n2 === 1 ? 'Un cont activ (din ' . (int)$c['activeAdmins'] . ') nu o folosește: ' : $n2 . ' din ' . (int)$c['activeAdmins'] . ' conturi active nu o folosesc: ') . e(implode(', ', array_column($c['no2fa'], 'name'))) . '.') ?>
       <?= $check($c['owners'] > 1 ? 'ok' : 'todo', 'Conturi de proprietar', $c['owners'] > 1
           ? (int)$c['owners'] . ' proprietari activi.'
           : 'Un singur proprietar activ. Dacă își pierde accesul, nimeni nu mai poate administra utilizatorii – ia în calcul un al doilea cont de proprietar, păstrat în siguranță.') ?>
@@ -72,8 +72,8 @@ $adminNames = array_column($admins, 'name', 'id');
         <td><a href="<?= e(admin_url('securitate', ['actiune' => $r['action']])) ?>#jurnal"><code><?= e($r['action']) ?></code></a></td>
         <td><?= e((string)$r['entity']) ?></td>
         <td><?= e((string)$r['entity_id']) ?></td>
-        <td class="mono small"><?= e((string)$r['ip']) ?></td>
-        <td class="small"><?php if ($pretty !== ''): ?><details><summary>Arată</summary><pre class="log"><?= e($pretty) ?></pre></details><?php else: ?><span class="muted">—</span><?php endif; ?></td>
+        <td class="small nowrap"><?= e((string)$r['ip']) ?></td>
+        <td class="small"><?php if ($pretty !== ''): ?><details><summary class="nowrap">Arată</summary><pre class="log"><?= e($pretty) ?></pre></details><?php else: ?><span class="muted">—</span><?php endif; ?></td>
       </tr>
     <?php endforeach; ?>
     </tbody>

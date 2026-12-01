@@ -34,9 +34,7 @@ foreach ($slots as $s) {
   <div class="stat"><span class="stat__label">Unități de producție rezervate</span><strong class="stat__value"><?= e(qty_fmt($dayRow['reserved_units'])) ?><?= $dayRow['capacity_units'] !== null ? ' / ' . e(qty_fmt($dayRow['capacity_units'])) : '' ?></strong><small><?= $dayRow['capacity_units'] !== null ? 'din capacitatea zilei' : 'zi fără limită de unități' ?></small></div>
 </div>
 
-<div class="grid grid--side">
-  <div>
-    <section class="card card--flush" id="intervale">
+<section class="card card--flush" id="intervale">
       <h2>Intervalele zilei</h2>
       <?php if (!$slots): ?>
         <p class="empty">
@@ -85,9 +83,11 @@ foreach ($slots as $s) {
         </tbody>
       </table></div>
       <?php endif; ?>
-    </section>
-    <p class="hint">„Rezervat” arată câte comenzi ocupă deja intervalul (inclusiv cele cu plata online în curs). Numărul maxim de comenzi nu poate fi coborât sub cele deja rezervate: clienții respectivi au primit confirmarea pentru acel interval. Ca să oprești comenzile noi, bifează „Blocat”. Un interval cu comenzi nu poate fi șters.</p>
+      <p class="hint" style="padding:10px 14px 14px">„Rezervat” arată câte comenzi ocupă deja intervalul (inclusiv cele cu plata online în curs). Numărul maxim de comenzi nu poate fi coborât sub cele deja rezervate: clienții respectivi au primit confirmarea pentru acel interval. Ca să oprești comenzile noi, bifează „Blocat” și salvează. Un interval cu comenzi nu poate fi șters.</p>
+</section>
 
+<div class="grid grid--2">
+  <div>
     <?php if (!$isPast): ?>
     <section class="card" id="interval-nou">
       <h2>Adaugă un interval în această zi</h2>

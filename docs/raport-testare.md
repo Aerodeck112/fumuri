@@ -1,12 +1,12 @@
 # Raport de testare FUMURI v1.0.0
 
-Data rulării: 01.12.2026 17:04  
+Data rulării: 01.12.2026 20:29  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 7.7 s)
+Comandă: `php tests/run.php` (durată: 9.3 s)
 
 ## Rezultat
 
-**264 verificări reușite, 0 eșuate.**
+**301 verificări reușite, 1 eșuate.**
 
 Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
 
@@ -25,6 +25,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 11. Backup și restaurare | 5 | 0 |
 | 12. Actualizări prin ZIP | 29 | 0 |
 | 13. Instalare din arhiva ZIP | 18 | 0 |
+| 14. Module de administrare: salvări și validări | 37 | 1 |
 
 ## 1. Pagini publice și protecția fișierelor
 
@@ -328,6 +329,47 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Site-ul instalat: /control/login → 200
 - ✅ Site-ul instalat: /storage/config.php → 403
 - ✅ Administratorul creat la instalare se poate autentifica
+
+## 14. Module de administrare: salvări și validări
+
+- ✅ Setări generale: adresa și datele firmei se salvează
+- ✅ Adresa apare în subsolul site-ului și în datele structurate
+- ✅ Paginile juridice preiau datele firmei (dispare marcajul „de completat”)
+- ✅ Link invalid (javascript:) → formularul este respins, nimic nu se salvează
+- ✅ Coordonate nenumerice → respinse
+- ✅ Marketing: un ID GTM invalid este respins
+- ✅ Cu Analytics configurat apare bannerul de consimțământ; scriptul Google NU este încărcat înainte de acord (Consent Mode v2)
+- ✅ Plăți: cardul nu poate fi activat fără chei Stripe configurate
+- ✅ Plăți: nu se poate dezactiva și ridicarea, și livrarea
+- ✅ Plăți: o cheie cu prefix greșit (pk_ în loc de sk_) este respinsă
+- ✅ Plăți: cheile Stripe se salvează criptat și nu mai sunt afișate în pagină
+- ✅ Livrarea activată din administrare apare ca opțiune la finalizarea comenzii
+- ✅ Comandă cu livrare: taxă 15 lei, fără reducerea de ridicare (175 + 15 = 190 lei)
+- ✅ Livrare gratuită peste pragul configurat (300 lei)
+- ✅ Livrare fără adresă → refuzată
+- ✅ Pagini: HTML-ul periculos (script, onclick, javascript:, iframe) este eliminat la salvare
+- ✅ Pagini: bifa „Am verificat conținutul” scoate pagina din lista de verificat
+- ✅ Utilizatori: parola slabă este refuzată
+- ✅ Utilizatori: un rol inexistent este refuzat
+- ✅ Utilizatori: cont nou creat cu rolul Marketing
+- ✅ Rolul Marketing vede campaniile, dar nu comenzile, plățile sau utilizatorii
+- ✅ Utilizatori: nu îți poți șterge sau retrograda propriul cont de proprietar
+- ✅ Utilizatori: contul șters își pierde imediat accesul
+- ✅ Securitate: 2FA obligatoriu nu poate fi activat cât timp propriul cont nu are 2FA
+- ✅ Securitate: jurnalul de audit conține acțiunile efectuate
+- ✅ Capacitate: ziua poate fi blocată din administrare
+- ✅ Ziua blocată din administrare dispare din opțiunile clientului
+- ✅ Capacitate: numărul maxim de comenzi nu poate fi coborât sub comenzile deja primite
+- ✅ Capacitate: un interval cu comenzi nu poate fi șters
+- ✅ Emailuri: parola SMTP este criptată și nu este reafișată
+- ✅ Emailuri: setările se salvează
+- ✅ Emailuri: „Trimite email de test” funcționează
+- ✅ Clienți: export CSV
+- ❌ Clienți: ștergerea datelor personale (GDPR) anonimizează comenzile, fără a le șterge
+- ✅ Limbi: după activare, /hu/ răspunde în maghiară, cu hreflang corect
+- ✅ Limbi: /en/meniu răspunde în engleză
+- ✅ Limbi: o limbă dezactivată nu mai este publică
+- ✅ Campania dezactivată dispare de pe site (pagină, meniu, prima pagină)
 
 ## Ce NU acoperă testele automate
 

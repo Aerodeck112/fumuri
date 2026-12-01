@@ -65,7 +65,7 @@ $no2fa = count(array_filter($rows, static fn($r) => (int)$r['is_active'] === 1 &
   <section class="card card--flush">
     <h2>Ce poate face fiecare rol</h2>
     <div class="table-wrap"><table>
-      <thead><tr><th>Secțiune</th><?php foreach (Auth::ROLES as $rk => $rl): ?><th><?= e(explode(' (', $rl)[0]) ?></th><?php endforeach; ?></tr></thead>
+      <thead><tr><th>Secțiune</th><?php foreach (Auth::ROLES as $rk => $rl): ?><th title="<?= e($rl) ?>"><?= e(explode(' ', $rl)[0]) ?></th><?php endforeach; ?></tr></thead>
       <tbody>
       <?php foreach (Auth::PERMISSION_LABELS as $pk => $pl): ?>
         <tr>

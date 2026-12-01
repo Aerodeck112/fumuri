@@ -1137,6 +1137,133 @@ $section('13. Instalare din arhiva ZIP', static function () use ($repo) {
     $pdo->exec('DROP DATABASE fumuri_test_install');
 });
 
+$section('14. Module de administrare: salvări și validări', static function () use ($xmas, $combo) {
+    resetOrders();
+    q("DELETE FROM settings WHERE `key` LIKE 'stripe.%secret'");
+    $a = new Client();
+    $a->login();
+    $get = static fn(string $k) => json_decode((string)val('SELECT `value` FROM settings WHERE `key` = ?', [$k]), true);
+    $base = ['name' => 'FUMURI', 'tagline' => 'No smoke, no fun', 'phone' => '+40749841894', 'email' => 'office@restaurantfumuri.ro', 'address' => 'Str. Exemplu nr. 1',
+        'city' => 'Târgu Mureș', 'county' => 'Mureș', 'postal_code' => '540000', 'legal_name' => 'Firma Test SRL', 'cui' => 'RO12345678', 'reg_com' => 'J26/100/2020',
+        'legal_address' => 'Str. Sediu nr. 2, Târgu Mureș', 'geo_lat' => '', 'geo_lng' => '', 'maps_url' => '', 'facebook' => '', 'instagram' => '', 'tiktok' => '',
+        'number_prefix' => 'FM', 'menu_ordering' => '0', 'show_bar_menu' => '1'];
+    // --- Setari generale
+    $a->adminPost('/control/setari', $base, '/control/setari');
+    T::ok($get('business.address') === 'Str. Exemplu nr. 1' && $get('business.cui') === 'RO12345678', 'Setări generale: adresa și datele firmei se salvează');
+    $home = (new Client())->get('/');
+    T::ok(str_contains($home['body'], 'Str. Exemplu nr. 1') && str_contains($home['body'], '"streetAddress":"Str. Exemplu nr. 1"'), 'Adresa apare în subsolul site-ului și în datele structurate');
+    $terms = (new Client())->get('/termeni-si-conditii');
+    T::ok(str_contains($terms['body'], 'Firma Test SRL') && !str_contains($terms['body'], 'class="todo"'), 'Paginile juridice preiau datele firmei (dispare marcajul „de completat”)');
+    $a->adminPost('/control/setari', ['maps_url' => 'javascript:alert(1)', 'address' => 'ALTA'] + $base, '/control/setari');
+    T::ok($get('business.maps_url') === '' && $get('business.address') === 'Str. Exemplu nr. 1', 'Link invalid (javascript:) → formularul este respins, nimic nu se salvează');
+    $a->adminPost('/control/setari', ['geo_lat' => 'abc'] + $base, '/control/setari');
+    T::ok($get('business.geo_lat') === '' || $get('business.geo_lat') === null, 'Coordonate nenumerice → respinse');
+    // --- Marketing
+    $mk = ['gtm_id' => '', 'ga4_id' => '', 'ads_id' => '', 'ads_purchase_label' => '', 'meta_pixel_id' => ''];
+    $a->adminPost('/control/marketing', ['gtm_id' => '"><script>alert(1)</script>'] + $mk, '/control/marketing');
+    T::ok(($get('tracking.gtm_id') ?? '') === '', 'Marketing: un ID GTM invalid este respins');
+    $a->adminPost('/control/marketing', ['ga4_id' => 'G-ABC1234567'] + $mk, '/control/marketing');
+    $home = (new Client())->get('/');
+    T::ok($get('tracking.ga4_id') === 'G-ABC1234567' && str_contains($home['body'], 'data-consent') && str_contains($home['body'], "analytics_storage:'denied'") && !str_contains($home['body'], 'googletagmanager.com/gtag/js'),
+        'Cu Analytics configurat apare bannerul de consimțământ; scriptul Google NU este încărcat înainte de acord (Consent Mode v2)');
+    $a->adminPost('/control/marketing', $mk, '/control/marketing');
+    // --- Plati
+    $pay = ['pickup_enabled' => '1', 'delivery_enabled' => '0', 'pay_pickup' => '1', 'pay_cod' => '0', 'pay_card' => '0', 'pay_mode' => 'full', 'deposit_percent' => '30',
+        'delivery_fee' => '0', 'delivery_free_over' => '0', 'delivery_min_order' => '0', 'orders_min_order' => '0', 'delivery_zone_note' => ''];
+    $a->adminPost('/control/plati/setari', ['pay_card' => '1'] + $pay, '/control/plati');
+    T::ok(!$get('pay.card.enabled'), 'Plăți: cardul nu poate fi activat fără chei Stripe configurate');
+    $a->adminPost('/control/plati/setari', ['pickup_enabled' => '0'] + $pay, '/control/plati');
+    T::ok($get('pickup.enabled') !== false, 'Plăți: nu se poate dezactiva și ridicarea, și livrarea');
+    $a->adminPost('/control/plati/setari', ['section' => 'stripe', 'stripe_mode' => 'test', 'test_secret' => 'pk_test_gresita', 'test_webhook_secret' => ''], '/control/plati');
+    T::ok(val("SELECT 1 FROM settings WHERE `key` = 'stripe.test_secret' AND `value` <> '\"\"'") === null, 'Plăți: o cheie cu prefix greșit (pk_ în loc de sk_) este respinsă');
+    $key = 'sk_test_' . bin2hex(random_bytes(12));
+    $a->adminPost('/control/plati/setari', ['section' => 'stripe', 'stripe_mode' => 'test', 'test_secret' => $key, 'test_webhook_secret' => WH_SECRET], '/control/plati');
+    $stored = (string)val("SELECT `value` FROM settings WHERE `key` = 'stripe.test_secret'");
+    $page = $a->get('/control/plati');
+    T::ok($stored !== '' && !str_contains($stored, $key) && !str_contains($page['body'], $key) && !str_contains($page['body'], WH_SECRET), 'Plăți: cheile Stripe se salvează criptat și nu mai sunt afișate în pagină');
+    $a->adminPost('/control/plati/setari', ['delivery_enabled' => '1', 'pay_cod' => '1', 'delivery_fee' => '15', 'delivery_free_over' => '300'] + $pay, '/control/plati');
+    $p = prepare([[$combo, 1]], $xmas);
+    T::ok($get('delivery.fee_cents') === 1500 && str_contains($p['html'], 'value="delivery"'), 'Livrarea activată din administrare apare ca opțiune la finalizarea comenzii');
+    $o = place($p, ['fulfillment' => 'delivery', 'payment_method' => 'cod', 'address' => 'Str. Client nr. 5, ap. 2', 'city' => 'Târgu Mureș']);
+    T::ok($o['ok'] && (int)$o['order']['delivery_fee_cents'] === 1500 && (int)$o['order']['discount_cents'] === 0 && (int)$o['order']['total_cents'] === 19000, 'Comandă cu livrare: taxă 15 lei, fără reducerea de ridicare (175 + 15 = 190 lei)', $o['error']);
+    $o = place(prepare([[$combo, 2]], $xmas), ['fulfillment' => 'delivery', 'payment_method' => 'cod', 'address' => 'Str. Client nr. 5', 'city' => 'Târgu Mureș']);
+    T::ok($o['ok'] && (int)$o['order']['delivery_fee_cents'] === 0, 'Livrare gratuită peste pragul configurat (300 lei)', $o['error']);
+    $o = place(prepare([[$combo, 1]], $xmas), ['fulfillment' => 'delivery', 'payment_method' => 'cod', 'address' => '', 'city' => '']);
+    T::ok(!$o['ok'] && str_contains($o['error'], 'adresa'), 'Livrare fără adresă → refuzată', $o['error']);
+    $a->adminPost('/control/plati/setari', $pay, '/control/plati');
+    // --- Pagini
+    $pg = (int)val("SELECT id FROM pages WHERE slug = 'livrare-si-ridicare'");
+    $a->adminPost('/control/pagini/salveaza', ['id' => $pg, 'title' => 'Livrare și ridicare', 'slug' => 'livrare-si-ridicare', 'kind' => 'info', 'is_published' => '1', 'show_in_footer' => '1', 'sort' => '40',
+        'body' => '<h2>Ridicare</h2><p onclick="steal()">Text <a href="javascript:alert(1)">link</a></p><script>alert(1)</script><iframe src="//evil"></iframe>', 'reviewed' => '1'], '/control/pagini/' . $pg);
+    $body = (string)val('SELECT body FROM pages WHERE id = ?', [$pg]);
+    T::ok(str_contains($body, '<h2>Ridicare</h2>') && !preg_match('/<script|onclick|javascript:|<iframe/i', $body), 'Pagini: HTML-ul periculos (script, onclick, javascript:, iframe) este eliminat la salvare', $body);
+    T::eq((int)val('SELECT needs_review FROM pages WHERE id = ?', [$pg]), 0, 'Pagini: bifa „Am verificat conținutul” scoate pagina din lista de verificat');
+    // --- Utilizatori
+    $a->adminPost('/control/utilizatori/salveaza', ['name' => 'Coleg Nou', 'email' => 'coleg@fumuri.test', 'role' => 'manager', 'is_active' => '1', 'password' => 'slaba', 'password_confirm' => 'slaba'], '/control/utilizatori');
+    T::ok(val("SELECT 1 FROM admins WHERE email = 'coleg@fumuri.test'") === null, 'Utilizatori: parola slabă este refuzată');
+    $a->adminPost('/control/utilizatori/salveaza', ['name' => 'Coleg Nou', 'email' => 'coleg@fumuri.test', 'role' => 'superadmin', 'is_active' => '1', 'password' => 'Parola-Coleg-2026', 'password_confirm' => 'Parola-Coleg-2026'], '/control/utilizatori');
+    T::ok(val("SELECT 1 FROM admins WHERE email = 'coleg@fumuri.test'") === null, 'Utilizatori: un rol inexistent este refuzat');
+    $a->adminPost('/control/utilizatori/salveaza', ['name' => 'Coleg Nou', 'email' => 'coleg@fumuri.test', 'role' => 'marketing', 'is_active' => '1', 'password' => 'Parola-Coleg-2026', 'password_confirm' => 'Parola-Coleg-2026'], '/control/utilizatori');
+    $uid = (int)val("SELECT id FROM admins WHERE email = 'coleg@fumuri.test' AND role = 'marketing'");
+    T::ok($uid > 0, 'Utilizatori: cont nou creat cu rolul Marketing');
+    $m = new Client();
+    $m->login('coleg@fumuri.test', 'Parola-Coleg-2026');
+    T::ok($m->get('/control/campanii')['code'] === 200 && $m->get('/control/comenzi')['code'] === 403 && $m->get('/control/plati')['code'] === 403 && $m->get('/control/utilizatori')['code'] === 403, 'Rolul Marketing vede campaniile, dar nu comenzile, plățile sau utilizatorii');
+    $me = (int)val('SELECT id FROM admins WHERE email = ?', [ADMIN_EMAIL]);
+    $a->adminPost('/control/utilizatori/' . $me . '/sterge', [], '/control/utilizatori');
+    $a->adminPost('/control/utilizatori/salveaza', ['id' => $me, 'name' => 'Proprietar Test', 'email' => ADMIN_EMAIL, 'role' => 'staff', 'is_active' => '1', 'password' => '', 'password_confirm' => ''], '/control/utilizatori');
+    T::ok(val('SELECT role FROM admins WHERE id = ?', [$me]) === 'owner', 'Utilizatori: nu îți poți șterge sau retrograda propriul cont de proprietar');
+    $a->adminPost('/control/utilizatori/' . $uid . '/sterge', [], '/control/utilizatori');
+    T::ok(val('SELECT 1 FROM admins WHERE id = ?', [$uid]) === null && $m->get('/control/campanii')['code'] === 302, 'Utilizatori: contul șters își pierde imediat accesul');
+    // --- Securitate
+    $a->adminPost('/control/securitate', ['require_2fa' => '1'], '/control/securitate');
+    T::ok(!$get('security.require_2fa'), 'Securitate: 2FA obligatoriu nu poate fi activat cât timp propriul cont nu are 2FA');
+    T::ok(str_contains($a->get('/control/securitate')['body'], 'user.') || str_contains($a->get('/control/securitate')['body'], 'settings') || (int)val('SELECT COUNT(*) FROM audit_log') > 5, 'Securitate: jurnalul de audit conține acțiunile efectuate');
+    // --- Program si capacitate
+    $day = date('Y-m-d', strtotime('+5 days'));
+    $a->adminPost('/control/capacitate/zi', ['day' => $day, 'is_blocked' => '1', 'capacity_units' => '', 'note' => 'Închis'], '/control/capacitate?zi=' . $day);
+    T::eq((int)val('SELECT is_blocked FROM order_days WHERE day = ?', [$day]), 1, 'Capacitate: ziua poate fi blocată din administrare');
+    $p = prepare([[$combo, 1]], $xmas);
+    $ids = array_map('intval', array_column(q('SELECT id FROM slots WHERE day = ?', [$day]), 'id'));
+    T::ok(!array_intersect($ids, $p['slots']), 'Ziua blocată din administrare dispare din opțiunile clientului');
+    $a->adminPost('/control/capacitate/zi', ['day' => $day, 'is_blocked' => '0', 'capacity_units' => '', 'note' => ''], '/control/capacitate?zi=' . $day);
+    $slot = $ids[0];
+    $o = place(prepare([[$combo, 1]], $xmas), ['slot_id' => $slot]);
+    $a->adminPost('/control/capacitate/interval', ['id' => $slot, 'day' => $day, 'capacity_orders' => '0', 'capacity_units' => '', 'fulfillment' => 'both', 'is_blocked' => '0'], '/control/capacitate?zi=' . $day);
+    T::ok((int)val('SELECT capacity_orders FROM slots WHERE id = ?', [$slot]) >= 1, 'Capacitate: numărul maxim de comenzi nu poate fi coborât sub comenzile deja primite');
+    $a->adminPost('/control/capacitate/interval/' . $slot . '/sterge', [], '/control/capacitate?zi=' . $day);
+    T::ok(val('SELECT 1 FROM slots WHERE id = ?', [$slot]) !== null, 'Capacitate: un interval cu comenzi nu poate fi șters');
+    // --- Emailuri
+    $a->adminPost('/control/emailuri/setari', ['driver' => 'smtp', 'host' => 'mail.exemplu.ro', 'port' => '465', 'encryption' => 'ssl', 'user' => 'office@exemplu.ro', 'mail_pass' => 'ParolaSmtpSecreta1', 'from_name' => 'FUMURI', 'from_email' => 'office@restaurantfumuri.ro', 'notify_emails' => "office@restaurantfumuri.ro, nu-e-email"], '/control/emailuri');
+    $stored = (string)val("SELECT `value` FROM settings WHERE `key` = 'mail.pass'");
+    T::ok(!str_contains($stored, 'ParolaSmtpSecreta1') && !str_contains($a->get('/control/emailuri')['body'], 'ParolaSmtpSecreta1'), 'Emailuri: parola SMTP este criptată și nu este reafișată');
+    $a->adminPost('/control/emailuri/setari', ['driver' => 'log', 'host' => '', 'port' => '465', 'encryption' => 'ssl', 'user' => '', 'mail_pass' => '', 'from_name' => 'FUMURI', 'from_email' => 'office@restaurantfumuri.ro', 'notify_emails' => 'office@restaurantfumuri.ro'], '/control/emailuri');
+    T::eq($get('mail.driver'), 'log', 'Emailuri: setările se salvează');
+    $n = (int)val('SELECT COUNT(*) FROM email_log');
+    $a->adminPost('/control/emailuri/test', ['to' => 'test@example.com'], '/control/emailuri');
+    T::eq((int)val('SELECT COUNT(*) FROM email_log'), $n + 1, 'Emailuri: „Trimite email de test” funcționează');
+    // --- Clienti
+    $csv = $a->get('/control/clienti/export');
+    T::ok($csv['code'] === 200 && str_starts_with($csv['body'], "\xEF\xBB\xBF") && str_contains($csv['head'], 'attachment'), 'Clienți: export CSV');
+    $cid = (int)val('SELECT id FROM customers ORDER BY id LIMIT 1');
+    $email = (string)val('SELECT email FROM customers WHERE id = ?', [$cid]);
+    $a->adminPost('/control/clienti/' . $cid . '/sterge', [], '/control/clienti');
+    T::ok(val('SELECT 1 FROM customers WHERE id = ?', [$cid]) === null && (int)val('SELECT COUNT(*) FROM orders WHERE customer_email = ?', [$email]) === 0 && (int)val("SELECT COUNT(*) FROM orders WHERE customer_name = 'Client șters'") >= 1,
+        'Clienți: ștergerea datelor personale (GDPR) anonimizează comenzile, fără a le șterge');
+    // --- Limbi
+    $a->adminPost('/control/traduceri/limbi', ['locales' => ['ro', 'hu', 'en']], '/control/traduceri');
+    $hu = (new Client())->get('/hu/');
+    $en = (new Client())->get('/en/meniu');
+    T::ok($hu['code'] === 200 && str_contains($hu['body'], '<html lang="hu">') && str_contains($hu['body'], 'hreflang="hu-RO"') && str_contains($hu['body'], 'hreflang="x-default"'), 'Limbi: după activare, /hu/ răspunde în maghiară, cu hreflang corect');
+    T::ok($en['code'] === 200 && str_contains($en['body'], '<html lang="en">') && str_contains($en['body'], 'Southern Combo'), 'Limbi: /en/meniu răspunde în engleză');
+    $a->adminPost('/control/traduceri/limbi', ['locales' => ['ro']], '/control/traduceri');
+    T::eq((new Client())->get('/hu/')['code'], 404, 'Limbi: o limbă dezactivată nu mai este publică');
+    // --- Campanie: dezactivare fara cod
+    q('UPDATE campaigns SET is_active = 0 WHERE id = ?', [$xmas]);
+    T::ok((new Client())->get('/platouri-craciun/')['code'] === 404 && !str_contains((new Client())->get('/')['body'], '/platouri-craciun/'), 'Campania dezactivată dispare de pe site (pagină, meniu, prima pagină)');
+    q('UPDATE campaigns SET is_active = 1 WHERE id = ?', [$xmas]);
+});
+
 // ------------------------------------------------------------------ rulare
 $start = microtime(true);
 foreach ($sections as $name => $fn) {
