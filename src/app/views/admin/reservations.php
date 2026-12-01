@@ -26,7 +26,7 @@ $days = [1 => 'Luni', 2 => 'Marți', 3 => 'Miercuri', 4 => 'Joi', 5 => 'Vineri',
   <h2><?= $day ? 'Rezervări pentru ' . e(date_ro($day)) : ($status ? 'Rezervări: ' . e(Reservations::STATUSES[$status]) : 'Următoarele rezervări') ?></h2>
   <?php if (!$rows): ?><p class="empty">Nicio rezervare.</p><?php else: ?>
   <div class="table-wrap"><table>
-    <thead><tr><th>Când</th><th>Persoane</th><th>Client</th><th>Tip și mesaj</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>Când</th><th>Persoane</th><th>Client</th><th>Tip și mesaj</th><th>Status</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
     <tbody>
     <?php foreach ($rows as $r): ?>
       <tr>

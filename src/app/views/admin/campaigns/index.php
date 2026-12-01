@@ -15,7 +15,7 @@ $today = date('Y-m-d');
     <p class="empty">Nu există nicio campanie. Creează prima campanie cu butonul „Campanie nouă”.</p>
   <?php else: ?>
   <div class="table-wrap"><table>
-    <thead><tr><th>Campanie</th><th>Temă</th><th>Stare</th><th>Vizibilă</th><th>Termen-limită comenzi</th><th>Ridicare</th><th class="num">Produse</th><th class="num">Comenzi</th><th></th></tr></thead>
+    <thead><tr><th>Campanie</th><th>Temă</th><th>Stare</th><th>Vizibilă</th><th>Termen-limită comenzi</th><th>Ridicare</th><th class="num">Produse</th><th class="num">Comenzi</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
     <tbody>
     <?php foreach ($rows as $c):
         $active = (int)$c['is_active'] === 1;

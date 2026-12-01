@@ -72,10 +72,11 @@ Response::securityHeaders($isAdmin);
 // Raman accesibile: administrarea, webhook-urile de plata si sarcina cron.
 // Administratorii autentificati vad site-ul normal, ca sa il poata verifica inainte de redeschidere.
 $maintenanceFlag = App::storage('maintenance.flag');
-if (is_file($maintenanceFlag) && !$isAdmin && !str_starts_with($req->path, '/webhooks/') && !str_starts_with($req->path, '/cron/')) {
+$maintenanceLocked = is_file($maintenanceFlag) && str_contains((string)@file_get_contents($maintenanceFlag), '"lock":true');
+if (is_file($maintenanceFlag) && !$isAdmin && !str_starts_with($req->path, '/webhooks/') && ($maintenanceLocked || !str_starts_with($req->path, '/cron/'))) {
     $bypass = false;
     try {
-        $bypass = Session::exists() && Auth::check();
+        $bypass = !$maintenanceLocked && Session::exists() && Auth::check();
     } catch (Throwable) {
         // baza de date indisponibila (de exemplu in timpul unei actualizari): pagina de asteptare
     }

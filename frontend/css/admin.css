@@ -271,3 +271,8 @@ details.box > div { padding: 4px 14px 14px; }
 .reward-row:first-of-type { border-top: 0; }
 pre.log:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 .checks .sub, .checks strong { display: block; }
+/* Elementele din grile si formulare nu se latesc dupa continut (tabelele late deruleaza in .table-wrap). */
+.grid > *, .main > *, .card, .card form, fieldset { min-width: 0; }
+.table-wrap:focus-visible, pre:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+/* Textele ascunse vizual (.sr-only) din tabele raman in interiorul zonei derulabile. */
+.table-wrap { position: relative; }

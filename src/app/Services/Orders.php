@@ -439,6 +439,13 @@ final class Orders
                         $upd['internal_notes'] = trim((string)$o['internal_notes'] . "\n[" . $now . '] Plată primită după expirarea rezervării – intervalul era deja ocupat.');
                     }
                 }
+                // Comanda fusese platita partial din portofel, iar suma a fost returnata la expirare / anulare.
+                $walletBack = (int)$db->val("SELECT COALESCE(-SUM(amount_cents),0) FROM payments WHERE order_id = ? AND provider = 'wallet' AND kind = 'refund'", [$orderId]);
+                if ($walletBack > 0 && (int)$o['wallet_cents'] === 0 && $paid < (int)$o['total_cents']) {
+                    $rest = (int)$o['total_cents'] - $paid;
+                    $msg .= '. ATENȚIE: suma de ' . money($walletBack) . ' plătită inițial din portofelul FUMURI Club a fost returnată clientului; rest de încasat la predare: ' . money($rest) . '.';
+                    $upd['internal_notes'] = trim((string)($upd['internal_notes'] ?? $o['internal_notes']) . "\n[" . $now . '] Rest de încasat la predare: ' . money($rest) . ' (portofelul FUMURI Club a fost returnat la expirarea plății).');
+                }
                 $upd['status'] = 'new';
                 $upd['cancelled_at'] = null;
                 $db->insert('order_history', ['order_id' => $orderId, 'from_status' => $o['status'], 'to_status' => 'new', 'note' => $msg, 'admin_id' => $adminId, 'created_at' => $now]);

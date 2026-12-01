@@ -13,7 +13,7 @@ $no2fa = count(array_filter($rows, static fn($r) => (int)$r['is_active'] === 1 &
 <section class="card card--flush">
   <h2>Conturi <small><?= count($rows) ?></small></h2>
   <div class="table-wrap"><table>
-    <thead><tr><th>Nume</th><th>Email</th><th>Rol</th><th>Stare</th><th>Doi pași</th><th>Ultima autentificare</th><th></th></tr></thead>
+    <thead><tr><th>Nume</th><th>Email</th><th>Rol</th><th>Stare</th><th>Doi pași</th><th>Ultima autentificare</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
     <tbody>
     <?php foreach ($rows as $u): $self = (int)$u['id'] === (int)$me['id']; ?>
       <tr>

@@ -424,7 +424,7 @@ return [
     'club.how_title' => 'How it works',
     'club.step1_t' => 'Sign up',
     'club.step1_p' => 'All you need is your name and email address. No password: you enter your account with a link we send by email.',
-    'club.welcome_note' => 'You get {n} welcome points when you sign up.',
+    'club.welcome_note' => 'You get {n} welcome points once you confirm your email address.',
     'club.step2_t' => 'Order',
     'club.step2_p' => 'Completed orders placed with the same email address earn you points: {n} for every leu.',
     'club.step3_t' => 'Use what you collected',

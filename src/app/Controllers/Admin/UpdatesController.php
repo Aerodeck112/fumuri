@@ -91,7 +91,7 @@ final class UpdatesController extends AdminController
     public function maintenance(Request $req): never
     {
         $on = $req->bool('on');
-        Backup::maintenance($on);
+        \Fumuri\Services\Maintenance::setMode($on);
         $this->audit('maintenance.' . ($on ? 'on' : 'off'));
         $this->to('actualizari', $on ? 'Modul de mentenanță este activ: vizitatorii văd un mesaj de așteptare. Administrarea rămâne accesibilă.' : 'Modul de mentenanță a fost dezactivat.', $on ? 'warning' : 'success');
     }

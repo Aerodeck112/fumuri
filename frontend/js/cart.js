@@ -43,6 +43,7 @@ function render(s) {
     el.textContent = s.count_label;
     if (el.classList.contains('cart-button__count')) el.hidden = !has;
   });
+  document.querySelectorAll('.cart-button[data-label]').forEach((b) => b.setAttribute('aria-label', has ? `${b.dataset.label} ${s.count_label}` : b.dataset.label));
   document.querySelectorAll('[data-cart-total]').forEach((el) => { el.textContent = has ? `· ${s.total}` : ''; });
   const bar = document.querySelector('[data-order-bar]');
   if (bar) {

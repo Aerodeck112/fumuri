@@ -59,7 +59,7 @@ final class ClubController extends Controller
 
     private function throttle(Request $req, string $email): void
     {
-        if ($req->str('website') !== '' || !RateLimiter::hit('club:ip:' . $req->ip(), 10, 900) || !RateLimiter::hit('club:mail:' . $email, 4, 900)) {
+        if ($req->str('website') !== '' || !RateLimiter::hit('club:ip:' . $req->ip(), 10, 900) || !RateLimiter::hit('club:mail:' . hash('sha256', $email . '|' . $req->ip()), 4, 900)) {
             Session::flash('error', t('err.too_many'));
             Response::redirect(url('/club') . '#intra');
         }
@@ -111,6 +111,7 @@ final class ClubController extends Controller
         $this->guard();
         return $this->render('public/club-enter', [
             'token' => (string)$req->params['token'],
+            'noTracking' => true, // adresa paginii contine tokenul: nu se incarca niciun script de masurare
             'seo' => ['title' => 'FUMURI Club', 'path' => '/club', 'noindex' => true],
         ]);
     }

@@ -340,7 +340,7 @@ Conturile FUMURI Club (v1.4.0): puncte, puncte din comenzi (pentru nivel), porto
 | `referral_code` | varchar(20) | da |  | UNI |
 | `referred_by` | int(10) unsigned | da |  |  |
 | `created_at` | datetime | nu |  |  |
-| `login_token_hash` | char(64) | da |  |  |
+| `login_token_hash` | char(64) | da |  | UNI |
 | `login_token_expires` | datetime | da |  |  |
 | `last_login_at` | datetime | da |  |  |
 
@@ -369,7 +369,7 @@ Mișcările din conturile FUMURI Club: puncte din comenzi, cashback, bonusuri, r
 |---|---|---|---|---|
 | `id` | bigint(20) unsigned | nu |  | PRI auto_increment |
 | `account_id` | int(10) unsigned | nu |  | MUL |
-| `order_id` | int(10) unsigned | da |  |  |
+| `order_id` | int(10) unsigned | da |  | MUL |
 | `kind` | varchar(20) | nu |  |  |
 | `points` | int(11) | nu | `0` |  |
 | `wallet_cents` | int(11) | nu | `0` |  |
@@ -467,7 +467,7 @@ Comenzi și precomenzi: status, plată, interval, client, totaluri, rezervare te
 | `due_now_cents` | int(10) unsigned | nu | `0` |  |
 | `paid_cents` | int(10) unsigned | nu | `0` |  |
 | `wallet_cents` | int(10) unsigned | nu | `0` |  |
-| `club_account_id` | int(10) unsigned | da |  |  |
+| `club_account_id` | int(10) unsigned | da |  | MUL |
 | `discounts` | text | da |  |  |
 | `coupon_id` | int(10) unsigned | da |  |  |
 | `coupon_code` | varchar(40) | da |  |  |

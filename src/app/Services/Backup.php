@@ -29,7 +29,7 @@ final class Backup
 
     public static function maintenance(bool $on): void
     {
-        Maintenance::setMode($on);
+        $on ? Maintenance::lock() : Maintenance::unlock();
     }
 
     /**
@@ -158,9 +158,12 @@ final class Backup
     /** Pastreaza doar ultimele backupuri automate (cele manuale nu se sterg singure). */
     private static function prune(): void
     {
-        $old = App::db()->all("SELECT id FROM backups WHERE kind <> 'manual' ORDER BY id DESC LIMIT 200 OFFSET " . self::KEEP_AUTO);
-        foreach ($old as $r) {
-            self::delete((int)$r['id']);
+        // Pe fiecare tip in parte: backupurile automate zilnice nu elimina copiile facute inaintea actualizarilor.
+        foreach (App::db()->col("SELECT DISTINCT kind FROM backups WHERE kind <> 'manual'") as $kind) {
+            $old = App::db()->all('SELECT id FROM backups WHERE kind = ? ORDER BY id DESC LIMIT 200 OFFSET ' . self::KEEP_AUTO, [$kind]);
+            foreach ($old as $r) {
+                self::delete((int)$r['id']);
+            }
         }
     }
 

@@ -102,6 +102,29 @@ final class App
         return self::$nonce ??= rtrim(strtr(base64_encode(random_bytes(16)), '+/', '-_'), '=');
     }
 
+    /**
+     * Ruleaza o sarcina dupa ce raspunsul a ajuns la vizitator (acolo unde serverul permite),
+     * altfel la sfarsitul cererii.
+     */
+    public static function afterResponse(callable $fn): void
+    {
+        register_shutdown_function(static function () use ($fn): void {
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_write_close();
+            }
+            if (function_exists('fastcgi_finish_request')) {
+                fastcgi_finish_request();
+            } elseif (function_exists('litespeed_finish_request')) {
+                litespeed_finish_request();
+            }
+            try {
+                $fn();
+            } catch (\Throwable $e) {
+                self::log('error', 'afterResponse: ' . $e->getMessage());
+            }
+        });
+    }
+
     public static function log(string $channel, string $message, array $context = []): void
     {
         $dir = self::storage('logs');

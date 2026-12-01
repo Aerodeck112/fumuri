@@ -28,7 +28,7 @@ $nf = static fn(int $n): string => number_format($n, 0, ',', '.');
     <p class="empty"><?= $q !== '' ? 'Niciun membru pentru căutarea făcută.' : 'Încă nu există membri. Apar aici după înscrierea din pagina clubului sau de la finalizarea comenzii.' ?></p>
   <?php else: ?>
   <div class="table-wrap"><table>
-    <thead><tr><th>Membru</th><th>Email</th><th>Nivel</th><th class="num">Puncte</th><th class="num">Portofel</th><th class="num">Comenzi</th><th>Ultima intrare</th><th></th></tr></thead>
+    <thead><tr><th>Membru</th><th>Email</th><th>Nivel</th><th class="num">Puncte</th><th class="num">Portofel</th><th class="num">Comenzi</th><th>Ultima intrare</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
     <tbody>
     <?php foreach ($rows as $r): ?>
       <tr>

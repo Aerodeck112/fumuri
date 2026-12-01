@@ -15,6 +15,12 @@ function clubToken(string $email): ?string
     return null;
 }
 
+/** Sterge limitele de rata, cu exceptia celei date (cheile sunt pastrate ca hash). */
+function resetLimitsExcept(string $key): void
+{
+    q('DELETE FROM rate_limits WHERE `key` <> ?', [hash('sha256', $key)]);
+}
+
 /** Setare citita proaspat din baza de date (procesul de test are propria memorie temporara). */
 function fresh(string $key, mixed $default = null): mixed
 {
@@ -87,7 +93,7 @@ $section('18. FUMURI Club: puncte, niveluri, portofel, recompense, carduri cadou
     $m = new Client();
     $r = $m->post('/club/inscriere', ['name' => 'Maria <b>Pop</b>', 'email' => $mail, 'terms' => '1']);
     $A = $acc($mail);
-    T::ok($n() === 1 && (int)$A['points'] === 10 && (int)$A['lifetime_points'] === 0 && $A['tier'] === 'Jar' && strlen((string)$A['referral_code']) === 8, 'Înscriere validă → cont creat, 10 puncte de bun venit (nu contează la nivel), cod de recomandare');
+    T::ok($n() === 1 && (int)$A['points'] === 0 && $A['tier'] === 'Jar' && strlen((string)$A['referral_code']) === 8, 'Înscriere validă → cont creat (încă neconfirmat, fără bonus), cu cod de recomandare');
     T::eq((int)val("SELECT COUNT(*) FROM email_log WHERE template = 'club_link' AND recipient = ?", [$mail]), 1, 'Membrul primește pe email linkul de intrare');
     $sent = $m->get('/club')['body'];
     $u = new Client();
@@ -96,7 +102,7 @@ $section('18. FUMURI Club: puncte, niveluri, portofel, recompense, carduri cadou
     T::ok(str_contains($sent, 'Verifică emailul') && str_contains($unknown, 'Verifică emailul') && (int)val("SELECT COUNT(*) FROM email_log WHERE recipient = 'necunoscut@example.com'") === 0,
         'Răspunsul este același pentru o adresă neînscrisă (nu se poate afla cine este membru), fără email trimis');
     (new Client())->post('/club/inscriere', ['name' => 'Altcineva', 'email' => $mail, 'terms' => '1']);
-    T::ok($n() === 1 && (int)$acc($mail)['points'] === 10, 'A doua înscriere cu aceeași adresă nu dublează contul sau bonusul');
+    T::ok($n() === 1 && (int)$acc($mail)['points'] === 0, 'A doua înscriere cu aceeași adresă nu dublează contul');
 
     // --- intrare prin link
     $token = (string)clubToken($mail);
@@ -109,6 +115,8 @@ $section('18. FUMURI Club: puncte, niveluri, portofel, recompense, carduri cadou
     $m->post('/club/intra/confirma', ['token' => $token]);
     $cont = $m->get('/club/cont');
     T::ok($cont['code'] === 200 && str_contains($cont['body'], 'Salut, Maria') && str_contains($cont['body'], 'Maria &lt;b&gt;Pop') === false && !str_contains($cont['body'], '<b>Pop</b>'), 'După confirmare, membrul își vede contul (numele este escapat)');
+    $A = $acc($mail);
+    T::ok((int)$A['points'] === 10 && (int)$A['lifetime_points'] === 0 && $A['last_login_at'] !== null, 'Bonusul de bun venit (10 puncte) se acordă la confirmarea adresei de email și nu contează la nivel');
     $again = new Client();
     $again->post('/club/intra/confirma', ['token' => $token]);
     T::ok($again->get('/club/cont')['code'] !== 200, 'Linkul de intrare poate fi folosit o singură dată');
@@ -117,6 +125,14 @@ $section('18. FUMURI Club: puncte, niveluri, portofel, recompense, carduri cadou
     q('UPDATE loyalty_accounts SET login_token_expires = ? WHERE id = ?', [date('Y-m-d H:i:s', time() - 60), $A['id']]);
     $m2->post('/club/intra/confirma', ['token' => (string)clubToken($mail)]);
     T::ok($m2->get('/club/cont')['code'] !== 200, 'Un link expirat (peste 30 de minute) este refuzat');
+    T::eq((int)$acc($mail)['points'], 10, 'Bonusul de bun venit nu se acordă a doua oară la intrările următoare');
+    $nm = (int)val("SELECT COUNT(*) FROM email_log WHERE template = 'club_link' AND recipient = ?", [$mail]);
+    for ($i = 0; $i < 12; $i++) {
+        resetLimitsExcept('club:link:' . (int)$acc($mail)['id']);
+        (new Client())->post('/club/intra', ['email' => $mail]);
+    }
+    T::ok((int)val("SELECT COUNT(*) FROM email_log WHERE template = 'club_link' AND recipient = ?", [$mail]) <= 8, 'Cel mult 8 linkuri pe oră pentru aceeași adresă, oricine le-ar cere (protecție împotriva inundării căsuței)');
+    resetLimits();
 
     // --- puncte la finalizarea comenzii
     $status = static function (int $id, string $to) use ($a): void {
@@ -289,9 +305,86 @@ $section('18. FUMURI Club: puncte, niveluri, portofel, recompense, carduri cadou
 
     // --- inscriere la finalizarea comenzii
     $oj = place(prepare([[$combo, 1]], null), ['email' => 'nou.la.comanda@example.com', 'club_join' => '1'])['order'];
-    T::ok($oj && (int)($acc('nou.la.comanda@example.com')['points'] ?? -1) === 10, 'Bifa „Vreau să intru în FUMURI Club” de la comandă creează contul');
+    T::ok($oj && (int)($acc('nou.la.comanda@example.com')['points'] ?? -1) === 0, 'Bifa „Vreau să intru în FUMURI Club” de la comandă creează contul');
     $status((int)$oj['id'], 'completed');
-    T::eq((int)$acc('nou.la.comanda@example.com')['points'], 176, 'Comanda la care s-a înscris îi aduce deja puncte');
+    T::eq((int)$acc('nou.la.comanda@example.com')['points'], 166, 'Comanda la care s-a înscris îi aduce deja puncte');
+
+    // --- recomandare pe o adresa neconfirmata (cineva inscrie adresa altcuiva cu propriul cod)
+    $mp = (int)$acc($mail)['points'];
+    resetLimits();
+    (new Client())->post('/club/inscriere', ['name' => 'Victima Test', 'email' => 'victima@example.com', 'ref' => $code, 'terms' => '1']);
+    $ov = place(prepare([[$combo, 1]], null), ['email' => 'victima@example.com'])['order'];
+    $status((int)$ov['id'], 'completed');
+    $V = $acc('victima@example.com');
+    T::ok((int)$acc($mail)['points'] === $mp && (int)$V['points'] === 166, 'Un cont înscris de altcineva (adresă neconfirmată) nu aduce bonus de recomandare și nu primește bonus de bun venit');
+    $vc = new Client();
+    $vc->post('/club/intra/confirma', ['token' => (string)clubToken('victima@example.com')]);
+    T::ok((int)$acc('victima@example.com')['points'] === 166 + 10 + 20 && (int)$acc($mail)['points'] === $mp + 50, 'Bonusurile se acordă abia când titularul adresei își confirmă contul din emailul primit');
+    $vc2 = clubLogin('victima@example.com', 'Victima Test');
+    T::ok((int)$acc('victima@example.com')['points'] === 196 && (int)$acc($mail)['points'] === $mp + 50, 'La intrările următoare bonusurile nu se mai acordă o dată');
+
+    // --- calcule si cazuri-limita
+    setv('club.points_per_leu', 0.29);
+    \Fumuri\Core\Settings::flush();
+    T::ok(\Fumuri\Services\Club::pointsFor(10000) === 29 && \Fumuri\Services\Club::cashbackFor(11000, 0.7) === 77 && \Fumuri\Services\Club::cashbackFor(16625, 5.0) === 831, 'Punctele și cashback-ul se calculează exact, fără erori de rotunjire (100 lei × 0,29 = 29; 110 lei × 0,7% = 0,77 lei)');
+    setv('club.points_per_leu', 1);
+    \Fumuri\Core\Settings::flush();
+    // rambursare manuala inaintea anularii: portofelul nu se returneaza de doua ori
+    $A = $acc($mail);
+    $a->adminPost('/control/club/membru/' . $A['id'] . '/ajustare', ['points' => '', 'wallet' => '30', 'note' => 'Test rambursare'], '/control/club/membru/' . $A['id']);
+    $mm = clubLogin($mail, 'Maria Pop');
+    $wBefore = (int)$acc($mail)['wallet_cents'];
+    $spent = min($wBefore, 16625);
+    $orf = place(prepare([[$combo, 1]], null, $mm), ['email' => $mail, 'use_wallet' => '1'])['order'];
+    $a->adminPost('/control/comenzi/' . $orf['id'] . '/rambursare', ['amount' => number_format($spent / 100, 2, ',', ''), 'note' => 'numerar'], '/control/comenzi/' . $orf['id']);
+    $status((int)$orf['id'], 'cancelled');
+    T::ok((int)$orf['wallet_cents'] === $spent && (int)$acc($mail)['wallet_cents'] === $wBefore - $spent, 'După o rambursare manuală a sumei, anularea comenzii nu mai returnează suma și în portofel (fără dublare)', json_encode([$wBefore, $spent, $acc($mail)['wallet_cents']]));
+    // comenzi simultane pe acelasi sold: 6 sesiuni ale aceluiasi membru incearca in acelasi moment sa plateasca din portofel
+    $A = $acc($mail);
+    q('UPDATE loyalty_accounts SET wallet_cents = 10000 WHERE id = ?', [$A['id']]);
+    $preps = [];
+    for ($i = 0; $i < 6; $i++) {
+        $preps[] = prepare([[$combo, 1]], null, clubLogin($mail, 'Maria Pop'));
+    }
+    $lastId = (int)val('SELECT COALESCE(MAX(id),0) FROM orders');
+    $mh = curl_multi_init();
+    $hs = [];
+    foreach ($preps as $i => $prep) {
+        $hs[$i] = $prep['client']->handle('POST', '/comanda', orderFields($prep, ['email' => $mail, 'use_wallet' => '1', 'slot_id' => $prep['slots'][$i % max(1, count($prep['slots']))]]));
+        curl_multi_add_handle($mh, $hs[$i]);
+    }
+    do {
+        $st = curl_multi_exec($mh, $running);
+        if ($running) {
+            curl_multi_select($mh, 0.2);
+        }
+    } while ($running && $st === CURLM_OK);
+    $codes = [];
+    foreach ($hs as $ch) {
+        $codes[] = Client::parse($ch, (string)curl_multi_getcontent($ch))['code'];
+        curl_multi_remove_handle($mh, $ch);
+    }
+    curl_multi_close($mh);
+    $spentTotal = (int)val('SELECT COALESCE(SUM(wallet_cents),0) FROM orders WHERE id > ?', [$lastId]);
+    $withWallet = (int)val('SELECT COUNT(*) FROM orders WHERE id > ? AND wallet_cents > 0', [$lastId]);
+    $left = (int)$acc($mail)['wallet_cents'];
+    T::ok(!in_array(500, $codes, true) && $spentTotal === 10000 && $withWallet === 1 && $left === 0, '6 comenzi simultane cu același sold de 100 lei → portofelul este cheltuit o singură dată (fără sold negativ, fără erori de server)', json_encode([$codes, $spentTotal, $withWallet, $left]));
+    $pg = $preps[5]['client']->get('/comanda')['body'] . $preps[0]['client']->get('/comanda')['body'] . $preps[1]['client']->get('/comanda')['body'] . $preps[2]['client']->get('/comanda')['body'] . $preps[3]['client']->get('/comanda')['body'] . $preps[4]['client']->get('/comanda')['body'];
+    T::ok(str_contains($pg, 'Nu ai suficiente puncte sau sold'), 'Clientul a cărui comandă nu a mai prins sold primește un mesaj clar și poate retrimite comanda');
+    resetLimits();
+
+    // puncte neacordate la finalizare (eroare temporara) → reluate de sarcina periodica
+    setv('club.enabled_at', date('Y-m-d H:i:s', time() - 3600));
+    \Fumuri\Core\Settings::flush();
+    $om = place(prepare([[$combo, 1]], null), ['email' => $mail])['order'];
+    q("UPDATE orders SET status = 'completed', completed_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $om['id']]);
+    $pb = (int)$acc($mail)['points'];
+    $r1 = \Fumuri\Services\Club::retryMissed();
+    $r2 = \Fumuri\Services\Club::retryMissed();
+    T::ok($r1 === 1 && $r2 === 0 && (int)$acc($mail)['points'] === $pb + 166, 'Punctele neacordate la finalizare sunt recuperate de sarcina periodică, o singură dată', json_encode([$r1, $r2]));
+    $mk = new Client();
+    $mk->login('staff@fumuri.test', 'Test-Staff-2026-Pass');
+    T::ok(!in_array('club', \Fumuri\Core\Auth::PERMISSIONS['marketing'], true) && in_array('club', \Fumuri\Core\Auth::PERMISSIONS['manager'], true), 'Clubul (ajustări de sold, carduri cadou) este rezervat proprietarului și managerului');
 
     // --- administrare
     $idx = $a->get('/control/club');
@@ -342,6 +435,22 @@ $section('19. Mentenanță: mod de mentenanță, verificări, unelte, jurnale', 
     $a->adminPost('/control/mentenanta/mod', ['action' => 'off', 'title' => 'Aprindem focul. Revenim în câteva minute.', 'message' => 'Site-ul este în curs de actualizare.'], '/control/mentenanta');
     T::ok((new Client())->get('/')['code'] === 200 && !is_file(SITE . '/storage/maintenance.flag'), 'După dezactivare, site-ul este din nou public');
     T::ok((int)val("SELECT COUNT(*) FROM audit_log WHERE action IN ('maintenance.on','maintenance.off')") >= 2, 'Pornirea și oprirea mentenanței apar în jurnalul de audit');
+    // blocarea automata din timpul unei actualizari / restaurari
+    $inSite = static fn(string $code): string => trim(sh('cd ' . SITE . ' && php -r ' . escapeshellarg('define("FUMURI_ROOT", "' . SITE . '"); require "vendor/autoload.php"; \Fumuri\Core\App::boot(require "storage/config.php"); ' . $code)));
+    $inSite('\Fumuri\Services\Backup::maintenance(true);');
+    T::ok((new Client())->get('/cron/' . $key)['code'] === 503 && $a->get('/')['code'] === 503 && $a->get('/control/mentenanta')['code'] === 200,
+        'În timpul unei actualizări sau restaurări, sarcina cron și previzualizarea sunt oprite (baza de date poate fi incompletă); Control Center rămâne accesibil');
+    $inSite('\Fumuri\Services\Backup::maintenance(false);');
+    T::ok(!is_file(SITE . '/storage/maintenance.flag') && (new Client())->get('/')['code'] === 200, 'La finalul actualizării, mentenanța automată se oprește singură');
+    $a->adminPost('/control/mentenanta/mod', ['action' => 'on', 'title' => 'Închis pentru inventar', 'message' => ''], '/control/mentenanta');
+    $inSite('\Fumuri\Services\Backup::maintenance(true); \Fumuri\Services\Backup::maintenance(false);');
+    T::ok(is_file(SITE . '/storage/maintenance.flag') && str_contains((new Client())->get('/')['body'], 'Închis pentru inventar') && (new Client())->get('/cron/' . $key)['code'] === 200,
+        'Mentenanța pornită manual de administrator rămâne activă după o actualizare sau restaurare');
+    $a->adminPost('/control/mentenanta/mod', ['action' => 'off', 'title' => 'Aprindem focul. Revenim în câteva minute.', 'message' => 'Site-ul este în curs de actualizare.'], '/control/mentenanta');
+    file_put_contents(SITE . '/storage/maintenance.flag', '{{{ fisier corupt');
+    $r = (new Client())->get('/');
+    T::ok($r['code'] === 503 && str_contains($r['body'], 'Aprindem focul'), 'Un fișier-semnal corupt nu strică pagina de mentenanță (se afișează textul implicit)');
+    unlink(SITE . '/storage/maintenance.flag');
 
     // --- unelte
     $task = static fn(string $t) => $a->adminPost('/control/mentenanta/sarcina', ['task' => $t], '/control/mentenanta');

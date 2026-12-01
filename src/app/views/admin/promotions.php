@@ -108,7 +108,7 @@ $exclCategories = $co ? array_map('intval', array_filter((array)($co['excluded_c
     <p class="empty">Nu există nicio promoție automată.</p>
   <?php else: ?>
   <div class="table-wrap"><table>
-    <thead><tr><th>Promoție</th><th>Reducere</th><th>Se aplică la</th><th>Perioadă</th><th>Cumulabilă</th><th>Stare</th><th></th></tr></thead>
+    <thead><tr><th>Promoție</th><th>Reducere</th><th>Se aplică la</th><th>Perioadă</th><th>Cumulabilă</th><th>Stare</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
     <tbody>
     <?php foreach ($promos as $r): ?>
       <tr>
@@ -164,7 +164,7 @@ $exclCategories = $co ? array_map('intval', array_filter((array)($co['excluded_c
     <p class="empty">Nu există niciun cupon. Adaugă primul cupon cu formularul de mai jos.</p>
   <?php else: ?>
   <div class="table-wrap"><table>
-    <thead><tr><th>Cod</th><th>Reducere</th><th>Valabilitate</th><th class="num">Utilizări</th><th>Stare</th><th></th></tr></thead>
+    <thead><tr><th>Cod</th><th>Reducere</th><th>Valabilitate</th><th class="num">Utilizări</th><th>Stare</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
     <tbody>
     <?php foreach ($coupons as $r):
         $usedUp = $r['usage_limit'] !== null && (int)$r['used_count'] >= (int)$r['usage_limit'];

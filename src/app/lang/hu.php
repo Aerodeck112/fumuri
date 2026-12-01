@@ -424,7 +424,7 @@ return [
     'club.how_title' => 'Hogyan működik',
     'club.step1_t' => 'Regisztrálsz',
     'club.step1_p' => 'Csak a nevedre és az e-mail-címedre van szükség. Jelszó nélkül: e-mailben küldött hivatkozással lépsz be a fiókodba.',
-    'club.welcome_note' => 'Regisztrációkor {n} üdvözlő pontot kapsz.',
+    'club.welcome_note' => 'Az e-mail-címed megerősítése után {n} üdvözlő pontot kapsz.',
     'club.step2_t' => 'Rendelsz',
     'club.step2_p' => 'Az ugyanazzal az e-mail-címmel leadott, teljesített rendelések pontokat érnek: lejenként {n} pontot.',
     'club.step3_t' => 'Felhasználod, amit gyűjtöttél',

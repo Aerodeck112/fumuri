@@ -69,7 +69,7 @@ $problems = count(array_filter($health, static fn($h) => $h['level'] !== 'ok'));
     <h2 class="card__title">Jurnale</h2>
     <?php if (!$logs): ?><p class="empty">Niciun jurnal.</p><?php else: ?>
     <div class="table-wrap"><table>
-      <thead><tr><th>Fișier</th><th class="num">Mărime</th><th>Modificat</th><th></th></tr></thead>
+      <thead><tr><th>Fișier</th><th class="num">Mărime</th><th>Modificat</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
       <tbody>
       <?php foreach (array_slice($logs, 0, 12) as $l): ?>
         <tr>

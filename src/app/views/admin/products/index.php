@@ -47,7 +47,7 @@ $lastCat = false;
     <p class="empty">Niciun produs pentru filtrele alese.</p>
   <?php else: ?>
   <div class="table-wrap"><table>
-    <thead><tr><th></th><th>Produs</th><th class="num">Preț</th><th>Gramaj / volum</th><th class="num">Stoc</th><th>Stare</th><th></th></tr></thead>
+    <thead><tr><th><span class="sr-only">Fotografie</span></th><th>Produs</th><th class="num">Preț</th><th>Gramaj / volum</th><th class="num">Stoc</th><th>Stare</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
     <tbody>
     <?php foreach ($rows as $p):
         $cat = $p['category_id'] !== null ? (int)$p['category_id'] : 0;

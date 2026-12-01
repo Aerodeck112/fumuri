@@ -266,6 +266,7 @@ CREATE TABLE `loyalty_accounts` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `customer_id` (`customer_id`),
   UNIQUE KEY `referral_code` (`referral_code`),
+  UNIQUE KEY `uq_la_token` (`login_token_hash`),
   CONSTRAINT `fk_la_cust` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -292,6 +293,7 @@ CREATE TABLE `loyalty_transactions` (
   `created_at` datetime NOT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_lt_acc` (`account_id`),
+  KEY `idx_lt_order` (`order_id`,`kind`),
   CONSTRAINT `fk_lt_acc` FOREIGN KEY (`account_id`) REFERENCES `loyalty_accounts` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -397,7 +399,8 @@ CREATE TABLE `orders` (
   KEY `idx_ord_hold` (`status`,`hold_expires_at`),
   KEY `idx_ord_email` (`customer_email`),
   KEY `idx_ord_stripe` (`stripe_session_id`),
-  KEY `idx_ord_created` (`created_at`)
+  KEY `idx_ord_created` (`created_at`),
+  KEY `idx_orders_club` (`club_account_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `order_days` (

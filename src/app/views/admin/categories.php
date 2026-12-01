@@ -15,7 +15,7 @@ $chk = static fn(string $k, int $default = 0): bool => $has($k) ? $scalar($old[$
     <p class="empty">Nu există nicio categorie. Adaugă prima categorie cu formularul de mai jos.</p>
   <?php else: ?>
   <div class="table-wrap"><table>
-    <thead><tr><th>Categorie</th><th>Tip</th><th>Comandă online</th><th>Stare</th><th class="num">Ordine</th><th class="num">Produse</th><th></th></tr></thead>
+    <thead><tr><th>Categorie</th><th>Tip</th><th>Comandă online</th><th>Stare</th><th class="num">Ordine</th><th class="num">Produse</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
     <tbody>
     <?php foreach ($rows as $c): ?>
       <tr>

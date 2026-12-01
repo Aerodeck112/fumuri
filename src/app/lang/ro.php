@@ -424,7 +424,7 @@ return [
     'club.how_title' => 'Cum funcționează',
     'club.step1_t' => 'Te înscrii',
     'club.step1_p' => 'Ai nevoie doar de nume și de adresa de email. Fără parolă: intri în cont cu un link pe care ți-l trimitem pe email.',
-    'club.welcome_note' => 'La înscriere primești {n} puncte de bun venit.',
+    'club.welcome_note' => 'După ce îți confirmi adresa de email primești {n} puncte de bun venit.',
     'club.step2_t' => 'Comanzi',
     'club.step2_p' => 'Comenzile finalizate, făcute cu aceeași adresă de email, îți aduc puncte: {n} pentru fiecare leu.',
     'club.step3_t' => 'Folosești ce ai strâns',

@@ -97,7 +97,7 @@ Adresele paginilor: `/platouri-craciun/` și `/platouri-revelion/`.
 
 ### FUMURI Club (din v1.4.0)
 
-Programul de fidelitate al restaurantului. Este **oprit implicit**; îl pornești din **FUMURI Club → Setări și recompense**, după ce stabilești regulile. Nimic nu este prestabilit în afara denumirilor celor trei niveluri: punctele, pragurile, cashback-ul, bonusurile și recompensele le decizi tu.
+Programul de fidelitate al restaurantului (acces: proprietar și manager). Este **oprit implicit**; îl pornești din **FUMURI Club → Setări și recompense**, după ce stabilești regulile. Nimic nu este prestabilit în afara denumirilor celor trei niveluri: punctele, pragurile, cashback-ul, bonusurile și recompensele le decizi tu.
 
 **Cum funcționează pentru client**
 
@@ -110,7 +110,7 @@ Programul de fidelitate al restaurantului. Este **oprit implicit**; îl porneșt
 
 - **Puncte pentru fiecare leu** – se calculează din valoarea comenzii, fără taxa de livrare și fără suma plătită din portofel.
 - **Niveluri** – până la cinci, fiecare cu prag de puncte și, opțional, **cashback** (procent din valoarea comenzii care intră în portofelul membrului după finalizare). Nivelul ține cont doar de punctele câștigate din comenzi și nu scade când membrul își folosește punctele.
-- **Bonusuri** – puncte de bun venit, puncte pentru cel care recomandă și pentru cel recomandat (acordate la prima comandă finalizată a prietenului). 0 = fără bonus.
+- **Bonusuri** – puncte de bun venit, puncte pentru cel care recomandă și pentru cel recomandat (la prima comandă finalizată a prietenului). 0 = fără bonus. Bonusurile se acordă numai conturilor **confirmate**, adică după ce membrul a intrat o dată în cont cu linkul primit pe email – astfel nimeni nu poate câștiga puncte înscriind adresele altora.
 - **Recompense** – membrul schimbă un număr de puncte pe un **cupon de unică folosință** cu valoare fixă (cod `CLUB-…`), cu comandă minimă și termen de valabilitate. Cuponul se folosește în coș, ca orice cupon.
 
 **Portofelul**
@@ -160,10 +160,10 @@ Site-ul are patru pagini noi: **Meat Atlas** (`/meat-atlas`, ilustrație interac
 
 Modulul **Mentenanță** (doar pentru proprietar) adună tot ce ține de întreținerea site-ului:
 
-- **Mod de mentenanță** – oprește temporar site-ul public. Vizitatorii văd o pagină de așteptare cu titlul și mesajul scrise de tine (răspuns 503, ca Google să revină mai târziu). Tu, fiind autentificat, vezi site-ul normal, cu un avertisment jos, și poți verifica totul înainte de redeschidere. Control Center, confirmările de plată Stripe și sarcina cron continuă să funcționeze.
+- **Mod de mentenanță** – oprește temporar site-ul public. Vizitatorii văd o pagină de așteptare cu titlul și mesajul scrise de tine (răspuns 503, ca Google să revină mai târziu). Tu, fiind autentificat, vezi site-ul normal, cu un avertisment jos, și poți verifica totul înainte de redeschidere. Control Center, confirmările de plată Stripe și sarcina cron continuă să funcționeze. (În timpul unei actualizări sau restaurări, mentenanța pornește singură și oprește și cron-ul, până la final.)
 - **Verificări** – starea pe scurt: drepturi de scriere, structura bazei de date, cron, vechimea ultimului backup, spațiul pe disc, rezervări neplătite neeliberate, erori din ultimele 24 de ore, email, installer. Tot ce nu este „În regulă” are scris alături ce ai de făcut.
 - **Unelte de întreținere** – *Curățenie periodică* (ce face și cron-ul), *Recalculează capacitatea* (dacă locurile afișate nu se potrivesc cu comenzile), *Golește memoria temporară*, *Regenerează imaginile lipsă*, *Optimizează baza de date*, *Backup acum*.
-- **Întreținere automată** – backup automat al bazei de date, zilnic sau săptămânal, făcut noaptea (după ora 3:00) prin cron; se păstrează ultimele 8 backupuri automate. Tot aici alegi câte zile se păstrează jurnalele (30–730).
+- **Întreținere automată** – backup automat al bazei de date, zilnic sau săptămânal, făcut noaptea (după ora 3:00) prin cron; se păstrează ultimele 8 backupuri automate (separat de cele făcute înaintea actualizărilor). Tot aici alegi câte zile se păstrează jurnalele (30–730).
 - **Jurnale** – citești, filtrezi după text (de exemplu un număr de comandă) și descarci jurnalele: `php-…` (erori PHP), `error-…` (erori ale aplicației), `payments-…` (plăți), `mail-…` (emailuri).
 - **Starea sistemului** – versiuni (FUMURI, PHP, baza de date), limite ale serverului, spațiu ocupat de baza de date, fotografii, backupuri și jurnale.
 

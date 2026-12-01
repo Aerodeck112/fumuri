@@ -152,7 +152,7 @@ final class CheckoutController extends Controller
             if ($e->field === 'coupon') {
                 Cart::setCoupon(null);
             }
-            $fail([$e->field ?? 'cart' => $e->getMessage()]);
+            $fail([in_array($e->field, [null, 'club'], true) ? 'cart' : $e->field => $e->getMessage()]);
         }
         Cart::clear();
         Session::set('last_order', $order['token']);

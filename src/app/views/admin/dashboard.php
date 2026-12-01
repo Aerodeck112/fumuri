@@ -76,7 +76,7 @@ $maxDaily = max(1, ...array_values(array_map(static fn($d) => $d["total"], $dail
   <section class="card card--flush">
     <h2>Vânzări pe zile <small>ultimele 14 zile</small></h2>
     <div class="table-wrap"><table>
-      <thead><tr><th>Zi</th><th class="num">Comenzi</th><th class="num">Vânzări</th><th></th></tr></thead>
+      <thead><tr><th>Zi</th><th class="num">Comenzi</th><th class="num">Vânzări</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
       <tbody>
       <?php foreach (array_reverse($daily, true) as $d => $v): ?>
         <tr><td><?= e(date_ro($d, true, false)) ?></td><td class="num"><?= $v['n'] ?></td><td class="num"><?= e(money($v['total'])) ?></td>

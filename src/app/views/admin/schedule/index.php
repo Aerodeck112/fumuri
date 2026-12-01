@@ -95,7 +95,7 @@ $total = array_sum(array_map('count', $templates));
     <p class="empty">Nu există niciun interval în program. Fără intervale, clienții nu pot alege o oră de ridicare.</p>
   <?php else: ?>
   <div class="table-wrap"><table>
-    <thead><tr><th>Zi</th><th>Interval</th><th class="num">Comenzi maxime</th><th class="num">Unități</th><th>Valabil pentru</th><th>Stare</th><th></th></tr></thead>
+    <thead><tr><th>Zi</th><th>Interval</th><th class="num">Comenzi maxime</th><th class="num">Unități</th><th>Valabil pentru</th><th>Stare</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
     <tbody>
     <?php foreach (S::WEEKDAYS as $wd => $label): ?>
       <?php if (empty($templates[$wd])): ?>

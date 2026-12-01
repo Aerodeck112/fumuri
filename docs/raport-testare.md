@@ -1,12 +1,12 @@
 # Raport de testare FUMURI v1.4.0
 
-Data rulării: 01.12.2026 21:21  
+Data rulării: 01.12.2026 21:39  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
 Comandă: `php tests/run.php` (durată: 12.7 s)
 
 ## Rezultat
 
-**467 verificări reușite, 0 eșuate.**
+**483 verificări reușite, 0 eșuate.**
 
 Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
 
@@ -29,8 +29,8 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 15. Rezervări de mese și evenimente | 24 | 0 |
 | 16. Catering: configurator și oferte | 22 | 0 |
 | 17. Meat Atlas și pagini de brand | 11 | 0 |
-| 18. FUMURI Club: puncte, niveluri, portofel, recompense, carduri cadou | 77 | 0 |
-| 19. Mentenanță: mod de mentenanță, verificări, unelte, jurnale | 23 | 0 |
+| 18. FUMURI Club: puncte, niveluri, portofel, recompense, carduri cadou | 89 | 0 |
+| 19. Mentenanță: mod de mentenanță, verificări, unelte, jurnale | 27 | 0 |
 
 ## 1. Pagini publice și protecția fișierelor
 
@@ -464,17 +464,20 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Control Center avertizează că regulamentul este un model de verificat
 - ✅ Înscrieri invalide (fără acord, email greșit, nume prea scurt, robot) → refuzate
 - ✅ Înscriere trimisă de pe alt site → 403
-- ✅ Înscriere validă → cont creat, 10 puncte de bun venit (nu contează la nivel), cod de recomandare
+- ✅ Înscriere validă → cont creat (încă neconfirmat, fără bonus), cu cod de recomandare
 - ✅ Membrul primește pe email linkul de intrare
 - ✅ Răspunsul este același pentru o adresă neînscrisă (nu se poate afla cine este membru), fără email trimis
-- ✅ A doua înscriere cu aceeași adresă nu dublează contul sau bonusul
+- ✅ A doua înscriere cu aceeași adresă nu dublează contul
 - ✅ Tokenul de intrare este păstrat doar ca hash în baza de date
 - ✅ Contul nu poate fi văzut fără autentificare
 - ✅ Deschiderea linkului (de exemplu de un scaner de email) nu consumă tokenul și nu autentifică
 - ✅ Confirmarea intrării de pe alt site → 403
 - ✅ După confirmare, membrul își vede contul (numele este escapat)
+- ✅ Bonusul de bun venit (10 puncte) se acordă la confirmarea adresei de email și nu contează la nivel
 - ✅ Linkul de intrare poate fi folosit o singură dată
 - ✅ Un link expirat (peste 30 de minute) este refuzat
+- ✅ Bonusul de bun venit nu se acordă a doua oară la intrările următoare
+- ✅ Cel mult 8 linkuri pe oră pentru aceeași adresă, oricine le-ar cere (protecție împotriva inundării căsuței)
 - ✅ La plasarea comenzii nu se acordă încă puncte
 - ✅ Pagina comenzii anunță punctele pe care le va aduce (166)
 - ✅ Comandă finalizată de 166,25 lei → 166 puncte; membrul urcă la „Flacără”; cashback 0% la nivelul de pornire
@@ -523,6 +526,15 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Bonusul de recomandare se acordă o singură dată
 - ✅ Bifa „Vreau să intru în FUMURI Club” de la comandă creează contul
 - ✅ Comanda la care s-a înscris îi aduce deja puncte
+- ✅ Un cont înscris de altcineva (adresă neconfirmată) nu aduce bonus de recomandare și nu primește bonus de bun venit
+- ✅ Bonusurile se acordă abia când titularul adresei își confirmă contul din emailul primit
+- ✅ La intrările următoare bonusurile nu se mai acordă o dată
+- ✅ Punctele și cashback-ul se calculează exact, fără erori de rotunjire (100 lei × 0,29 = 29; 110 lei × 0,7% = 0,77 lei)
+- ✅ După o rambursare manuală a sumei, anularea comenzii nu mai returnează suma și în portofel (fără dublare)
+- ✅ 6 comenzi simultane cu același sold de 100 lei → portofelul este cheltuit o singură dată (fără sold negativ, fără erori de server)
+- ✅ Clientul a cărui comandă nu a mai prins sold primește un mesaj clar și poate retrimite comanda
+- ✅ Punctele neacordate la finalizare sunt recuperate de sarcina periodică, o singură dată
+- ✅ Clubul (ajustări de sold, carduri cadou) este rezervat proprietarului și managerului
 - ✅ Membrii și istoricul lor apar în Control Center (date escapate)
 - ✅ Exportul CSV al membrilor funcționează
 - ✅ Exportul CSV al cardurilor cadou funcționează
@@ -542,6 +554,10 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Textele pot fi schimbate cât timp mentenanța este activă
 - ✅ După dezactivare, site-ul este din nou public
 - ✅ Pornirea și oprirea mentenanței apar în jurnalul de audit
+- ✅ În timpul unei actualizări sau restaurări, sarcina cron și previzualizarea sunt oprite (baza de date poate fi incompletă); Control Center rămâne accesibil
+- ✅ La finalul actualizării, mentenanța automată se oprește singură
+- ✅ Mentenanța pornită manual de administrator rămâne activă după o actualizare sau restaurare
+- ✅ Un fișier-semnal corupt nu strică pagina de mentenanță (se afișează textul implicit)
 - ✅ Verificările semnalează rezervările neplătite care nu au fost eliberate
 - ✅ „Curățenie periodică” șterge sesiunile și jurnalele vechi și eliberează rezervările expirate
 - ✅ „Recalculează capacitatea” reface contoarele din comenzile reale

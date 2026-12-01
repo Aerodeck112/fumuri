@@ -38,7 +38,7 @@ $n = 0;
     <svg viewBox="40 80 900 480" role="group" aria-label="Schema bucăților de vită. Alege o zonă pentru detalii.">
       <path class="atlas__horn" d="M150,106 L138,84 L166,100 Z" aria-hidden="true"/>
       <?php foreach ($shapes as $id => $d): if (!isset($cuts[$id])) { continue; } $n++; ?>
-      <a href="#<?= e($id) ?>" class="atlas__cut<?= $id === $first ? ' is-active' : '' ?>" data-cut="<?= e($id) ?>" aria-label="<?= e($cuts[$id]['name']) ?> (<?= e($cuts[$id]['intl']) ?>)">
+      <a href="#<?= e($id) ?>" class="atlas__cut<?= $id === $first ? ' is-active' : '' ?>" data-cut="<?= e($id) ?>" aria-label="<?= $n ?>. <?= e($cuts[$id]['name']) ?> (<?= e($cuts[$id]['intl']) ?>)">
         <path d="<?= e($d) ?>"/>
         <text x="<?= (int)$labels[$id][0] ?>" y="<?= (int)$labels[$id][1] ?>" aria-hidden="true"><?= $n ?></text>
       </a>

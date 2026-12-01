@@ -22,7 +22,7 @@ $section('17. Meat Atlas și pagini de brand', static function () {
         $complete = $complete && str_contains($atlas, 'href="#' . $id . '"') && str_contains($atlas, 'id="' . $id . '"');
     }
     T::ok($complete, 'Fiecare bucată are denumire, echivalent internațional, localizare, caracter și mod de gătire; zonele duc la fișele lor');
-    T::ok((bool)preg_match('/aria-label="Antricot \(rib, ribeye\)"/', $atlas) && str_contains($atlas, 'role="group"'), 'Ilustrația este accesibilă (zone cu etichete, navigabile din tastatură)');
+    T::ok((bool)preg_match('/aria-label="\d+\. Antricot \(rib, ribeye\)"/', $atlas) && str_contains($atlas, 'role="group"'), 'Ilustrația este accesibilă (zone cu etichete, navigabile din tastatură)');
     T::ok(str_contains($atlas, '"@type":"Article"') && str_contains($atlas, '<link rel="canonical"') && str_contains($c->get('/sitemap.xml')['body'], '/meat-atlas</loc>'), 'Atlasul are date structurate, URL canonic și apare în sitemap');
     T::ok(str_contains($c->get('/')['body'], '/meat-atlas') && str_contains($c->get('/')['body'], '/smoke-lab'), 'Paginile de brand sunt legate din meniu și din subsol');
     $a = new Client();

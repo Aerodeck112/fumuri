@@ -36,7 +36,7 @@ $nf = static fn(int $n): string => number_format($n, 0, ',', '.');
       <?php endif; ?>
     </section>
   </div>
-  <aside>
+  <div>
     <section class="card">
       <h2 class="card__title">Membru</h2>
       <dl class="kv">
@@ -61,5 +61,5 @@ $nf = static fn(int $n): string => number_format($n, 0, ',', '.');
         <div class="form-actions"><button class="btn btn--primary" type="submit">Înregistrează ajustarea</button></div>
       </form>
     </section>
-  </aside>
+  </div>
 </div>

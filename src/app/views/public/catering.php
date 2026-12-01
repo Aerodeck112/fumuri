@@ -45,7 +45,7 @@ $oldQty = is_array($old['qty'] ?? null) ? $old['qty'] : [];
         <legend><?= e(t('cat.step_menu')) ?></legend>
         <p class="step__hint"><?= e(t('cat.menu_hint')) ?></p>
         <?php foreach ($groups as $cat => $list): ?>
-        <h3 class="cat-group"><?= e($cat) ?></h3>
+        <h2 class="cat-group"><?= e($cat) ?></h2>
         <ul class="cat-items">
           <?php foreach ($list as $p): $step = (float)$p['qty_step']; ?>
           <li>

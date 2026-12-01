@@ -1,0 +1,122 @@
+<?php
+/**
+ * Test de actualizare reala, in lant: instaleaza v1.0.0 din arhiva de instalare originala (luata din istoricul git),
+ * apoi aplica pe rand pachetele de actualizare din dist/ (1.1.0 → … → versiunea curenta) prin Control Center,
+ * exact cum o face administratorul. Verifica dupa fiecare pas versiunea, migratiile, pastrarea datelor si site-ul.
+ *
+ *   php tests/upgrade-chain.php
+ */
+declare(strict_types=1);
+
+$repo = dirname(__DIR__);
+$work = '/tmp/fumuri-upgrade';
+$site = $work . '/site';
+$base = 'http://127.0.0.1:8096';
+$pass = 'Parola-Lant-2026';
+$ok = 0;
+$fail = 0;
+$check = static function (bool $cond, string $what, string $detail = '') use (&$ok, &$fail): void {
+    $cond ? $ok++ : $fail++;
+    echo ($cond ? "  \033[32m✓\033[0m " : "  \033[31m✗\033[0m ") . $what . (!$cond && $detail !== '' ? "\n      " . $detail : '') . "\n";
+};
+$sh = static fn(string $c): string => (string)shell_exec($c . ' 2>&1');
+
+$sh("rm -rf $work && mkdir -p $site");
+$sh('git -C ' . escapeshellarg($repo) . ' show 5753492:dist/FUMURI-v1.0.0-install.zip > ' . $work . '/install-1.0.0.zip');
+$sh("cd $site && unzip -q $work/install-1.0.0.zip");
+$pdo = new PDO('mysql:host=127.0.0.1', 'fumuri', 'devpass', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$pdo->exec('DROP DATABASE IF EXISTS fumuri_upgrade');
+$pdo->exec('CREATE DATABASE fumuri_upgrade CHARACTER SET utf8mb4');
+$proc = proc_open(['php', '-S', '127.0.0.1:8096', '-t', $site, $repo . '/tools/dev-router.php'], [0 => ['pipe', 'r'], 1 => ['file', $work . '/server.log', 'a'], 2 => ['file', $work . '/server.log', 'a']], $pp, null,
+    ['PHP_CLI_SERVER_WORKERS' => '4', 'PATH' => getenv('PATH')]);
+usleep(900000);
+
+$jar = $work . '/jar.txt';
+$http = static function (string $method, string $path, array|null $fields = null) use ($base, $jar): array {
+    $ch = curl_init($base . $path);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_COOKIEFILE => $jar, CURLOPT_COOKIEJAR => $jar, CURLOPT_HTTPHEADER => ['Origin: ' . $base], CURLOPT_TIMEOUT => 180]);
+    if ($method === 'POST') {
+        curl_setopt($ch, CURLOPT_POST, true);
+        $hasFile = (bool)array_filter($fields ?? [], static fn($v) => $v instanceof CURLFile);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $hasFile ? $fields : http_build_query($fields ?? []));
+    }
+    $raw = (string)curl_exec($ch);
+    $hs = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    curl_close($ch);
+    return ['code' => $code, 'body' => substr($raw, $hs), 'location' => preg_match('/^Location:\s*(.+)$/mi', substr($raw, 0, $hs), $m) ? trim($m[1]) : ''];
+};
+$csrf = static fn(string $html): string => preg_match('/name="_csrf" value="([^"]+)"/', $html, $m) ? $m[1] : '';
+$version = static fn(): string => trim((string)shell_exec('php -r ' . escapeshellarg('echo require "' . $site . '/app/version.php";')));
+
+echo "\n\033[1mInstalare v1.0.0 din arhiva originală\033[0m\n";
+$p = $http('GET', '/install/');
+$t = $csrf($p['body']);
+$http('POST', '/install/', ['_csrf' => $t, 'step' => 2]);
+$http('POST', '/install/', ['_csrf' => $t, 'step' => 3, 'db_host' => '127.0.0.1', 'db_port' => 3306, 'db_name' => 'fumuri_upgrade', 'db_user' => 'fumuri', 'db_pass' => 'devpass']);
+$r = $http('POST', '/install/', ['_csrf' => $t, 'step' => 4, 'app_url' => $base, 'admin_name' => 'Proprietar', 'admin_email' => 'owner@fumuri.test', 'admin_pass' => $pass, 'admin_pass2' => $pass]);
+$check(str_contains($r['body'], 'Instalare finalizată') && $version() === '1.0.0', 'v1.0.0 instalată prin installerul web');
+$pdo->exec('USE fumuri_upgrade');
+$val = static fn(string $sql) => $pdo->query($sql)->fetchColumn();
+
+// date reale care trebuie sa supravietuiasca tuturor actualizarilor
+$pdo->exec("INSERT INTO customers (email, name, phone, created_at) VALUES ('client.vechi@example.com', 'Client Vechi', '0749841894', NOW())");
+$pdo->exec("UPDATE products SET price_cents = 18900 WHERE slug = 'southern-combo'");
+$pdo->exec("UPDATE campaigns SET is_active = 1 WHERE slug = 'platouri-craciun'"); // campania activata de administrator
+$pdo->exec("INSERT INTO settings (`key`, `value`, updated_at) VALUES ('business.address', '\"Adresa de test 1\"', NOW()) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)");
+file_put_contents($site . '/uploads/media/marker-client.txt', 'fisier incarcat de client');
+$cfg = md5_file($site . '/storage/config.php');
+$products = (int)$val('SELECT COUNT(*) FROM products');
+
+$p = $http('GET', '/control/login');
+$http('POST', '/control/login', ['_csrf' => $csrf($p['body']), 'email' => 'owner@fumuri.test', 'password' => $pass]);
+$check($http('GET', '/control')['code'] === 200, 'Autentificare în Control Center');
+
+$packages = glob($repo . '/dist/FUMURI-v*-update.zip');
+usort($packages, static fn($a, $b) => version_compare(preg_replace('/.*-v([\d.]+)-update\.zip/', '$1', $a), preg_replace('/.*-v([\d.]+)-update\.zip/', '$1', $b)));
+foreach ($packages as $pkg) {
+    $to = preg_replace('/.*-v([\d.]+)-update\.zip/', '$1', $pkg);
+    $from = $version();
+    echo "\n\033[1mActualizare $from → $to\033[0m (" . basename($pkg) . ")\n";
+    $page = $http('GET', '/control/actualizari');
+    $http('POST', '/control/actualizari/incarca', ['_csrf' => $csrf($page['body']), 'package' => new CURLFile($pkg, 'application/zip', basename($pkg))]);
+    $page = $http('GET', '/control/actualizari');
+    $check(is_file($site . '/storage/updates/pending.zip') && str_contains($page['body'], $to), 'Pachetul este acceptat (semnătură și integritate verificate)', mb_substr(trim(strip_tags($page['body'])), 0, 300));
+    $http('POST', '/control/actualizari/aplica', ['_csrf' => $csrf($page['body']), 'current' => $pass]);
+    $check($version() === $to, "Versiunea instalată este $to", 'versiune: ' . $version());
+    $check($val("SELECT status FROM update_log ORDER BY id DESC LIMIT 1") === 'success' && !is_file($site . '/storage/maintenance.flag'), 'Actualizare consemnată ca reușită; mentenanța este oprită la final');
+    $pendingMig = trim($sh('cd ' . $site . ' && php -r ' . escapeshellarg('define("FUMURI_ROOT", "' . $site . '"); require "vendor/autoload.php"; \Fumuri\Core\App::boot(require "storage/config.php"); echo count((new \Fumuri\Core\Migrator(\Fumuri\Core\App::db()))->pending());')));
+    $check($pendingMig === '0', 'Toate migrațiile au fost aplicate', 'restante: ' . $pendingMig);
+    $check((int)$val("SELECT price_cents FROM products WHERE slug = 'southern-combo'") === 18900 && (int)$val('SELECT COUNT(*) FROM products') === $products
+        && $val("SELECT name FROM customers WHERE email = 'client.vechi@example.com'") === 'Client Vechi' && $val("SELECT `value` FROM settings WHERE `key` = 'business.address'") === '"Adresa de test 1"'
+        && (int)$val("SELECT is_active FROM campaigns WHERE slug = 'platouri-craciun'") === 1 && (int)$val("SELECT is_active FROM campaigns WHERE slug = 'platouri-revelion'") === 0
+        && is_file($site . '/uploads/media/marker-client.txt') && md5_file($site . '/storage/config.php') === $cfg, 'Prețul modificat, clientul, setările, starea campaniilor, fișierele încărcate și configurația au rămas neatinse');
+    $bad = [];
+    foreach (['/', '/meniu', '/platouri-craciun/', '/contact', '/cos', '/sitemap.xml', '/control', '/control/comenzi', '/control/produse', '/control/actualizari'] as $u) {
+        $r = $http('GET', $u);
+        if ($r['code'] !== 200 || preg_match('/Fatal error|Uncaught|Warning<\/b>/', $r['body'])) {
+            $bad[] = $u . ' → ' . $r['code'];
+        }
+    }
+    $check(!$bad, 'Site-ul și Control Center funcționează după actualizare', implode(', ', $bad));
+}
+
+echo "\n\033[1mVersiunea finală\033[0m\n";
+$final = trim((string)(require $repo . '/src/app/version.php'));
+$check($version() === $final, "Instalarea actualizată în lanț a ajuns la versiunea curentă ($final)");
+$tablesChain = $pdo->query('SELECT table_name, GROUP_CONCAT(CONCAT(column_name, ":", column_type) ORDER BY ordinal_position) FROM information_schema.columns WHERE table_schema = "fumuri_upgrade" GROUP BY table_name')->fetchAll(PDO::FETCH_KEY_PAIR);
+$tablesDev = $pdo->query('SELECT table_name, GROUP_CONCAT(CONCAT(column_name, ":", column_type) ORDER BY ordinal_position) FROM information_schema.columns WHERE table_schema = "fumuri_test" GROUP BY table_name')->fetchAll(PDO::FETCH_KEY_PAIR);
+if ($tablesDev) {
+    $diff = array_merge(array_keys(array_diff_key($tablesDev, $tablesChain)), array_keys(array_diff_key($tablesChain, $tablesDev)), array_keys(array_filter($tablesChain, static fn($v, $k) => isset($tablesDev[$k]) && $tablesDev[$k] !== $v, ARRAY_FILTER_USE_BOTH)));
+    $check(!$diff, 'Structura bazei de date după actualizările în lanț este identică cu cea a unei instalări noi (' . count($tablesChain) . ' tabele)', implode(', ', $diff));
+}
+foreach (['/club' => 404, '/rezervari' => 404, '/catering' => 404, '/meat-atlas' => 200, '/control/club' => 200, '/control/mentenanta' => 200, '/control/rezervari' => 200, '/control/catering' => 200] as $u => $code) {
+    $r = $http('GET', $u);
+    $check($r['code'] === $code, "$u → $code" . ($code === 404 ? ' (modul oprit implicit)' : ''), 'cod ' . $r['code']);
+}
+
+proc_terminate($proc);
+$sh('pkill -f "php -S 127.0.0.1:8096"');
+$pdo->exec('DROP DATABASE fumuri_upgrade');
+echo "\n" . ($fail ? "\033[31m$fail EȘUATE\033[0m" : "\033[32mTOATE VERIFICĂRILE AU TRECUT\033[0m") . ": $ok reușite, $fail eșuate\n";
+exit($fail ? 1 : 0);

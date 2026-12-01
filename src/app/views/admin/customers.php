@@ -24,7 +24,7 @@ $qs = static fn(array $extra = []) => array_merge($query, $extra);
     <p class="empty"><?= $query ? 'Niciun client pentru filtrele alese.' : 'Încă nu există clienți. Apar aici automat, la prima comandă.' ?></p>
   <?php else: ?>
   <div class="table-wrap"><table>
-    <thead><tr><th>Nume</th><th>Email</th><th>Telefon</th><th class="num">Comenzi</th><th class="num">Total cheltuit</th><th>Ultima comandă</th><th>Marketing</th><th></th></tr></thead>
+    <thead><tr><th>Nume</th><th>Email</th><th>Telefon</th><th class="num">Comenzi</th><th class="num">Total cheltuit</th><th>Ultima comandă</th><th>Marketing</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
     <tbody>
     <?php foreach ($rows as $c): ?>
       <tr>

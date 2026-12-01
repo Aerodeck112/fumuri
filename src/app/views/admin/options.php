@@ -123,7 +123,7 @@ $optionRow = static function (array $o, int $groupId, array $v) use ($locales, $
   </p>
 
   <div class="table-wrap"><table>
-    <thead><tr><th>Opțiune</th><th>Preț suplimentar</th><th>Ordine</th><th>Stare</th><th></th></tr></thead>
+    <thead><tr><th>Opțiune</th><th>Preț suplimentar</th><th>Ordine</th><th>Stare</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
     <tbody>
       <?php foreach ($list as $o) { $optionRow($o, $gid, $optionValues($o, $gid)); } ?>
       <?php $optionRow(['id' => 0, 'sort' => $list ? (int)max(array_column($list, 'sort')) + 10 : 10], $gid, $optionValues(['id' => 0, 'sort' => $list ? (int)max(array_column($list, 'sort')) + 10 : 10], $gid)); ?>

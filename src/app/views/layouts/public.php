@@ -29,6 +29,10 @@ $tracking = [
     'adsLabel' => (string)Settings::get('tracking.ads_purchase_label', ''),
     'pixel' => (string)Settings::get('tracking.meta_pixel_id', ''),
 ];
+if (!empty($noTracking)) {
+    // Pagini cu date sensibile in adresa (de exemplu linkul de intrare in club): fara scripturi de masurare.
+    $tracking = array_fill_keys(array_keys($tracking), '');
+}
 $hasTracking = (bool)array_filter($tracking);
 $boot = [
     'base' => base_path(),
@@ -127,7 +131,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElem
       </a>
       <?php endif; ?>
       <?php if (empty($hideCartButton)): ?>
-      <button class="cart-button" type="button" data-cart-open aria-haspopup="dialog" aria-controls="cart-drawer" aria-label="<?= e(t('cart.title')) ?>">
+      <button class="cart-button" type="button" data-cart-open aria-haspopup="dialog" aria-controls="cart-drawer" data-label="<?= e(t('cart.title')) ?>" aria-label="<?= e(t('cart.title') . ($cartCount > 0 ? ' ' . qty_fmt($cartCount) : '')) ?>">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.4 9.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8zM8.5 7a3.5 3.5 0 0 1 7 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="cart-button__label"><?= e(t('cart.title')) ?></span>
         <span class="cart-button__count" data-cart-count<?= $cartCount > 0 ? '' : ' hidden' ?>><?= e(qty_fmt($cartCount)) ?></span>
@@ -156,7 +160,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElem
 <?= View::partial('public/partials/footer') ?>
 
 <?php if (empty($hideCartButton)): ?>
-<div class="order-bar<?= $cartCount > 0 ? ' is-visible' : '' ?><?= !empty($stickyOrder) ? ' order-bar--campaign' : '' ?>" data-order-bar>
+<div class="order-bar<?= $cartCount > 0 ? ' is-visible' : '' ?><?= !empty($stickyOrder) ? ' order-bar--campaign' : '' ?>" data-order-bar role="region" aria-label="<?= e(t('cart.title')) ?>">
   <a class="order-bar__cta" href="#platouri" data-order-bar-empty<?= $cartCount > 0 || empty($stickyOrder) ? ' hidden' : '' ?>><?= e(t('campaign.cta_order')) ?></a>
   <button class="order-bar__cart" type="button" data-cart-open<?= $cartCount > 0 ? '' : ' hidden' ?> data-order-bar-cart>
     <span><span data-cart-count><?= e(qty_fmt($cartCount)) ?></span> <?= e(t('cart.in_cart')) ?></span>

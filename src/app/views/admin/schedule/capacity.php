@@ -45,7 +45,7 @@ foreach ($slots as $s) {
         </p>
       <?php else: ?>
       <div class="table-wrap"><table>
-        <thead><tr><th>Interval</th><th>Rezervat</th><th>Comenzi maxime</th><th>Unități maxime</th><th>Valabil pentru</th><th>Blocat</th><th></th></tr></thead>
+        <thead><tr><th>Interval</th><th>Rezervat</th><th>Comenzi maxime</th><th>Unități maxime</th><th>Valabil pentru</th><th>Blocat</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
         <tbody>
         <?php foreach ($slots as $s):
             $sid = (int)$s['id'];

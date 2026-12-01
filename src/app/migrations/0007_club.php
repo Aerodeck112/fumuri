@@ -74,7 +74,7 @@ return static function (Db $db): void {
 <h2>7. Carduri cadou</h2>
 <p>Valoarea unui card cadou se încarcă în portofel cu codul de pe card, o singură dată. Cardurile au termenul de valabilitate comunicat la emitere.</p>
 <h2>8. Recomandări</h2>
-<p>Fiecare membru are un link de recomandare. Bonusurile pentru recomandare, dacă există, sunt afișate în pagina FUMURI Club și se acordă după prima comandă finalizată a persoanei recomandate.</p>
+<p>Fiecare membru are un link de recomandare. Bonusurile pentru recomandare, dacă există, sunt afișate în pagina FUMURI Club și se acordă după prima comandă finalizată a persoanei recomandate. Bonusul de bun venit și cel de recomandare se acordă numai după ce membrul își confirmă adresa de email, intrând în cont cu linkul primit.</p>
 <h2>9. Abuzuri</h2>
 <p>Organizatorul poate corecta soldurile obținute din erori și poate suspenda conturile folosite abuziv (conturi multiple, comenzi fictive, recomandări către sine).</p>
 <h2>10. Valabilitatea punctelor și modificarea programului</h2>

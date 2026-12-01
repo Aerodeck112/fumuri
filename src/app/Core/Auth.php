@@ -18,7 +18,7 @@ final class Auth
     /** Permisiunile fiecarui rol. "owner" are implicit toate permisiunile. */
     public const PERMISSIONS = [
         'manager' => ['dashboard', 'orders', 'staff', 'reservations', 'catering', 'catalog', 'promotions', 'club', 'schedule', 'customers', 'content', 'emails', 'seo', 'marketing', 'payments', 'settings'],
-        'marketing' => ['dashboard', 'catalog', 'promotions', 'club', 'customers', 'content', 'seo', 'marketing'],
+        'marketing' => ['dashboard', 'catalog', 'promotions', 'customers', 'content', 'seo', 'marketing'],
         'staff' => ['staff', 'reservations'],
     ];
 

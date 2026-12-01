@@ -16,7 +16,7 @@ $by = array_column($totals, null, 'status');
     <section class="card card--flush">
       <?php if (!$rows): ?><p class="empty">Niciun card cadou.</p><?php else: ?>
       <div class="table-wrap"><table>
-        <thead><tr><th>Cod</th><th class="num">Valoare</th><th>Stare</th><th>Notă</th><th>Expiră</th><th>Emis</th><th></th></tr></thead>
+        <thead><tr><th>Cod</th><th class="num">Valoare</th><th>Stare</th><th>Notă</th><th>Expiră</th><th>Emis</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
         <tbody>
         <?php foreach ($rows as $g): $exp = $g['status'] === 'active' && $g['expires_at'] && $g['expires_at'] < date('Y-m-d'); ?>
           <tr>
@@ -37,7 +37,7 @@ $by = array_column($totals, null, 'status');
     </section>
     <p><a class="btn btn--sm" href="<?= e(admin_url('club/carduri/export')) ?>">Exportă toate cardurile (CSV)</a></p>
   </div>
-  <aside>
+  <div>
     <section class="card">
       <h2 class="card__title">Emite carduri cadou</h2>
       <p class="hint">Fiecare card are un cod unic. Membrul îl introduce în contul lui FUMURI Club, iar valoarea intră în portofel și poate fi folosită la plata comenzilor. Încasarea cardului (la restaurant) o evidențiezi separat, în casa de marcat.</p>
@@ -50,5 +50,5 @@ $by = array_column($totals, null, 'status');
         <div class="form-actions"><button class="btn btn--primary" type="submit">Emite cardurile</button></div>
       </form>
     </section>
-  </aside>
+  </div>
 </div>

@@ -167,10 +167,7 @@ final class Club
                 'tier' => self::tiers()[0]['name'], 'referral_code' => $code, 'referred_by' => $referredBy, 'created_at' => now(),
             ]);
             $created = true;
-            $welcome = Settings::int('club.welcome_points', 0);
-            if ($welcome > 0) {
-                self::apply($db, $aid, 'welcome', $welcome, 0, null, 'Bun venit în FUMURI Club');
-            }
+            // Bonusul de bun venit si cel de recomandare se acorda abia dupa confirmarea adresei (prima intrare cu linkul din email).
             return $aid;
         });
         return ['account' => self::account($id), 'created' => $created];
@@ -209,7 +206,8 @@ final class Club
     public static function sendLoginLink(string $email): void
     {
         $a = self::accountByEmail($email);
-        if (!$a) {
+        // Cel mult 8 linkuri pe ora pentru o adresa, oricine le-ar cere (protejeaza casuta membrului).
+        if (!$a || !\Fumuri\Core\RateLimiter::hit('club:link:' . (int)$a['id'], 8, 3600)) {
             return;
         }
         $token = random_token(32);
@@ -217,10 +215,12 @@ final class Club
             'login_token_hash' => hash('sha256', $token),
             'login_token_expires' => date('Y-m-d H:i:s', time() + self::TOKEN_MINUTES * 60),
         ], 'id = ?', [(int)$a['id']]);
-        Mailer::sendTemplate('club_link', $a['email'], [
-            'first_name' => explode(' ', trim((string)$a['name']))[0] ?: (string)$a['name'],
-            'login_url' => abs_url('/club/intra/' . $token),
-        ]);
+        $to = (string)$a['email'];
+        $vars = ['first_name' => explode(' ', trim((string)$a['name']))[0] ?: (string)$a['name'], 'login_url' => abs_url('/club/intra/' . $token)];
+        // Emailul pleaca dupa ce raspunsul a fost trimis: durata cererii nu arata daca adresa este inscrisa.
+        App::afterResponse(static function () use ($to, $vars): void {
+            Mailer::sendTemplate('club_link', $to, $vars);
+        });
     }
 
     /** Consuma tokenul (o singura folosire) si autentifica membrul. */
@@ -231,12 +231,21 @@ final class Club
         }
         $db = App::db();
         $id = $db->tx(static function (Db $db) use ($token): int {
-            $a = $db->one('SELECT id, login_token_expires FROM loyalty_accounts WHERE login_token_hash = ? FOR UPDATE', [hash('sha256', $token)]);
+            $a = $db->one('SELECT id, login_token_expires, last_login_at FROM loyalty_accounts WHERE login_token_hash = ? FOR UPDATE', [hash('sha256', $token)]);
             if (!$a || !$a['login_token_expires'] || $a['login_token_expires'] < now()) {
                 return 0;
             }
-            $db->update('loyalty_accounts', ['login_token_hash' => null, 'login_token_expires' => null, 'last_login_at' => now()], 'id = ?', [(int)$a['id']]);
-            return (int)$a['id'];
+            $aid = (int)$a['id'];
+            $db->update('loyalty_accounts', ['login_token_hash' => null, 'login_token_expires' => null, 'last_login_at' => now()], 'id = ?', [$aid]);
+            if ($a['last_login_at'] === null) {
+                // Prima intrare = adresa de email confirmata: acum se acorda bonusurile.
+                $welcome = Settings::int('club.welcome_points', 0);
+                if ($welcome > 0 && !$db->val("SELECT 1 FROM loyalty_transactions WHERE account_id = ? AND kind = 'welcome'", [$aid])) {
+                    self::apply($db, $aid, 'welcome', $welcome, 0, null, 'Bun venit în FUMURI Club');
+                }
+                self::grantReferral($db, $aid);
+            }
+            return $aid;
         });
         if ($id <= 0) {
             return false;
@@ -268,7 +277,15 @@ final class Club
 
     public static function pointsFor(int $baseCents): int
     {
-        return (int)floor($baseCents / 100 * max(0, (float)Settings::get('club.points_per_leu', 1)));
+        // Aritmetica pe intregi (rata are doua zecimale): fara erori de rotunjire in virgula mobila.
+        $rate = (int)round(max(0, (float)Settings::get('club.points_per_leu', 1)) * 100);
+        return intdiv(max(0, $baseCents) * $rate, 10000);
+    }
+
+    /** Cashback (bani) pentru o baza si un procent cu cel mult doua zecimale. */
+    public static function cashbackFor(int $baseCents, float $pct): int
+    {
+        return intdiv(max(0, $baseCents) * (int)round(max(0, $pct) * 100), 10000);
     }
 
     /** Se apeleaza cand comanda devine "Finalizata". Idempotent. */
@@ -295,19 +312,12 @@ final class Club
                 $points = self::pointsFor($base);
                 // Randul "earn" se scrie mereu (chiar cu 0 puncte): el marcheaza comanda ca procesata.
                 self::apply($db, $aid, 'earn', $points, 0, $oid, 'Comanda ' . $o['number'], true);
-                $cash = (int)floor($base * $pct / 100);
+                $cash = self::cashbackFor($base, (float)$pct);
                 if ($cash > 0) {
                     self::apply($db, $aid, 'cashback', 0, $cash, $oid, 'Cashback ' . rtrim(rtrim(number_format($pct, 2, ',', ''), '0'), ',') . '% – comanda ' . $o['number']);
                 }
-                if ($first && $a['referred_by']) {
-                    $mine = Settings::int('club.referred_points', 0);
-                    $theirs = Settings::int('club.referrer_points', 0);
-                    if ($mine > 0) {
-                        self::apply($db, $aid, 'referral', $mine, 0, $oid, 'Prima comandă după recomandare');
-                    }
-                    if ($theirs > 0 && $db->val('SELECT 1 FROM loyalty_accounts WHERE id = ?', [(int)$a['referred_by']])) {
-                        self::apply($db, (int)$a['referred_by'], 'referral', $theirs, 0, $oid, 'Un prieten recomandat a făcut prima comandă');
-                    }
+                if ($first) {
+                    self::grantReferral($db, $aid);
                 }
                 if (empty($o['club_account_id'])) {
                     $db->update('orders', ['club_account_id' => $aid], 'id = ?', [$oid]);
@@ -316,6 +326,55 @@ final class Club
         } catch (\Throwable $e) {
             App::log('error', 'Club::onOrderCompleted: ' . $e->getMessage(), ['order' => $o['number'] ?? '']);
         }
+    }
+
+    /**
+     * Bonusul de recomandare: o singura data, pentru un cont recomandat care si-a confirmat adresa de email
+     * (a intrat cel putin o data cu linkul primit) si are o comanda finalizata. Se apeleaza din ambele momente.
+     */
+    public static function grantReferral(Db $db, int $accountId): void
+    {
+        $a = $db->one('SELECT * FROM loyalty_accounts WHERE id = ? FOR UPDATE', [$accountId]);
+        if (!$a || !$a['referred_by'] || $a['last_login_at'] === null) {
+            return;
+        }
+        $firstOrder = $db->val("SELECT order_id FROM loyalty_transactions WHERE account_id = ? AND kind = 'earn' ORDER BY id LIMIT 1", [$accountId]);
+        if (!$firstOrder || $db->val("SELECT 1 FROM loyalty_transactions WHERE account_id = ? AND kind = 'referral' AND note = 'Prima comandă după recomandare'", [$accountId])) {
+            return;
+        }
+        // Randul contului recomandat se scrie mereu (chiar cu 0 puncte): marcheaza bonusul ca acordat.
+        self::apply($db, $accountId, 'referral', Settings::int('club.referred_points', 0), 0, (int)$firstOrder, 'Prima comandă după recomandare');
+        $theirs = Settings::int('club.referrer_points', 0);
+        if ($theirs > 0 && $db->val('SELECT 1 FROM loyalty_accounts WHERE id = ?', [(int)$a['referred_by']])) {
+            self::apply($db, (int)$a['referred_by'], 'referral', $theirs, 0, (int)$firstOrder, 'Un prieten recomandat a făcut prima comandă');
+        }
+    }
+
+    /**
+     * Reia acordarea punctelor pentru comenzile finalizate recent care nu au fost procesate
+     * (de exemplu dupa o eroare temporara). Doar pentru conturi existente la finalizarea comenzii.
+     */
+    public static function retryMissed(int $limit = 30): int
+    {
+        if (!self::enabled()) {
+            return 0;
+        }
+        $since = max((string)Settings::get('club.enabled_at', ''), date('Y-m-d H:i:s', time() - 3 * 86400));
+        $rows = App::db()->all(
+            "SELECT o.* FROM orders o WHERE o.status = 'completed' AND o.completed_at >= ?
+               AND NOT EXISTS (SELECT 1 FROM loyalty_transactions t WHERE t.order_id = o.id AND t.kind = 'earn')
+             ORDER BY o.id LIMIT " . max(1, min(200, $limit)),
+            [$since]
+        );
+        $n = 0;
+        foreach ($rows as $o) {
+            $acc = self::accountForOrder($o);
+            if ($acc && $acc['created_at'] <= $o['completed_at']) {
+                self::onOrderCompleted($o);
+                $n++;
+            }
+        }
+        return $n;
     }
 
     /**
@@ -340,12 +399,17 @@ final class Club
      */
     public static function refundWallet(Db $db, array $o): void
     {
-        $cents = (int)($o['wallet_cents'] ?? 0);
         $aid = (int)($o['club_account_id'] ?? 0);
-        if ($cents <= 0 || $aid <= 0) {
+        $oid = (int)$o['id'];
+        // Nu se returneaza mai mult decat a ramas platit (o rambursare manuala anterioara reduce paid_cents).
+        $cents = min((int)($o['wallet_cents'] ?? 0), (int)$o['paid_cents']);
+        if ($aid <= 0 || (int)($o['wallet_cents'] ?? 0) <= 0) {
             return;
         }
-        $oid = (int)$o['id'];
+        if ($cents <= 0) {
+            $db->update('orders', ['wallet_cents' => 0], 'id = ?', [$oid]);
+            return;
+        }
         if ($db->val('SELECT 1 FROM loyalty_accounts WHERE id = ?', [$aid])) {
             self::apply($db, $aid, 'wallet_refund', 0, $cents, $oid, 'Comanda ' . $o['number'] . ' a fost anulată');
         }

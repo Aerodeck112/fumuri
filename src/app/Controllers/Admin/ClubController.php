@@ -170,6 +170,9 @@ final class ClubController extends AdminController
         if (count(array_unique(array_column($tiers, 'min'))) !== count($tiers)) {
             $this->fail('club/setari', 'Două niveluri nu pot avea același prag de puncte.', $_POST);
         }
+        if ($req->bool('enabled') && !Club::enabled()) {
+            Settings::set('club.enabled_at', now()); // punctele se acorda doar pentru comenzile finalizate dupa activare
+        }
         Settings::set('club.enabled', $req->bool('enabled'));
         Settings::set('club.points_per_leu', round($rate, 2));
         Settings::set('club.tiers', $tiers);

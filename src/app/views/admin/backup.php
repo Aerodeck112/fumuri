@@ -8,7 +8,7 @@
       <p class="empty">Niciun backup încă. Creează primul backup din formularul alăturat.</p>
     <?php else: ?>
     <div class="table-wrap"><table>
-      <thead><tr><th>Data</th><th>Tip</th><th>Mărime</th><th>Notă</th><th></th></tr></thead>
+      <thead><tr><th>Data</th><th>Tip</th><th>Mărime</th><th>Notă</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
       <tbody>
       <?php foreach ($rows as $r): ?>
         <tr>

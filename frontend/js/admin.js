@@ -99,3 +99,14 @@ document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('cli
 document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(b.dataset.copy); const t = b.textContent; b.textContent = 'Copiat'; setTimeout(() => { b.textContent = t; }, 1500); } catch { /* ignoram */ }
 }));
+
+// Zonele care deruleaza (tabele late pe telefon, jurnale) pot fi parcurse si de la tastatura.
+const markScrollable = () => document.querySelectorAll('.table-wrap, pre').forEach((el) => {
+  const scrolls = el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+  if (scrolls && !el.hasAttribute('tabindex')) {
+    el.tabIndex = 0;
+    if (!el.hasAttribute('role')) { el.setAttribute('role', 'group'); el.setAttribute('aria-label', el.tagName === 'PRE' ? 'Text derulabil' : 'Tabel derulabil'); }
+  }
+});
+markScrollable();
+window.addEventListener('resize', markScrollable);

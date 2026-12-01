@@ -53,6 +53,42 @@ final class Maintenance
         }
     }
 
+    /**
+     * Mentenanta automata pe durata unei actualizari sau restaurari: pe langa pagina de asteptare,
+     * opreste si sarcina cron (baza de date poate fi incompleta). Daca administratorul pornise deja
+     * mentenanta manual, ea ramane activa dupa deblocare.
+     */
+    public static function lock(): void
+    {
+        $manual = false;
+        if (self::isOn()) {
+            $j = json_decode((string)@file_get_contents(self::flag()), true);
+            $manual = !is_array($j) || empty($j['lock']) || !empty($j['manual']);
+        }
+        $d = self::isOn() ? self::flagData() : ['since' => date('c'), 'title' => self::defaultTitle(), 'message' => self::defaultMessage()];
+        file_put_contents(self::flag(), json_encode($d + ['lock' => true, 'manual' => $manual], JSON_UNESCAPED_UNICODE));
+    }
+
+    public static function unlock(): void
+    {
+        if (!self::isOn()) {
+            return;
+        }
+        $j = json_decode((string)@file_get_contents(self::flag()), true);
+        if (is_array($j) && !empty($j['manual'])) {
+            unset($j['lock'], $j['manual']);
+            file_put_contents(self::flag(), json_encode($j, JSON_UNESCAPED_UNICODE));
+            return;
+        }
+        unlink(self::flag());
+    }
+
+    public static function isLocked(): bool
+    {
+        $j = json_decode((string)@file_get_contents(self::flag()), true);
+        return is_array($j) && !empty($j['lock']);
+    }
+
     public static function defaultTitle(): string
     {
         return 'Aprindem focul. Revenim în câteva minute.';
@@ -104,6 +140,7 @@ final class Maintenance
             }
         }
         $out['logs_removed'] = $logs;
+        $out['club_retried'] = Club::retryMissed();
         $out['auto_backup'] = self::autoBackup() ? 1 : 0;
         Settings::set('maintenance.last_run', now());
         return $out;

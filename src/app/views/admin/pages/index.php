@@ -19,7 +19,7 @@ $review = count(array_filter($rows, static fn($r) => (int)$r['needs_review'] ===
     <p class="empty">Nu există nicio pagină. Adaugă prima pagină cu butonul de mai sus.</p>
   <?php else: ?>
   <div class="table-wrap"><table>
-    <thead><tr><th>Titlu</th><th>Adresă</th><th>Tip</th><th>Stare</th><th>În subsol</th><th>Modificată</th><th></th></tr></thead>
+    <thead><tr><th>Titlu</th><th>Adresă</th><th>Tip</th><th>Stare</th><th>În subsol</th><th>Modificată</th><th><span class="sr-only">Acțiuni</span></th></tr></thead>
     <tbody>
     <?php foreach ($rows as $r): $legal = $r['kind'] === 'legal' || in_array($r['slug'], P::LINKED_SLUGS, true); ?>
       <tr>

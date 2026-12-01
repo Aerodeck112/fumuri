@@ -21,6 +21,7 @@ administrare proprie (FUMURI Control Center) cu modul de mentenanță, instalare
 | Documentație tehnică | [`docs/documentatie-tehnica.md`](docs/documentatie-tehnica.md) |
 | Structura bazei de date | [`docs/structura-baza-de-date.md`](docs/structura-baza-de-date.md), [`docs/schema.sql`](docs/schema.sql) |
 | Raport de testare | [`docs/raport-testare.md`](docs/raport-testare.md) |
+| Raport de audit (v1.4.0) | [`docs/raport-audit.md`](docs/raport-audit.md) |
 | Analiza competitorilor | [`docs/analiza-competitori.md`](docs/analiza-competitori.md) |
 
 ## Pornire rapidă (dezvoltare)
@@ -36,6 +37,7 @@ Site: <http://127.0.0.1:8080> · Administrare: <http://127.0.0.1:8080/control> (
 
 ```bash
 php tests/run.php                      # suita automată (copie izolată + Stripe simulat)
+php tests/upgrade-chain.php            # actualizare reală în lanț, de la v1.0.0 la versiunea curentă
 php tools/build-release.php install    # arhiva de instalare în dist/
 ```
 
