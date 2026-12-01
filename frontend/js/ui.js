@@ -163,6 +163,30 @@ function reservations() {
   sync();
 }
 
+// Catering: estimare calculata pe loc din cantitati + afisarea adresei la livrare.
+function catering() {
+  const form = document.querySelector('[data-catering]');
+  if (!form) return;
+  const total = form.querySelector('[data-cat-total]');
+  const per = form.querySelector('[data-cat-per]');
+  const guests = form.querySelector('[name="guests"]');
+  const fmt = (c) => `${(Math.round(c) / 100).toLocaleString('ro-RO', { minimumFractionDigits: Math.round(c) % 100 ? 2 : 0, maximumFractionDigits: 2 })}\u00a0lei`;
+  const calc = () => {
+    if (!total) return;
+    let sum = 0;
+    form.querySelectorAll('[data-cat-qty]').forEach((i) => { sum += (parseFloat(String(i.value).replace(',', '.')) || 0) * parseInt(i.dataset.price, 10); });
+    total.textContent = fmt(sum);
+    const g = parseInt(guests.value, 10) || 0;
+    per.textContent = g > 0 && sum > 0 ? fmt(sum / g) : '—';
+  };
+  form.addEventListener('input', calc);
+  form.addEventListener('change', calc);
+  form.addEventListener('click', (e) => { if (e.target.closest('[data-dec],[data-inc]')) setTimeout(calc, 0); });
+  calc();
+  const addr = form.querySelector('[data-cat-address]');
+  form.querySelectorAll('[data-cat-ful]').forEach((r) => r.addEventListener('change', () => { if (addr) addr.hidden = form.querySelector('[data-cat-ful]:checked').value !== 'delivery'; }));
+}
+
 // Confirmare inaintea actiunilor ireversibile: <form data-confirm="Mesaj">
 function confirms() {
   document.addEventListener('submit', (e) => {
@@ -173,6 +197,7 @@ function confirms() {
 
 export function initUi() {
   reservations();
+  catering();
   confirms();
   header();
   nav();

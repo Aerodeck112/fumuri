@@ -35,6 +35,11 @@ return static function (Router $r): void {
     $r->get('/rezervari/{token:[a-f0-9]{40}}', [C\ReservationController::class, 'view']);
     $r->post('/rezervari/{token:[a-f0-9]{40}}/anuleaza', [C\ReservationController::class, 'cancel'], ['api']);
 
+    $r->get('/catering', [C\CateringController::class, 'show']);
+    $r->post('/catering', [C\CateringController::class, 'store'], ['api']);
+    $r->get('/catering/{token:[a-f0-9]{40}}', [C\CateringController::class, 'view']);
+    $r->post('/catering/{token:[a-f0-9]{40}}/raspuns', [C\CateringController::class, 'answer'], ['api']);
+
     $r->get('/sitemap.xml', [C\SystemController::class, 'sitemap']);
     $r->get('/robots.txt', [C\SystemController::class, 'robots']);
     $r->get('/feed/google-merchant.xml', [C\SystemController::class, 'merchantFeed']);
@@ -68,6 +73,14 @@ return static function (Router $r): void {
             $r->post('/comenzi/{id:\d+}/rambursare', [A\OrdersController::class, 'refund']);
             $r->post('/comenzi/{id:\d+}/nota', [A\OrdersController::class, 'note']);
             $r->post('/comenzi/{id:\d+}/retrimite', [A\OrdersController::class, 'resend']);
+        });
+        // Catering
+        $r->group('', ['perm:catering'], static function (Router $r): void {
+            $r->get('/catering', [A\CateringController::class, 'index']);
+            $r->post('/catering/setari', [A\CateringController::class, 'settings']);
+            $r->get('/catering/{id:\d+}', [A\CateringController::class, 'show']);
+            $r->post('/catering/{id:\d+}/oferta', [A\CateringController::class, 'offer']);
+            $r->post('/catering/{id:\d+}/status', [A\CateringController::class, 'status']);
         });
         // Rezervari de mese si evenimente
         $r->get('/rezervari', [A\ReservationsController::class, 'index'], ['perm:reservations']);

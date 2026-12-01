@@ -49,6 +49,15 @@ Modulul este **oprit** la instalare. Îl pornești din **Rezervări → Setări 
 
 Clientul alege masă (până la numărul maxim de persoane setat) sau **eveniment** (aniversare, corporate, botez, nuntă), ziua, ora și numărul de persoane. Primești email la fiecare cerere. În listă apeși **Confirmă** sau **Refuză** (poți scrie un mesaj pentru client – primește email), apoi **Au venit** / **Nu au venit**. Clientul își poate anula singur rezervarea din linkul primit. „Zile fără rezervări” blochează date anume (de exemplu 25 decembrie). Personalul restaurantului vede rezervările, dar nu poate schimba setările.
 
+### Catering (din v1.2.0)
+Modulul este **oprit** la instalare. Din **Catering → Setări catering**:
+
+1. Bifează **produsele din configurator** (cele pe care le oferi la catering). Prețurile sunt cele din catalog.
+2. Setează numărul minim de persoane, cu câte zile înainte se poate cere o ofertă și dacă oferi livrare la locație.
+3. Bifează „Cateringul este activ pe site”. Apare „Catering” în meniu și pagina `/catering`.
+
+Clientul alege tipul evenimentului, data, numărul de persoane și cantitățile; vede pe loc o **estimare** (total și pe persoană), calculată din prețurile de meniu. Cererea nu îl obligă la plată. Tu primești email, deschizi cererea și apeși **Trimite oferta**: scrii prețul final și detaliile (ce include, avans, anulare). Clientul primește oferta pe email și o **acceptă sau refuză** dintr-un clic; ești anunțat pe email. Poți trimite o ofertă nouă după un refuz și poți marca cererea „livrată” la final. Plata cateringului se face în afara site-ului (factură, avans), conform ofertei.
+
 ## 3. Produse, categorii, fotografii
 
 - **Produse → Produs nou**: denumire, categorie, preț (în lei), unitate (bucată, platou, porție, kg, set), gramaj, număr de persoane, ingrediente (separate prin virgulă), fotografie.

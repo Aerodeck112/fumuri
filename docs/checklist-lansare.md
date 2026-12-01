@@ -18,6 +18,7 @@ Platforma nu conține date inventate. Următoarele lipsesc din materialele primi
 - [ ] Livrare: se oferă sau nu? Zonă, taxă, comandă minimă. Implicit este **dezactivată** (doar ridicare personală). → *Plăți*.
 - [ ] Condițiile de anulare (până când se poate anula gratuit, ce se reține din avans). → *Pagini* → „Anulare și rambursare”.
 - [ ] Linkurile de Facebook / Instagram / TikTok. → *Setări generale*.
+- [ ] Catering (opțional, din v1.2.0): produsele din configurator, numărul minim de persoane, livrare da/nu, apoi activare. → *Catering → Setări catering*.
 - [ ] Rezervări de mese (opțional, din v1.1.0): orele de rezervare și numărul de locuri, apoi activare. → *Rezervări → Setări rezervări*.
 
 ## B. Juridic **[obligatoriu]**

@@ -119,6 +119,36 @@ CREATE TABLE `categories` (
   UNIQUE KEY `slug` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `catering_requests` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `token` char(40) NOT NULL,
+  `status` varchar(12) NOT NULL DEFAULT 'new',
+  `event_type` varchar(30) NOT NULL DEFAULT 'altul',
+  `day` date NOT NULL,
+  `guests` smallint(5) unsigned NOT NULL,
+  `fulfillment` varchar(10) NOT NULL DEFAULT 'pickup',
+  `address` varchar(255) DEFAULT NULL,
+  `customer_name` varchar(150) NOT NULL,
+  `company` varchar(150) DEFAULT NULL,
+  `customer_phone` varchar(30) NOT NULL,
+  `customer_email` varchar(190) NOT NULL,
+  `notes` text DEFAULT NULL,
+  `items` mediumtext DEFAULT NULL,
+  `estimate_cents` int(10) unsigned NOT NULL DEFAULT 0,
+  `offer_cents` int(10) unsigned DEFAULT NULL,
+  `offer_note` text DEFAULT NULL,
+  `offered_at` datetime DEFAULT NULL,
+  `answered_at` datetime DEFAULT NULL,
+  `admin_id` int(10) unsigned DEFAULT NULL,
+  `locale` varchar(5) NOT NULL DEFAULT 'ro',
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `token` (`token`),
+  KEY `idx_cat_status` (`status`,`day`),
+  KEY `idx_cat_email` (`customer_email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `content_translations` (
   `entity` varchar(40) NOT NULL,
   `entity_id` int(10) unsigned NOT NULL,
@@ -443,6 +473,7 @@ CREATE TABLE `products` (
   `is_orderable` tinyint(1) NOT NULL DEFAULT 1,
   `is_featured` tinyint(1) NOT NULL DEFAULT 0,
   `is_extra` tinyint(1) NOT NULL DEFAULT 0,
+  `is_catering` tinyint(1) NOT NULL DEFAULT 0,
   `exclude_from_promotions` tinyint(1) NOT NULL DEFAULT 0,
   `stock_mode` varchar(12) NOT NULL DEFAULT 'none',
   `stock_qty` decimal(10,3) NOT NULL DEFAULT 0.000,

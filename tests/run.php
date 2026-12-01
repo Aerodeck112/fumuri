@@ -889,7 +889,7 @@ $section('9. Toate paginile de administrare', static function () {
     $admin = new Client();
     $admin->login();
     $pages = ['', 'comenzi', 'azi', 'comenzi/productie', 'comenzi/centralizator', 'capacitate', 'produse', 'produse/nou', 'categorii', 'optiuni', 'fotografii', 'campanii', 'campanii/nou',
-        'promotii', 'rezervari', 'clienti', 'plati', 'pagini', 'pagini/nou', 'continut', 'traduceri', 'emailuri', 'seo', 'marketing', 'program', 'setari', 'utilizatori', 'securitate', 'backup', 'actualizari', 'profil'];
+        'promotii', 'rezervari', 'catering', 'clienti', 'plati', 'pagini', 'pagini/nou', 'continut', 'traduceri', 'emailuri', 'seo', 'marketing', 'program', 'setari', 'utilizatori', 'securitate', 'backup', 'actualizari', 'profil'];
     foreach ($pages as $p) {
         $r = $admin->get('/control' . ($p !== '' ? '/' . $p : ''));
         T::ok($r['code'] === 200 && !preg_match('/Fatal error|Warning<\/b>|Notice<\/b>|Deprecated<\/b>|Uncaught/', $r['body']), 'Control Center: /' . ($p ?: 'panou') . ' se încarcă fără erori', 'cod ' . $r['code'] . ' ' . mb_substr(strip_tags($r['body']), 0, 200));
@@ -1269,6 +1269,7 @@ $section('14. Module de administrare: salvări și validări', static function (
 });
 
 require __DIR__ . '/reservations.php';
+require __DIR__ . '/catering.php';
 
 // ------------------------------------------------------------------ rulare
 $start = microtime(true);

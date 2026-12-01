@@ -1,12 +1,12 @@
-# Raport de testare FUMURI v1.1.0
+# Raport de testare FUMURI v1.2.0
 
-Data rulării: 01.12.2026 20:41  
+Data rulării: 01.12.2026 20:49  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 10.6 s)
+Comandă: `php tests/run.php` (durată: 10.3 s)
 
 ## Rezultat
 
-**327 verificări reușite, 0 eșuate.**
+**350 verificări reușite, 0 eșuate.**
 
 Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
 
@@ -20,13 +20,14 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 6. Comenzi simultane (concurență) | 9 | 0 |
 | 7. Plăți online (Stripe Checkout simulat) | 28 | 0 |
 | 8. Administrare: acces, roluri, statusuri | 39 | 0 |
-| 9. Toate paginile de administrare | 34 | 0 |
+| 9. Toate paginile de administrare | 35 | 0 |
 | 10. Încărcarea fișierelor | 5 | 0 |
 | 11. Backup și restaurare | 5 | 0 |
 | 12. Actualizări prin ZIP | 29 | 0 |
 | 13. Instalare din arhiva ZIP | 18 | 0 |
 | 14. Module de administrare: salvări și validări | 38 | 0 |
 | 15. Rezervări de mese și evenimente | 24 | 0 |
+| 16. Catering: configurator și oferte | 22 | 0 |
 
 ## 1. Pagini publice și protecția fișierelor
 
@@ -243,6 +244,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Control Center: /campanii/nou se încarcă fără erori
 - ✅ Control Center: /promotii se încarcă fără erori
 - ✅ Control Center: /rezervari se încarcă fără erori
+- ✅ Control Center: /catering se încarcă fără erori
 - ✅ Control Center: /clienti se încarcă fără erori
 - ✅ Control Center: /plati se încarcă fără erori
 - ✅ Control Center: /pagini se încarcă fără erori
@@ -281,7 +283,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 
 ## 12. Actualizări prin ZIP
 
-- ✅ Pachetul de actualizare 1.1.1 a fost construit și semnat
+- ✅ Pachetul de actualizare 1.2.1 a fost construit și semnat
 - ✅ Pachetul conține doar fișierele modificate (3)
 - ✅ Fișier modificat după semnare → respins (integritate SHA-256)
 - ✅ Manifest modificat → semnătură invalidă → respins
@@ -296,7 +298,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Pachetul modificat încărcat prin Control Center este respins și șters
 - ✅ Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare
 - ✅ Fără parola administratorului, actualizarea nu pornește
-- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.1.1
+- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.2.1
 - ✅ Migrația din pachet a fost rulată
 - ✅ Fișierele eliminate din noua versiune sunt șterse
 - ✅ Comenzile, prețurile, fotografiile și configurația NU au fost modificate de actualizare
@@ -398,6 +400,31 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Capacitate 10 locuri: a doua rezervare de 6 persoane în același interval este refuzată
 - ✅ Rezervările care încap (4 persoane) sau sunt la altă oră (prânz) sunt acceptate
 - ✅ 8 cereri simultane de câte 4 persoane pentru 10 locuri → exact 2 acceptate (fără suprarezervare)
+- ✅ Dezactivarea modulului ascunde din nou pagina
+
+## 16. Catering: configurator și oferte
+
+- ✅ Modulul de catering este oprit implicit (fără pagină și fără link în meniu)
+- ✅ Administratorul alege produsele din configurator
+- ✅ Pagina /catering afișează doar produsele alese, cu prețurile din meniu
+- ✅ Pagina de catering apare în sitemap
+- ✅ Cereri invalide (prea puține persoane, dată prea apropiată, email greșit, fără acord, livrare fără adresă, cerere goală) → refuzate
+- ✅ Cerere de catering trimisă de pe alt site → 403
+- ✅ Cererea validă este înregistrată; produsul care nu este în configurator este ignorat
+- ✅ Estimarea este calculată pe server din prețurile reale (10 × 75 + 5 × 175 = 1.625 lei)
+- ✅ Clientul și restaurantul primesc email
+- ✅ Pagina cererii afișează datele clientului escapate
+- ✅ Clientul nu poate „accepta” înainte să existe o ofertă
+- ✅ Cererea apare în Control Center (date escapate)
+- ✅ O ofertă fără preț este refuzată
+- ✅ Oferta finală (1.500 lei) este salvată și trimisă clientului pe email
+- ✅ Clientul vede oferta și poate răspunde din linkul primit
+- ✅ Acceptarea ofertei este înregistrată și restaurantul este anunțat
+- ✅ După acceptare, clientul nu mai poate schimba răspunsul din link
+- ✅ Schimbare de stare nepermisă → refuzată
+- ✅ Cererea poate fi marcată „livrată”
+- ✅ Cerere cu livrare și doar cu descrierea evenimentului (fără produse) → acceptată
+- ✅ Personalul restaurantului nu are acces la cererile de catering
 - ✅ Dezactivarea modulului ascunde din nou pagina
 
 ## Ce NU acoperă testele automate

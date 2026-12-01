@@ -5,7 +5,7 @@ Generat automat din baza de date (`php tools/gen-docs.php db`). Motor: InnoDB, s
 Convenții: sumele sunt în **bani** (1 leu = 100), cantitățile sunt `DECIMAL(9,3)` (permit vânzarea la kg), datele sunt în ora României.
 Schema se creează și se actualizează exclusiv prin migrații versionate (`src/app/migrations/NNNN_nume.php`).
 
-## Tabele (37)
+## Tabele (38)
 
 | Tabel | Rol |
 |---|---|
@@ -16,6 +16,7 @@ Schema se creează și se actualizează exclusiv prin migrații versionate (`src
 | [`campaigns`](#campaigns) | Campanii sezoniere (Crăciun, Revelion…): perioadă de vizibilitate, termen-limită de precomandă, zile de ridicare, texte de landing page, FAQ, SEO. |
 | [`campaign_products`](#campaign_products) | Produsele unei campanii, cu stoc limită opțional și contorul vândut (`stock_sold`). |
 | [`categories`](#categories) | Categorii de meniu. `kind` = food / bar; `is_orderable` = se poate comanda online. |
+| [`catering_requests`](#catering_requests) | Cereri de catering (v1.2.0): eveniment, produse și cantități cerute (instantaneu JSON), estimare, ofertă finală, stare. |
 | [`content_translations`](#content_translations) | Traduceri HU/EN pentru conținut (produse, categorii, campanii, pagini, opțiuni). |
 | [`coupons`](#coupons) | Cupoane: procent sau sumă fixă, valabilitate, limite de utilizare, excluderi, regulă de cumul. |
 | [`coupon_redemptions`](#coupon_redemptions) | Utilizările cupoanelor, pe comandă și pe client. |
@@ -174,6 +175,36 @@ Categorii de meniu. `kind` = food / bar; `is_orderable` = se poate comanda onlin
 | `sort` | int(11) | nu | `0` |  |
 | `seo_title` | varchar(190) | da |  |  |
 | `seo_description` | varchar(320) | da |  |  |
+| `created_at` | datetime | nu |  |  |
+| `updated_at` | datetime | da |  |  |
+
+## catering_requests
+
+Cereri de catering (v1.2.0): eveniment, produse și cantități cerute (instantaneu JSON), estimare, ofertă finală, stare.
+
+| Coloană | Tip | Null | Implicit | Cheie |
+|---|---|---|---|---|
+| `id` | int(10) unsigned | nu |  | PRI auto_increment |
+| `token` | char(40) | nu |  | UNI |
+| `status` | varchar(12) | nu | `new` | MUL |
+| `event_type` | varchar(30) | nu | `altul` |  |
+| `day` | date | nu |  |  |
+| `guests` | smallint(5) unsigned | nu |  |  |
+| `fulfillment` | varchar(10) | nu | `pickup` |  |
+| `address` | varchar(255) | da |  |  |
+| `customer_name` | varchar(150) | nu |  |  |
+| `company` | varchar(150) | da |  |  |
+| `customer_phone` | varchar(30) | nu |  |  |
+| `customer_email` | varchar(190) | nu |  | MUL |
+| `notes` | text | da |  |  |
+| `items` | mediumtext | da |  |  |
+| `estimate_cents` | int(10) unsigned | nu | `0` |  |
+| `offer_cents` | int(10) unsigned | da |  |  |
+| `offer_note` | text | da |  |  |
+| `offered_at` | datetime | da |  |  |
+| `answered_at` | datetime | da |  |  |
+| `admin_id` | int(10) unsigned | da |  |  |
+| `locale` | varchar(5) | nu | `ro` |  |
 | `created_at` | datetime | nu |  |  |
 | `updated_at` | datetime | da |  |  |
 
@@ -541,6 +572,7 @@ Produse: preț în bani (`price_cents`), unitate de vânzare (bucată, platou, p
 | `is_orderable` | tinyint(1) | nu | `1` |  |
 | `is_featured` | tinyint(1) | nu | `0` |  |
 | `is_extra` | tinyint(1) | nu | `0` |  |
+| `is_catering` | tinyint(1) | nu | `0` |  |
 | `exclude_from_promotions` | tinyint(1) | nu | `0` |  |
 | `stock_mode` | varchar(12) | nu | `none` |  |
 | `stock_qty` | decimal(10,3) | nu | `0.000` |  |

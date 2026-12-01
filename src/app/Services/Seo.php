@@ -178,6 +178,9 @@ final class Seo
     {
         $db = App::db();
         $e = [['/', date('Y-m-d'), '1.0'], ['/meniu', date('Y-m-d'), '0.9'], ['/contact', null, '0.5']];
+        if (Catering::enabled()) {
+            $e[] = ['/catering', null, '0.8'];
+        }
         if (Reservations::enabled()) {
             $e[] = ['/rezervari', null, '0.8'];
         }

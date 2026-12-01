@@ -11,8 +11,8 @@ promoții și cupoane, plăți Stripe Checkout, administrare proprie (FUMURI Con
 
 | Ce | Unde |
 |---|---|
-| Arhiva de instalare | `dist/FUMURI-v1.1.0-install.zip` |
-| Pachet de actualizare 1.0.0 → 1.1.0 | `dist/FUMURI-v1.1.0-update.zip` (se încarcă în Control Center → Actualizări) |
+| Arhiva de instalare | `dist/FUMURI-v1.2.0-install.zip` |
+| Pachete de actualizare | `dist/FUMURI-v1.1.0-update.zip` (1.0.0 → 1.1.0), `dist/FUMURI-v1.2.0-update.zip` (1.1.0 → 1.2.0) (se încarcă în Control Center → Actualizări) |
 | Cod sursă | `src/` (aplicația), `frontend/` (surse CSS/JS), `tools/`, `tests/` |
 | Instrucțiuni de instalare pe cPanel | [`docs/instalare-cpanel.md`](docs/instalare-cpanel.md) |
 | Manualul administratorului | [`docs/manual-administrator.md`](docs/manual-administrator.md) |

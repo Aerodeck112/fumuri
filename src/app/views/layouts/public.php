@@ -106,6 +106,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElem
         <?php endforeach; ?>
         <li><a href="<?= e(url('/meniu')) ?>"><?= e(t('nav.menu')) ?></a></li>
         <?php if (\Fumuri\Services\Reservations::enabled()): ?><li><a href="<?= e(url('/rezervari')) ?>"><?= e(t('nav.reservations')) ?></a></li><?php endif; ?>
+        <?php if (\Fumuri\Services\Catering::enabled()): ?><li><a href="<?= e(url('/catering')) ?>"><?= e(t('nav.catering')) ?></a></li><?php endif; ?>
         <li><a href="<?= e(url('/contact')) ?>"><?= e(t('nav.contact')) ?></a></li>
         <?php if (count($enabledLocales) > 1): ?>
         <li class="site-nav__langs">

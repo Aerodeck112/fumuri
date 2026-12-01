@@ -1,6 +1,6 @@
 # Instalarea FUMURI pe hosting cPanel
 
-Durată: aproximativ 15 minute. Ai nevoie de acces la cPanel pentru domeniul `restaurantfumuri.ro` și de arhiva `FUMURI-v1.1.0-install.zip`.
+Durată: aproximativ 15 minute. Ai nevoie de acces la cPanel pentru domeniul `restaurantfumuri.ro` și de arhiva `FUMURI-v1.2.0-install.zip`.
 
 ## Cerințe
 
@@ -39,7 +39,7 @@ Notează numele complete (cPanel le prefixează cu numele contului, de exemplu `
 
 1. Deschide **File Manager** și intră în directorul domeniului (de obicei `public_html`).
 2. Dacă există fișiere vechi (de exemplu `index.html` implicit), mută-le sau șterge-le.
-3. **Upload** → alege `FUMURI-v1.1.0-install.zip`.
+3. **Upload** → alege `FUMURI-v1.2.0-install.zip`.
 4. Selectează arhiva → **Extract** → extrage direct în `public_html`.
 5. Activează **Settings → Show Hidden Files (dotfiles)** și verifică faptul că există fișierul `.htaccess` în `public_html`.
 6. Șterge arhiva `.zip` de pe server.
