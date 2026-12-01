@@ -1245,7 +1245,7 @@ $section('14. Module de administrare: salvări și validări', static function (
     // --- Clienti
     $csv = $a->get('/control/clienti/export');
     T::ok($csv['code'] === 200 && str_starts_with($csv['body'], "\xEF\xBB\xBF") && str_contains($csv['head'], 'attachment'), 'Clienți: export CSV');
-    $cid = (int)val('SELECT id FROM customers ORDER BY id LIMIT 1');
+    $cid = (int)val('SELECT c.id FROM customers c JOIN orders o ON o.customer_email = c.email ORDER BY c.id LIMIT 1');
     $email = (string)val('SELECT email FROM customers WHERE id = ?', [$cid]);
     $a->adminPost('/control/clienti/' . $cid . '/sterge', [], '/control/clienti');
     T::ok(val('SELECT 1 FROM customers WHERE id = ?', [$cid]) === null && (int)val('SELECT COUNT(*) FROM orders WHERE customer_email = ?', [$email]) === 0 && (int)val("SELECT COUNT(*) FROM orders WHERE customer_name = 'Client șters'") >= 1,

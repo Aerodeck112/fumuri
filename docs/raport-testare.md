@@ -1,12 +1,12 @@
 # Raport de testare FUMURI v1.0.0
 
-Data rulării: 01.12.2026 20:29  
+Data rulării: 01.12.2026 20:30  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 9.3 s)
+Comandă: `php tests/run.php` (durată: 10 s)
 
 ## Rezultat
 
-**301 verificări reușite, 1 eșuate.**
+**302 verificări reușite, 0 eșuate.**
 
 Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
 
@@ -25,7 +25,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 11. Backup și restaurare | 5 | 0 |
 | 12. Actualizări prin ZIP | 29 | 0 |
 | 13. Instalare din arhiva ZIP | 18 | 0 |
-| 14. Module de administrare: salvări și validări | 37 | 1 |
+| 14. Module de administrare: salvări și validări | 38 | 0 |
 
 ## 1. Pagini publice și protecția fișierelor
 
@@ -365,7 +365,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Emailuri: setările se salvează
 - ✅ Emailuri: „Trimite email de test” funcționează
 - ✅ Clienți: export CSV
-- ❌ Clienți: ștergerea datelor personale (GDPR) anonimizează comenzile, fără a le șterge
+- ✅ Clienți: ștergerea datelor personale (GDPR) anonimizează comenzile, fără a le șterge
 - ✅ Limbi: după activare, /hu/ răspunde în maghiară, cu hreflang corect
 - ✅ Limbi: /en/meniu răspunde în engleză
 - ✅ Limbi: o limbă dezactivată nu mai este publică
