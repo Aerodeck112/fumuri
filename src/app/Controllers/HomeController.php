@@ -33,6 +33,7 @@ final class HomeController extends Controller
                 'raw_title' => true,
             ],
             'bodyClass' => 'page-home',
+            'preloadImage' => (string)Settings::get('home.hero_image', 'site/smoker-pulpa.jpg'),
         ]);
     }
 

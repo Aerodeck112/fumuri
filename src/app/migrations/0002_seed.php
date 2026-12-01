@@ -162,7 +162,7 @@ return static function (Db $db): void {
         'image' => 'catalog/smoked-bbq-ribs-memphis.jpg', 'is_featured' => 1,
         'short_description' => 'Coaste de porc afumate lent, în stil Memphis, cu cartofi și coleslaw.',
     ]);
-    $wings = $add($c, 'Buffalo Chicken Wings', 350, 35, 'Aripioare de pui 300 g, sos Buffalo, sos Velvet White', ['image' => 'catalog/buffalo-chicken-wings.jpg']);
+    $wings = $add($c, 'Buffalo Chicken Wings', 350, 35, 'Aripioare de pui 300 g, sos Buffalo, sos Velvet White', ['image' => 'catalog/buffalo-chicken-wings.jpg', 'is_featured' => 1]);
     $add($c, 'Mediterranean Octopus', 500, 129, 'Caracatiță 200 g, cartofi cu spanac, măsline și capere 230 g, sos romesco 50 g, lămâie');
     $add($c, 'Chicken Parmigiana', 600, 55, 'Pulpă de pui crocantă 200 g, cartofi prăjiți cu usturoi 180 g, sos de roșii 120 g, mozzarella 80 g, parmezan 20 g');
     $add($c, 'Creveți Saganaki', 530, 79, 'Creveți 180 g, sos de roșii Saganaki 180 g, feta 70 g, pita grecească 100 g');

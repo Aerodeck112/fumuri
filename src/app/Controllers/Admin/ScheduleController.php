@@ -50,8 +50,10 @@ final class ScheduleController extends AdminController
         if ($req->str('section', 20) === 'rules') {
             $this->saveRules($req);
         }
-        $in = $req->post('hours', []);
-        $in = is_array($in) ? $in : [];
+        $in = $req->post('hours');
+        if (!is_array($in)) {
+            $this->fail('program', 'Formularul programului nu a fost trimis complet. Reîncarcă pagina și încearcă din nou.');
+        }
         $out = [];
         foreach (self::WEEKDAYS as $wd => $label) {
             $row = is_array($in[$wd] ?? null) ? $in[$wd] : [];

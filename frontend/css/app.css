@@ -316,7 +316,7 @@ mark.todo { background: #5a4200; color: #ffe7a3; padding: 0 0.25em; border-radiu
 .bigphone a { text-decoration: none; background: linear-gradient(var(--ember-hot), var(--ember-hot)) 0 100% / 100% 3px no-repeat; padding-bottom: 0.12em; }
 
 /* Farfurii recomandate */
-.plates { display: grid; gap: clamp(1.5rem, 3vw, 2.6rem) clamp(1rem, 2vw, 1.6rem); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.plates { display: grid; gap: clamp(1.5rem, 3vw, 2.6rem) clamp(1rem, 2vw, 1.6rem); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
 .plate a { display: block; text-decoration: none; }
 .plate__media { overflow: hidden; border-radius: var(--radius); background: var(--anthracite); }
 .plate__media img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; transition: transform 0.8s var(--ease), filter 0.4s; }
@@ -530,7 +530,7 @@ label { font-weight: 500; }
 .cart-line__meta { display: block; color: var(--smoke); font-size: var(--step--1); font-weight: 400; }
 .cart-line__total { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cart-line__bottom { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 0.5rem; }
-.cart-line__remove { background: none; border: 0; padding: 0.4rem 0; color: var(--smoke); font-size: var(--step--1); text-decoration: underline; text-underline-offset: 0.2em; }
+.cart-line__remove { white-space: nowrap; background: none; border: 0; padding: 0.4rem 0; color: var(--smoke); font-size: var(--step--1); text-decoration: underline; text-underline-offset: 0.2em; }
 .cart-line__remove:hover { color: var(--bone); }
 .cart-page .cart-line { grid-template-columns: 96px minmax(0, 1fr); padding: 1.3rem 0; }
 .cart-page .cart-line__img { width: 96px; height: 96px; }
@@ -551,6 +551,8 @@ label { font-weight: 500; }
 @media (max-width: 760px) { .order-bar { display: block; } body:has(.order-bar.is-visible) .site-footer, body:has(.order-bar--campaign) .site-footer { padding-bottom: 5rem; } }
 .order-bar__cta, .order-bar__cart { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 52px; padding: 0.5rem 1.2rem; background: var(--ember); color: #fff; border: 0; border-radius: var(--radius); font-weight: 600; text-decoration: none; }
 .order-bar__cta { justify-content: center; }
+.order-bar__cart { font-size: 0.98rem; }
+.order-bar__cart span, .order-bar__cart strong { white-space: nowrap; }
 .order-bar__cart strong { font-weight: 700; }
 
 .cart-page, .checkout, .order-page { padding-block: calc(var(--header-h) + clamp(2rem, 5vw, 4rem)) var(--band); }
@@ -694,8 +696,8 @@ label { font-weight: 500; }
    Miscare
    ========================================================================== */
 /* Pana se incarca modulul de animatii, textul hero-ului asteapta ascuns (cu plasa de siguranta: apare singur dupa 2,5 s). */
-.motion-pending .hero [data-reveal], .motion-pending .hero [data-split] { opacity: 0; animation: failsafe 0.4s 2.5s forwards; }
-@keyframes failsafe { to { opacity: 1; } }
+.motion-pending .hero [data-reveal], .motion-pending .hero [data-split] { visibility: hidden; animation: failsafe 0.01s 2.5s forwards; }
+@keyframes failsafe { to { visibility: visible; } }
 /* Starea initiala a elementelor animate se aplica doar cand JS a confirmat ca va anima. */
 .motion [data-reveal] { opacity: 0; transform: translateY(18px); }
 .motion [data-split] .line > span { transform: translateY(108%); }

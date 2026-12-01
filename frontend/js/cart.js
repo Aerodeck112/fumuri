@@ -157,7 +157,7 @@ export function initCart() {
   const initial = document.querySelector('[data-cart-initial]');
   if (initial) {
     try { render(JSON.parse(initial.textContent)); } catch { /* ignoram */ }
-  } else if (document.querySelector('[data-cart-count]:not([hidden])')) {
+  } else if (document.querySelector('.cart-button__count:not([hidden])')) {
     refresh();
   }
 

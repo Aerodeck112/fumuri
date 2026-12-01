@@ -151,16 +151,18 @@ final class ProductsController extends AdminController
         }
 
         // --- marime si portii
-        $weight = $this->intIn($req->str('weight_grams', 12), 1, 1000000);
-        $volume = $this->intIn($req->str('volume_ml', 12), 1, 100000);
+        // 0 inseamna "necompletat", la fel ca un camp gol.
+        $weight = $this->intIn($req->str('weight_grams', 12), 0, 1000000);
+        $volume = $this->intIn($req->str('volume_ml', 12), 0, 100000);
         if ($weight === false || $volume === false) {
             $bad('Gramajul și volumul se scriu ca numere întregi (grame, mililitri), de exemplu 400.');
         }
-        $servesMin = $this->intIn($req->str('serves_min', 5), 1, 200);
-        $servesMax = $this->intIn($req->str('serves_max', 5), 1, 200);
+        $servesMin = $this->intIn($req->str('serves_min', 5), 0, 200);
+        $servesMax = $this->intIn($req->str('serves_max', 5), 0, 200);
         if ($servesMin === false || $servesMax === false) {
             $bad('Numărul de persoane trebuie să fie între 1 și 200.');
         }
+        [$weight, $volume, $servesMin, $servesMax] = array_map(static fn($n) => $n ?: null, [$weight, $volume, $servesMin, $servesMax]);
         if ($servesMax !== null && ($servesMin === null || $servesMax < $servesMin)) {
             $bad('„Persoane (până la)” trebuie să fie cel puțin cât „Persoane (de la)”.');
         }

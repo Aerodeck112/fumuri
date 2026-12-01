@@ -55,11 +55,11 @@ final class PaymentsController extends AdminController
                 'deposit_percent' => Settings::int('pay.deposit_percent', 30),
                 'pickup_enabled' => Settings::bool('pickup.enabled', true),
                 'delivery_enabled' => Settings::bool('delivery.enabled'),
-                'delivery_fee' => lei(Settings::int('delivery.fee_cents')),
-                'delivery_free_over' => lei(Settings::int('delivery.free_over_cents')),
-                'delivery_min_order' => lei(Settings::int('delivery.min_order_cents')),
+                'delivery_fee' => self::plainLei(Settings::int('delivery.fee_cents')),
+                'delivery_free_over' => self::plainLei(Settings::int('delivery.free_over_cents')),
+                'delivery_min_order' => self::plainLei(Settings::int('delivery.min_order_cents')),
                 'delivery_zone_note' => (string)Settings::get('delivery.zone_note', ''),
-                'orders_min_order' => lei(Settings::int('orders.min_order_cents')),
+                'orders_min_order' => self::plainLei(Settings::int('orders.min_order_cents')),
             ],
             'old' => $old,
             'mode' => Stripe::mode(),
@@ -73,6 +73,12 @@ final class PaymentsController extends AdminController
             ),
             'events' => $db->all('SELECT * FROM webhook_events ORDER BY id DESC LIMIT 30'),
         ]);
+    }
+
+    /** Suma pentru camp de formular, fara separator de mii: 125000 -> "1250", 1250 -> "12,50". */
+    private static function plainLei(int $cents): string
+    {
+        return $cents % 100 === 0 ? (string)intdiv($cents, 100) : number_format($cents / 100, 2, ',', '');
     }
 
     public function save(Request $req): never
@@ -111,6 +117,9 @@ final class PaymentsController extends AdminController
         $money = [];
         foreach (self::MONEY as $field => [$key, $label]) {
             $raw = str_replace([' ', "\u{00A0}"], '', $req->str($field, 15));
+            if (preg_match('/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/', $raw)) {
+                $raw = str_replace('.', '', $raw); // "1.250" sau "1.250,50": punctul separa miile
+            }
             if ($raw !== '' && !preg_match('/^\d{1,6}([.,]\d{1,2})?$/', $raw)) {
                 $this->fail($back, $label . ': scrie o sumă în lei, de exemplu 15 sau 12,50.', $input);
             }
@@ -160,7 +169,7 @@ final class PaymentsController extends AdminController
             }
             $okPrefix = (bool)array_filter($prefixes, static fn($p) => str_starts_with($val, $p));
             if (!$okPrefix || !preg_match('/^[A-Za-z0-9_]{20,255}$/', $val)) {
-                $this->fail($back, $label . ' nu pare corectă: trebuie să înceapă cu ' . implode(' sau ', $prefixes) . '. Copiaz-o din nou din contul Stripe, fără spații.', $input);
+                $this->fail($back, $label . ': valoarea nu are formatul așteptat. Trebuie să înceapă cu ' . implode(' sau ', $prefixes) . '. Copiaz-o din nou din contul Stripe, fără spații.', $input);
             }
             $changes[$key] = $val;
         }
@@ -181,8 +190,11 @@ final class PaymentsController extends AdminController
             'cleared' => array_keys(array_filter($changes, static fn($v) => $v === '')),
         ]);
         $msg = 'Setările Stripe au fost salvate.' . ($changes ? ' Chei actualizate: ' . count($changes) . '.' : ' Cheile existente au rămas neschimbate.');
+        if (!Stripe::configured() || Stripe::webhookSecret() === '') {
+            $this->to($back, $msg . ' Pentru modul ' . strtoupper($mode) . ' lipsește încă cheia secretă sau secretul webhook-ului, deci plata cu cardul nu poate fi activată.', 'warning');
+        }
         if ($mode === 'live' && $modeChanged) {
-            $this->to($back, $msg . ' Stripe este acum în modul LIVE: plățile încasează bani reali.', 'warning');
+            $this->to($back, $msg . ' Stripe este acum în modul LIVE: plățile cu cardul încasează bani reali.', 'warning');
         }
         $this->to($back, $msg);
     }

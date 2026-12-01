@@ -1,0 +1,50 @@
+# FUMURI – platforma de comenzi și precomenzi
+
+Platforma oficială a restaurantului **FUMURI** (BBQ & Smokehouse, Târgu Mureș) – `restaurantfumuri.ro`.
+Dezvoltator: VITIM SRL.
+
+Aplicație PHP 8.3 + MySQL/MariaDB, fără framework, gândită pentru hosting cPanel standard: site public cinematic,
+landing page-uri de campanie (Crăciun, Revelion), coș, precomenzi cu zi și interval orar, capacitate și stocuri,
+promoții și cupoane, plăți Stripe Checkout, administrare proprie (FUMURI Control Center), instalare și actualizări prin ZIP.
+
+## Livrabile
+
+| Ce | Unde |
+|---|---|
+| Arhiva de instalare | `dist/FUMURI-v1.0.0-install.zip` |
+| Cod sursă | `src/` (aplicația), `frontend/` (surse CSS/JS), `tools/`, `tests/` |
+| Instrucțiuni de instalare pe cPanel | [`docs/instalare-cpanel.md`](docs/instalare-cpanel.md) |
+| Manualul administratorului | [`docs/manual-administrator.md`](docs/manual-administrator.md) |
+| Checklist de lansare | [`docs/checklist-lansare.md`](docs/checklist-lansare.md) |
+| Documentație tehnică | [`docs/documentatie-tehnica.md`](docs/documentatie-tehnica.md) |
+| Structura bazei de date | [`docs/structura-baza-de-date.md`](docs/structura-baza-de-date.md), [`docs/schema.sql`](docs/schema.sql) |
+| Raport de testare | [`docs/raport-testare.md`](docs/raport-testare.md) |
+| Analiza competitorilor | [`docs/analiza-competitori.md`](docs/analiza-competitori.md) |
+
+## Pornire rapidă (dezvoltare)
+
+```bash
+cd src && composer install
+cd ../frontend && npm ci && npm run build
+php tools/dev-setup.php
+PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8080 -t src tools/dev-router.php
+```
+
+Site: <http://127.0.0.1:8080> · Administrare: <http://127.0.0.1:8080/control> (`admin@fumuri.test` / `Fumuri-Dev-2026!`, doar local).
+
+```bash
+php tests/run.php                      # suita automată (copie izolată + Stripe simulat)
+php tools/build-release.php install    # arhiva de instalare în dist/
+```
+
+## Date care trebuie completate de restaurant
+
+Platforma nu conține prețuri, gramaje, alergeni, adrese sau date juridice inventate. Meniul provine din
+`Meniu_Digital_FUMURI.pdf`; ce lipsea din materiale este marcat „de completat” și apare în
+Control Center → „Înainte de lansare”. Lista completă: [`docs/checklist-lansare.md`](docs/checklist-lansare.md).
+
+## Cheia de semnare a actualizărilor
+
+Pachetele de actualizare sunt semnate Ed25519. Cheia **privată** nu se află în acest repository și trebuie păstrată
+în siguranță de dezvoltator; fără ea nu se pot emite actualizări pentru instalările existente.
+Detalii: [`docs/documentatie-tehnica.md`](docs/documentatie-tehnica.md#9-livrare-și-actualizări).

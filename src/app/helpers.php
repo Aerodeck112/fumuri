@@ -87,7 +87,8 @@ function money(int|float|null $cents, bool $withCurrency = true): string
     if ($frac !== 0) {
         $s .= ',' . str_pad((string)$frac, 2, '0', STR_PAD_LEFT);
     }
-    return $neg . $s . ($withCurrency ? ' lei' : '');
+    // Spatiu neseparabil: suma si moneda raman pe acelasi rand.
+    return $neg . $s . ($withCurrency ? "\u{00A0}lei" : '');
 }
 
 /** Converteste text introdus ("41,5" / "41.50") in bani. */
@@ -138,6 +139,10 @@ function date_ro(string|int|null $date, bool $withDay = true, bool $withYear = t
     }
     $days = I18n::list('days');
     $months = I18n::list('months');
+    if (I18n::locale() === 'hu') {
+        // Ordinea maghiara: 2026. december 24., csütörtök
+        return ($withYear ? date('Y', $ts) . '. ' : '') . $months[(int)date('n', $ts) - 1] . ' ' . (int)date('j', $ts) . '.' . ($withDay ? ', ' . $days[(int)date('w', $ts)] : '');
+    }
     $s = ($withDay ? $days[(int)date('w', $ts)] . ', ' : '') . (int)date('j', $ts) . ' ' . $months[(int)date('n', $ts) - 1];
     return $withYear ? $s . ' ' . date('Y', $ts) : $s;
 }

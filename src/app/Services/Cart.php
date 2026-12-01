@@ -274,7 +274,7 @@ final class Cart
                 }
             }
             $qty = (float)$l['qty'];
-            $total = (int)round(((int)$p['price_cents'] + $optCents) * $qty);
+            $total = max(0, (int)round(((int)$p['price_cents'] + $optCents) * $qty));
             $lineUnits = round((float)$p['capacity_units'] * $qty, 2);
             $lines[] = [
                 'key' => $key,

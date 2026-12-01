@@ -82,6 +82,7 @@ final class PageController extends Controller
             ],
             'bodyClass' => 'page-campaign theme-' . preg_replace('/[^a-z]/', '', (string)$c['theme']),
             'stickyOrder' => $open,
+            'preloadImage' => (string)$c['hero_image'],
         ]);
     }
 

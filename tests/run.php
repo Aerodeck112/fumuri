@@ -379,7 +379,7 @@ $section('2. Coș și reguli de comandare', static function () use ($xmas, $nye,
     $c = new Client();
     $r = $c->json('/api/cart/add', ['product_id' => $combo, 'qty' => 2, 'campaign_id' => $xmas]);
     T::ok(!empty($r['json']['ok']) && $r['json']['subtotal_cents'] === 35000, '2 × Southern Combo = 350 lei (preț citit din baza de date)');
-    T::ok(($r['json']['discounts'][0]['amount'] ?? '') === '−17,50 lei' && $r['json']['total_cents'] === 33250, 'Reducerea de 5% la ridicare personală se aplică automat (332,50 lei)');
+    T::ok(($r['json']['discounts'][0]['amount'] ?? '') === "−17,50\u{00A0}lei" && $r['json']['total_cents'] === 33250, 'Reducerea de 5% la ridicare personală se aplică automat (332,50 lei)');
     $r = $c->json('/api/cart/add', ['product_id' => $sauce, 'qty' => 3]);
     T::ok(!empty($r['json']['ok']) && count($r['json']['lines']) === 2, 'Produsele suplimentare (sosuri) se pot adăuga la precomandă');
     $r = $c->json('/api/cart/add', ['product_id' => $burger, 'qty' => 1]);
@@ -440,7 +440,7 @@ $section('3. Finalizarea comenzii (plată la ridicare)', static function () use 
     T::ok(count($mails) === 2 && $mails[0]['template'] === 'order_received' && $mails[0]['recipient'] === 'client.real@example.com' && $mails[1]['template'] === 'admin_new_order', 'Email de confirmare către client + notificare către restaurant');
     T::ok((int)val('SELECT orders_count FROM customers WHERE email = ?', ['client.real@example.com']) === 1, 'Clientul este înregistrat fără cont (1 comandă)');
     $page = $prep['client']->get('/comanda/' . $res['token']);
-    T::ok($page['code'] === 200 && str_contains($page['body'], $o['number']) && str_contains($page['body'], '355,30 lei'), 'Pagina de confirmare afișează numărul și totalul');
+    T::ok($page['code'] === 200 && str_contains($page['body'], $o['number']) && str_contains($page['body'], "355,30\u{00A0}lei"), 'Pagina de confirmare afișează numărul și totalul');
     T::ok(!str_contains($page['body'], '<script>alert(1)</script>') && str_contains($page['body'], '&lt;script&gt;alert(1)&lt;/script&gt;'), 'Observațiile clientului sunt afișate escapate (protecție XSS)');
     T::eq((new Client())->get('/comanda/' . str_repeat('a', 40))['code'], 404, 'Pagina comenzii nu poate fi ghicită (token inexistent → 404)');
     $cart = $prep['client']->json('/api/cart/coupon', ['code' => ''])['json'];
@@ -483,7 +483,7 @@ $section('4. Promoții, cupoane și reguli de cumul', static function () use ($x
     // subtotal 390; ridicare 5% = 19,50; cupon 50% din (350 − 17,50) = 166,25 → 204,25
     T::ok(!empty($r['ok']) && $r['total_cents'] === 20425, 'Produsele excluse din cupon (sosuri) nu primesc reducerea cuponului (204,25 lei)', json_encode($r['discounts'] ?? $r));
     $r = $c->json('/api/cart/coupon', ['code' => 'PLAFON'])['json'];
-    T::ok(!empty($r['ok']) && ($r['discounts'][1]['amount'] ?? '') === '−20 lei', 'Plafonul maxim al reducerii este respectat (20 lei)', json_encode($r['discounts'] ?? $r));
+    T::ok(!empty($r['ok']) && ($r['discounts'][1]['amount'] ?? '') === "−20\u{00A0}lei", 'Plafonul maxim al reducerii este respectat (20 lei)', json_encode($r['discounts'] ?? $r));
     // produs exclus din promotii
     q('UPDATE products SET exclude_from_promotions = 1 WHERE id = ?', [$combo]);
     $r = $c->json('/api/cart/coupon', ['code' => 'CRACIUN10'])['json'];

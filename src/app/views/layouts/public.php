@@ -72,8 +72,12 @@ $enabledLocales = I18n::enabled();
 <link rel="icon" href="<?= e(base_path()) ?>/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="<?= e(asset('img/apple-touch-icon.png')) ?>">
 <link rel="manifest" href="<?= e(base_path()) ?>/site.webmanifest">
-<link rel="preload" href="<?= e(asset('fonts/big-shoulders-display-latin-wght-normal.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="<?= e(asset('fonts/jost-latin-wght-normal.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+<?php /* URL-urile fonturilor trebuie sa fie identice cu cele din CSS (fara parametru de versiune), altfel preincarcarea nu este folosita. */ ?>
+<link rel="preload" href="<?= e(base_path()) ?>/assets/fonts/big-shoulders-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= e(base_path()) ?>/assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<?php if (!empty($preloadImage) && ($pv = \Fumuri\Services\Media::variants((string)$preloadImage))): $pset = []; foreach ($pv as $pw => $prel) { $pset[] = upload_url($prel) . ' ' . $pw . 'w'; } ?>
+<link rel="preload" as="image" type="image/webp" imagesrcset="<?= e(implode(', ', $pset)) ?>" imagesizes="(min-width: 900px) 62vw, 100vw" fetchpriority="high">
+<?php endif; ?>
 <link rel="stylesheet" href="<?= e(asset('app.css')) ?>">
 <script nonce="<?= e($nonce) ?>">
 window.FUMURI=<?= View::json($boot) ?>;
@@ -119,7 +123,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElem
       </a>
       <?php endif; ?>
       <?php if (empty($hideCartButton)): ?>
-      <button class="cart-button" type="button" data-cart-open aria-haspopup="dialog" aria-controls="cart-drawer">
+      <button class="cart-button" type="button" data-cart-open aria-haspopup="dialog" aria-controls="cart-drawer" aria-label="<?= e(t('cart.title')) ?>">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.4 9.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8zM8.5 7a3.5 3.5 0 0 1 7 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="cart-button__label"><?= e(t('cart.title')) ?></span>
         <span class="cart-button__count" data-cart-count<?= $cartCount > 0 ? '' : ' hidden' ?>><?= e(qty_fmt($cartCount)) ?></span>

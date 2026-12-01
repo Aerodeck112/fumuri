@@ -40,7 +40,11 @@ function splitLines(el) {
   });
 }
 
-export function initMotion() {
+export async function initMotion() {
+  // Asteptam fonturile (cel mult 1,2 s), ca titlul sa fie impartit pe randurile lui reale si fara salturi de layout.
+  if (document.fonts && document.fonts.ready) {
+    await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]);
+  }
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hero = document.querySelector('[data-hero]');
 

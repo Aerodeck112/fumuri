@@ -178,10 +178,10 @@ final class CampaignsController extends AdminController
             $bad('Una dintre date nu a putut fi citită. Alege datele din calendar.');
         }
         if ($visibleFrom && $visibleUntil && $visibleUntil < $visibleFrom) {
-            $bad('„Vizibilă până la” trebuie să fie după „Vizibilă de la”.');
+            $bad('„Vizibilă până la” nu poate fi înainte de „Vizibilă de la”.');
         }
         if ($pickupFrom && $pickupUntil && $pickupUntil < $pickupFrom) {
-            $bad('Ultima zi de ridicare trebuie să fie după prima zi de ridicare.');
+            $bad('Ultima zi de ridicare nu poate fi înainte de prima zi de ridicare.');
         }
         if ($deadline && $pickupUntil && substr($deadline, 0, 10) > $pickupUntil) {
             $bad('Termenul-limită pentru comenzi nu poate fi după ultima zi de ridicare.');

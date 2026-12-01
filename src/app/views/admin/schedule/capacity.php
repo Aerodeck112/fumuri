@@ -110,7 +110,7 @@ foreach ($slots as $s) {
   </div>
 
   <div>
-    <section class="card" id="zi">
+    <section class="card" id="setari-zi">
       <h2>Setările zilei</h2>
       <form method="post" action="<?= e(admin_url('capacitate/zi')) ?>">
         <?= csrf_field() ?>

@@ -1,0 +1,171 @@
+# FUMURI – documentație tehnică (v1.0.0)
+
+Platforma oficială de comenzi și precomenzi a restaurantului FUMURI, Târgu Mureș. Dezvoltator: VITIM SRL.
+
+## 1. Tehnologii
+
+| Strat | Alegere | De ce |
+|---|---|---|
+| Server | PHP ≥ 8.3, fără framework | rulează pe orice hosting cPanel; suprafață mică de atac; fără procese permanente |
+| Bază de date | MySQL 5.7+ / MariaDB 10.3+ (InnoDB), acces prin PDO cu prepared statements reale | tranzacții și blocare de rânduri pentru capacitate și stoc |
+| Dependențe PHP | Composer: doar `phpmailer/phpmailer` | trimitere SMTP fiabilă; restul este cod propriu |
+| Frontend | HTML semantic, CSS modern, JavaScript modular (ES modules) compilat cu esbuild | pe server ajung doar fișiere statice – **nu rulează Node.js pe hosting** |
+| Animații | GSAP + ScrollTrigger (încărcate separat, după conținut), fum WebGL propriu (shader), scântei pe canvas | efecte fără biblioteci 3D grele; Three.js nu a fost necesar |
+| Fonturi | Jost + Big Shoulders Display, găzduite local (woff2 variabil) | fără cereri către terți; diacritice românești și maghiare |
+| Plăți | Stripe Checkout prin API HTTP (fără SDK) | datele cardului nu ating serverul nostru |
+
+## 2. Structura proiectului
+
+```
+fumuri/
+├── src/                      ← aplicația care ajunge pe server (conținutul arhivei de instalare)
+│   ├── index.php             ← punct unic de intrare
+│   ├── .htaccess             ← rute curate, directoare protejate, cache, compresie
+│   ├── app/                  ← cod (inaccesibil din browser)
+│   │   ├── bootstrap.php     ← configurație, erori, antete de securitate, limbă, rutare, middleware
+│   │   ├── routes.php        ← toate rutele (publice + Control Center)
+│   │   ├── Core/             ← App, Db, Router, Request, Response, View, Session, Csrf, Auth, Totp,
+│   │   │                       Settings, RateLimiter, Audit, I18n, Mailer, Migrator
+│   │   ├── Services/         ← logica comercială: Catalog, Campaigns, Cart, Pricing, Slots, Orders,
+│   │   │                       Stripe, Notifications, Customers, Media, Seo, Backup, Updater, Setup
+│   │   ├── Controllers/      ← controlere publice; Controllers/Admin = Control Center
+│   │   ├── views/            ← șabloane PHP (layouts/, public/, admin/, emails/)
+│   │   ├── migrations/       ← migrații versionate NNNN_nume.php
+│   │   ├── lang/             ← ro.php, hu.php, en.php (textele interfeței publice)
+│   │   ├── seed/media.json   ← evidența fotografiilor livrate
+│   │   ├── update_key.php    ← cheia publică pentru verificarea actualizărilor
+│   │   └── version.php
+│   ├── assets/               ← CSS/JS/fonturi/imagini compilate (generate de build)
+│   ├── uploads/              ← fotografii (catalog/, site/, media/) – fără execuție de scripturi
+│   ├── storage/              ← config.php, jurnale, sesiuni, backupuri, actualizări (inaccesibil din browser)
+│   ├── install/              ← installerul web (se dezactivează după instalare)
+│   └── vendor/               ← dependențe Composer
+├── frontend/                 ← sursele CSS/JS + build.mjs (esbuild)
+├── tools/                    ← build-release.php, import-assets.php, dev-setup.php, dev-router.php,
+│                               make-signing-key.php, gen-docs.php
+├── tests/                    ← run.php (suita automată), mock-stripe.php
+├── docs/                     ← documentație
+└── dist/                     ← FUMURI-vX.Y.Z-install.zip
+```
+
+## 3. Drumul unei cereri
+
+1. `.htaccess` blochează `app/`, `storage/`, `vendor/`, fișierele punct și scripturile din `uploads/`; fișierele statice se servesc direct; restul ajunge la `index.php`.
+2. `bootstrap.php` încarcă `storage/config.php` (dacă lipsește → `/install/`), setează gestionarea erorilor (jurnal în `storage/logs`, niciun detaliu afișat vizitatorului), trimite antetele de securitate (CSP cu nonce, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, HSTS pe HTTPS).
+3. Modul de mentenanță (`storage/maintenance.flag`) oprește site-ul public, nu și Control Center sau webhook-urile.
+4. Limba: prefixele `/hu/…` și `/en/…` (doar dacă limba este activată); româna nu are prefix.
+5. `Router` găsește ruta; URL-urile de prim nivel fără rută fixă (`/platouri-craciun/`, `/termeni-si-conditii`) sunt rezolvate de `PageController::resolve` (campanie sau pagină).
+6. Middleware: `admin` (autentificare + 2FA obligatoriu, dacă este activat), `perm:x` (rol), `api` (verificare same-origin), CSRF pentru orice POST (excepție: API same-origin și webhook-ul semnat).
+7. Controlerul întoarce HTML (șablon + layout) sau încheie cu redirect/JSON.
+
+## 4. Model comercial
+
+### Catalog și campanii
+- Produsele au unitate de vânzare (`bucata`, `platou`, `portie`, `kg`, `set`), pas de cantitate (`qty_step`, ex. 0,5 kg), minim/maxim, stoc opțional, „unități de capacitate” consumate din producție.
+- O **campanie** (Crăciun, Revelion) are propria pagină, produse, termen-limită, zile de ridicare, stoc pe produs. Activarea/dezactivarea se face din administrare.
+- Coșul aparține unui singur context: o campanie **sau** meniul zilnic (dacă `shop.menu_ordering` este activ). Produsele marcate „extra” (sosuri, garnituri) pot fi adăugate la orice precomandă.
+
+### Prețuri și reduceri (`Services/Pricing`)
+- Promoții automate (tabela `promotions`; implicit: 5% la ridicare personală) + un cupon.
+- Regula de cumul (`promo.stacking`): `stack` – reducerile cumulabile se aplică succesiv, pe suma rămasă a fiecărei linii eligibile; o reducere necumulabilă se aplică singură doar dacă e mai avantajoasă; `best` – doar cea mai mare.
+- Produse/categorii excluse, prag minim, plafon maxim, perioadă, limite de utilizare (total și per client).
+- Prețurile se citesc mereu din baza de date; în sesiune stau doar ID-uri și cantități.
+
+### Capacitate, stoc și comenzi simultane (`Services/Slots`, `Services/Orders`)
+Plasarea comenzii este o singură tranzacție, cu blocarea rândurilor în ordine fixă (zi → interval → produse → stoc de campanie → cupon):
+
+1. `SELECT … FOR UPDATE` pe `order_days` și `slots`; se verifică blocările, numărul maxim de comenzi și unitățile de producție; se incrementează contoarele.
+2. `SELECT … FOR UPDATE` pe produse (în ordinea ID-ului) și pe `campaign_products`; se verifică prețul (neschimbat) și stocul; se scade stocul.
+3. Cuponul este revalidat sub blocare (limita de utilizări).
+4. Se inserează comanda, liniile, istoricul.
+
+Dacă orice pas eșuează, tranzacția se anulează integral. Deadlock-urile sunt reîncercate automat (`Db::tx`). Testele rulează 16 comenzi simultane pe un interval cu 3 locuri și 14 pe un stoc de 5: rezultatul este exact 3, respectiv 5.
+
+### Rezervări temporare
+Comenzile cu plată online intră în `pending_payment` și țin capacitatea și stocul până la `hold_expires_at` (setarea „minute de rezervare” + marja cerută de Stripe, minimum 31 de minute). Expirarea (`Orders::expireHolds`) rulează din cron (`/cron/CHEIE`) și, ca plasă de siguranță, la vizitele pe site. Înainte de a expira o comandă, se întreabă Stripe dacă sesiunea a fost totuși plătită.
+
+### Plăți (`Services/Stripe`, `WebhookController`)
+- Sesiunea Checkout se creează pe server, cu cheie de idempotență; clientul este redirecționat pe pagina Stripe.
+- **O comandă devine „achitată” doar** din (a) webhook cu semnătură HMAC-SHA256 validă și marcaj de timp recent sau (b) sesiunea verificată direct la Stripe la întoarcerea clientului, ori (c) încasare înregistrată manual de un utilizator autorizat.
+- Se verifică suma, moneda, modul test/live și potrivirea sesiunii cu comanda.
+- Idempotență pe două niveluri: `webhook_events (provider, event_id)` și `payments (provider, provider_ref, kind)`.
+- Plată sosită după expirare: comanda se reactivează și capacitatea se re-rezervă; dacă intervalul s-a ocupat, comanda rămâne plătită și este semnalată personalului.
+- Mod TEST / LIVE cu chei separate, stocate criptat (libsodium) cu cheia aplicației din `config.php`.
+
+## 5. Securitate (OWASP)
+
+| Risc | Măsură |
+|---|---|
+| SQL injection | PDO cu `ATTR_EMULATE_PREPARES = false`; nicio valoare concatenată în SQL; nume de coloane doar din cod |
+| XSS | orice ieșire trece prin `e()`; CSP `script-src 'self'` + nonce (fără JS inline); HTML-ul paginilor este curățat la salvare |
+| CSRF | token pe toate formularele POST; API-ul coșului acceptă doar cereri same-origin (`Sec-Fetch-Site` / `Origin`) |
+| Autentificare | `password_hash` (bcrypt/argon2), parole ≥ 12 caractere, limitare de rată pe IP și pe cont, regenerarea ID-ului de sesiune, expirare la inactivitate, invalidarea sesiunilor la schimbarea parolei |
+| 2FA | TOTP (RFC 6238) + coduri de recuperare; poate fi făcută obligatorie |
+| Control acces | roluri: proprietar, manager, marketing, personal; permisiuni verificate în rute |
+| Sesiuni | cookie `HttpOnly`, `SameSite=Lax`, `Secure` pe HTTPS, mod strict; create doar la nevoie (coș / autentificare) |
+| Fișiere încărcate | tip real verificat (finfo + GD), imagine re-encodată, nume normalizat; `uploads/` nu execută scripturi |
+| Configurație | `storage/config.php` în director blocat + gardă PHP; cheile API nu ajung niciodată în HTML/JS |
+| Abuz | limitare de rată: autentificare, comenzi, cupoane, contact, coș |
+| Audit | `audit_log` pentru acțiunile din administrare |
+| Actualizări | pachete semnate Ed25519, SHA-256 pe fiecare fișier, protecție ZIP Slip, listă albă de directoare, backup + revenire automată |
+| Date personale | se colectează doar nume, telefon, email (+ adresă la livrare); anonimizare la cerere; scripturile de marketing se încarcă numai după consimțământ |
+
+Dependențe: `phpmailer/phpmailer` (PHP), `gsap`, `qrcode-generator`, fonturi `@fontsource` (frontend, compilate). Verificare: `composer audit` în `src/` și `npm audit` în `frontend/`.
+
+## 6. SEO și măsurare
+
+- `<title>`, meta description, canonical, Open Graph pentru fiecare pagină; câmpuri SEO pe produs, categorie, pagină, campanie.
+- Date structurate JSON-LD: `Restaurant` (LocalBusiness), `WebSite`, `Menu`, `Product` + `Offer`, `ItemList`, `BreadcrumbList`, `FAQPage`. Câmpurile necompletate (adresă, coordonate, program) nu sunt emise.
+- `/sitemap.xml` (cu `hreflang` când sunt active mai multe limbi), `/robots.txt`, `/feed/google-merchant.xml`.
+- Imagini: JPG optimizat + variante WebP (480/960/1600) în `<picture>` cu `srcset`, `width`/`height` (fără salturi de layout), `loading="lazy"`; imaginea principală are `fetchpriority="high"`.
+- Performanță: CSS unic (~45 KB), JS principal ~16 KB, animațiile într-un fișier separat încărcat după conținut; fonturi preîncărcate; cache de un an pentru fișierele statice (cu versiune în URL).
+- Consent Mode v2: stare implicită „denied”; GTM/GA4/Ads/Meta Pixel se încarcă doar după acord. Evenimente: `view_item`, `add_to_cart`, `begin_checkout`, `purchase` (cu `transaction_id` = numărul comenzii). Achiziția se raportează o singură dată (marcaj pe server + `localStorage` + `eventID` pentru Pixel).
+- Limbi: română (implicit), maghiară și engleză pregătite (fișiere de limbă + traduceri de conținut administrabile); se activează din Control Center → Traduceri.
+
+## 7. Dezvoltare locală
+
+```bash
+cd src && composer install
+cd ../frontend && npm ci && npm run build
+php tools/dev-setup.php                 # creează baza fumuri_dev, rulează migrațiile, cont admin@fumuri.test
+PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8080 -t src tools/dev-router.php
+```
+
+Fotografiile se importă din materialele clientului cu `php tools/import-assets.php /cale/FUMURI` (redimensionare, WebP, text alternativ).
+
+## 8. Teste
+
+`php tests/run.php` construiește o copie izolată a aplicației (bază de date `fumuri_test`, server local, Stripe simulat) și rulează verificările prin HTTP. Vezi `docs/raport-testare.md`.
+
+## 9. Livrare și actualizări
+
+```bash
+# pachet de instalare
+cd frontend && npm ci && npm run build
+cd ../src && composer install --no-dev -o
+php tools/build-release.php install            # → dist/FUMURI-vX.Y.Z-install.zip
+
+# pachet de actualizare (doar fișierele modificate față de versiunea anterioară)
+#   1. crește versiunea în src/app/version.php
+#   2. adaugă migrații noi în src/app/migrations/ (nu modifica migrațiile deja livrate)
+php tools/build-release.php update --key=/cale/fumuri-signing.key \
+    --from=dist/FUMURI-v1.0.0-install.zip --changelog="Ce s-a schimbat|Încă un punct"
+```
+
+Cheia privată de semnare se generează o singură dată (`php tools/make-signing-key.php`) și **rămâne doar la dezvoltator**. Cheia publică este în `src/app/update_key.php`. Fără cheia privată nu se pot emite actualizări acceptate de instalările existente.
+
+O actualizare poate scrie numai în `app/`, `assets/`, `vendor/`, `install/` și în câteva fișiere din rădăcină (`index.php`, `.htaccess`, `favicon.ico`). **Nu poate atinge** `storage/` (configurație, backupuri) și `uploads/` (fotografii). Datele comerciale se schimbă doar prin migrații, care nu șterg și nu suprascriu ce a introdus administratorul (setările noi se adaugă cu `Settings::setDefault`).
+
+## 10. Extindere (etapele următoare)
+
+Arhitectura este modulară: un modul nou înseamnă migrație + serviciu + controler + șabloane + rute, livrate printr-un pachet de actualizare. Convențiile pentru modulele de administrare sunt în `docs/dev/CONVENTII-ADMIN.md`.
+
+| Modul planificat | Puncte de plecare existente |
+|---|---|
+| FUMURI Club (puncte, cashback, portofel, niveluri, recomandări) | tabelele `loyalty_accounts`, `loyalty_transactions`; `customers`; cârlige în `Orders::markPaid` / `changeStatus` |
+| Rezervări de mese și evenimente | modelul `slots` / `order_days` (capacitate pe interval) |
+| Catering, configurator | campaniile (pagină + produse + reguli proprii), opțiunile de produs, vânzarea la kg |
+| Butcher Shop, Meat Atlas, Smoke Lab, Live Fire, FUMURI on Wheels | pagini de conținut + categorii `kind` noi; componentele vizuale din `frontend/` |
+| Carduri cadou | `coupons` (valoare fixă, o utilizare) ca bază |
+| Marketing automatizat, CRM, rapoarte | `customers` (acord de marketing), `email_templates`, `orders`, `order_items` |
+| Livrare la domiciliu | deja implementată în flux (`delivery.enabled`, taxă, prag de gratuitate); de configurat zona |

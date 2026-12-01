@@ -1,0 +1,338 @@
+# Raport de testare FUMURI v1.0.0
+
+Data rulării: 01.12.2026 17:04  
+Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
+Comandă: `php tests/run.php` (durată: 7.7 s)
+
+## Rezultat
+
+**264 verificări reușite, 0 eșuate.**
+
+Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
+
+| Secțiune | Reușite | Eșuate |
+|---|---|---|
+| 1. Pagini publice și protecția fișierelor | 31 | 0 |
+| 2. Coș și reguli de comandare | 11 | 0 |
+| 3. Finalizarea comenzii (plată la ridicare) | 21 | 0 |
+| 4. Promoții, cupoane și reguli de cumul | 19 | 0 |
+| 5. Stocuri și capacitate | 16 | 0 |
+| 6. Comenzi simultane (concurență) | 9 | 0 |
+| 7. Plăți online (Stripe Checkout simulat) | 28 | 0 |
+| 8. Administrare: acces, roluri, statusuri | 39 | 0 |
+| 9. Toate paginile de administrare | 33 | 0 |
+| 10. Încărcarea fișierelor | 5 | 0 |
+| 11. Backup și restaurare | 5 | 0 |
+| 12. Actualizări prin ZIP | 29 | 0 |
+| 13. Instalare din arhiva ZIP | 18 | 0 |
+
+## 1. Pagini publice și protecția fișierelor
+
+- ✅ GET / răspunde 200 fără erori PHP
+- ✅ GET /meniu răspunde 200 fără erori PHP
+- ✅ GET /platouri-craciun/ răspunde 200 fără erori PHP
+- ✅ GET /platouri-revelion/ răspunde 200 fără erori PHP
+- ✅ GET /produs/southern-combo răspunde 200 fără erori PHP
+- ✅ GET /contact răspunde 200 fără erori PHP
+- ✅ GET /termeni-si-conditii răspunde 200 fără erori PHP
+- ✅ GET /alergeni răspunde 200 fără erori PHP
+- ✅ GET /cos răspunde 200 fără erori PHP
+- ✅ GET /sitemap.xml răspunde 200 fără erori PHP
+- ✅ GET /robots.txt răspunde 200 fără erori PHP
+- ✅ GET /feed/google-merchant.xml răspunde 200 fără erori PHP
+- ✅ GET /site.webmanifest răspunde 200 fără erori PHP
+- ✅ URL-ul campaniei fără slash final este redirecționat (301) către forma canonică
+- ✅ Adresă inexistentă → 404
+- ✅ Acces interzis la /storage/config.php
+- ✅ Acces interzis la /app/bootstrap.php
+- ✅ Acces interzis la /app/migrations/0001_schema.php
+- ✅ Acces interzis la /vendor/autoload.php
+- ✅ Acces interzis la /.htaccess
+- ✅ Acces interzis la /composer.json
+- ✅ Acces interzis la /storage/logs/
+- ✅ Antet Content-Security-Policy prezent
+- ✅ Antete de securitate (nosniff, X-Frame-Options, Referrer-Policy)
+- ✅ Vizitatorul fără coș nu primește cookie de sesiune
+- ✅ Prima pagină conține date structurate Restaurant și URL canonic
+- ✅ Pagina de campanie conține FAQPage, BreadcrumbList și Product/Offer
+- ✅ Pagina de produs conține Offer cu preț 175.00 RON (din meniu)
+- ✅ Sitemap-ul include campania și produsele
+- ✅ robots.txt blochează administrarea și indică sitemap-ul
+- ✅ Coșul are meta robots noindex
+
+## 2. Coș și reguli de comandare
+
+- ✅ 2 × Southern Combo = 350 lei (preț citit din baza de date)
+- ✅ Reducerea de 5% la ridicare personală se aplică automat (332,50 lei)
+- ✅ Produsele suplimentare (sosuri) se pot adăuga la precomandă
+- ✅ Un produs din afara campaniei este refuzat cât timp meniul zilnic nu acceptă comenzi
+- ✅ Produs inexistent → refuzat
+- ✅ Cantitate negativă → refuzată
+- ✅ Cerere către API-ul coșului de pe alt site (CSRF) → 403
+- ✅ Cantitatea 0 scoate produsul din coș
+- ✅ Produsul „de completat” (fără preț, inactiv) nu poate fi comandat
+- ✅ După termenul-limită, campania nu mai primește produse în coș
+- ✅ Pagina campaniei încheiate afișează mesajul de închidere, fără butoane de comandă
+
+## 3. Finalizarea comenzii (plată la ridicare)
+
+- ✅ Pagina de finalizare oferă intervale orare în zilele campaniei
+- ✅ Fără acceptarea termenilor → comandă refuzată cu mesaj clar
+- ✅ Telefon invalid → refuzat
+- ✅ Email invalid → refuzat
+- ✅ Fără interval ales → refuzat
+- ✅ Metodă de plată dezactivată (card) → refuzată
+- ✅ Token CSRF greșit → nicio comandă creată
+- ✅ Comanda validă este înregistrată
+- ✅ Subtotal 374 lei (2 × 175 + 3 × 8)
+- ✅ Reducere ridicare 5% = 18,70 lei
+- ✅ Total 355,30 lei
+- ✅ Status „nouă”, neachitată
+- ✅ Număr de comandă unic, lizibil (FM26-00001)
+- ✅ Intervalul orar are 1 loc rezervat
+- ✅ Vânzările campaniei sunt contorizate (2 platouri)
+- ✅ Email de confirmare către client + notificare către restaurant
+- ✅ Clientul este înregistrat fără cont (1 comandă)
+- ✅ Pagina de confirmare afișează numărul și totalul
+- ✅ Observațiile clientului sunt afișate escapate (protecție XSS)
+- ✅ Pagina comenzii nu poate fi ghicită (token inexistent → 404)
+- ✅ Coșul este golit după plasarea comenzii
+
+## 4. Promoții, cupoane și reguli de cumul
+
+- ✅ Cupon 10% cumulat cu reducerea de ridicare: 350 − 17,50 − 33,25 = 299,25 lei
+- ✅ Cupon necumulabil de 50 lei: se aplică singur, fiind mai avantajos decât 5% (300 lei)
+- ✅ Regula „doar cea mai mare reducere”: se aplică numai cuponul de 10% (315 lei)
+- ✅ Cuponul MIN500 este refuzat cu explicație
+- ✅ Cuponul EXPIRAT este refuzat cu explicație
+- ✅ Cuponul VIITOR este refuzat cu explicație
+- ✅ Cuponul LIVRARE este refuzat cu explicație
+- ✅ Cuponul NUEXISTA este refuzat cu explicație
+- ✅ Produsele excluse din cupon (sosuri) nu primesc reducerea cuponului (204,25 lei)
+- ✅ Plafonul maxim al reducerii este respectat (20 lei)
+- ✅ Produs „exclus din promoții”: reducerile se calculează doar pe restul coșului (383,80 lei)
+- ✅ După multe coduri încercate, verificarea cupoanelor este blocată temporar (anti-ghicire)
+- ✅ Cuponul cu o singură utilizare este consumat de prima comandă
+- ✅ A doua încercare de folosire a cuponului epuizat este refuzată
+- ✅ Același client nu poate folosi de două ori un cupon „o dată per client”
+- ✅ Anularea comenzii eliberează utilizarea cuponului
+- ✅ Pragul minim de comandă este aplicat
+- ✅ Reducerea de ridicare poate fi dezactivată din administrare
+- ✅ Procentul reducerii de ridicare este configurabil (8% → 161 lei)
+
+## 5. Stocuri și capacitate
+
+- ✅ Stoc de campanie 3: comanda de 2 platouri este acceptată
+- ✅ Coșul refuză 2 platouri când a mai rămas 1
+- ✅ Pagina de campanie afișează disponibilitatea reală („Mai sunt 1 disponibile”)
+- ✅ Ultimul platou este vândut altui client
+- ✅ Clientul care avea produsul în coș primește mesaj de stoc epuizat la finalizare
+- ✅ Produsul apare „Stoc epuizat” pe pagina de campanie
+- ✅ Stocul pe produs scade la comandă (2 → 0)
+- ✅ Anularea comenzii readuce stocul (0 → 2)
+- ✅ Intervalul plin nu mai poate fi selectat în pagina de finalizare
+- ✅ Capacitate 2 comenzi/interval: a treia comandă este refuzată
+- ✅ Anularea eliberează locul din interval
+- ✅ Intervalul blocat manual nu acceptă comenzi
+- ✅ Ziua blocată manual nu oferă niciun interval
+- ✅ Comanda forțată într-o zi blocată este refuzată de server
+- ✅ Capacitate de producție pe zi (3 unități): 2 + 2 platouri → a doua comandă refuzată
+- ✅ Un interval din afara zilelor campaniei este refuzat chiar dacă este trimis manual
+
+## 6. Comenzi simultane (concurență)
+
+- ✅ Nicio eroare de server (500) sub încărcare simultană
+- ✅ 16 comenzi simultane pe un interval cu 3 locuri → exact 3 acceptate
+- ✅ Contorul intervalului este exact 3 (fără suprarezervare)
+- ✅ În baza de date există exact 3 comenzi pe acel interval
+- ✅ Nicio eroare de server (500) la epuizarea simultană a stocului
+- ✅ 14 comenzi simultane pentru 5 platouri rămase → exact 5 acceptate
+- ✅ Stocul vândut este exact 5 (fără supravânzare)
+- ✅ Comenzile refuzate nu au lăsat locuri rezervate în intervale
+- ✅ Numerele de comandă generate simultan sunt unice
+
+## 7. Plăți online (Stripe Checkout simulat)
+
+- ✅ Cheia secretă Stripe este stocată criptat în baza de date
+- ✅ Nicio cheie API nu apare în paginile publice
+- ✅ Comanda cu cardul redirecționează către pagina de plată Stripe
+- ✅ Comanda așteaptă plata, cu rezervare temporară și sumă de plată 332,50 lei
+- ✅ Intervalul este rezervat temporar pe durata plății
+- ✅ Nu se trimite confirmare înainte de plată
+- ✅ Revenirea pe pagina de „succes” fără plată reală NU marchează comanda ca achitată
+- ✅ Webhook cu semnătură invalidă → respins (400), comanda rămâne neachitată
+- ✅ Webhook cu marcaj de timp vechi (atac de tip replay) → respins
+- ✅ Webhook valid → comanda devine achitată și „nouă”
+- ✅ Rezervarea temporară devine definitivă
+- ✅ Același eveniment trimis a doua oară este ignorat (procesare idempotentă)
+- ✅ Alt eveniment pentru aceeași plată nu dublează încasarea
+- ✅ După plată: email „plată confirmată” către client + notificare restaurant (o singură dată)
+- ✅ Plată cu sumă diferită de cea a comenzii → comanda NU este marcată achitată
+- ✅ Dacă webhook-ul întârzie, plata este confirmată la întoarcerea clientului, prin verificare directă la Stripe
+- ✅ Webhook-ul sosit ulterior nu dublează plata
+- ✅ După o plată abandonată, clientul vede comanda în așteptare și poate relua plata
+- ✅ Rezervarea neplătită expiră automat (sarcina programată)
+- ✅ Expirarea eliberează locul din interval
+- ✅ Sarcina programată nu poate fi apelată fără cheia secretă
+- ✅ Plată sosită după expirare: comanda este reactivată și capacitatea re-rezervată (banii clientului nu se pierd)
+- ✅ Evenimentul „sesiune expirată” de la Stripe eliberează comanda imediat
+- ✅ Avans 30% din 332,50 lei = 99,75 lei
+- ✅ După plata avansului: „avans achitat”, rest de plată la ridicare
+- ✅ După încasarea restului, comanda devine „achitată”
+- ✅ Rambursarea făcută în Stripe este înregistrată automat pe comandă
+- ✅ În mod LIVE fără chei LIVE configurate, plata cu cardul nu este oferită
+
+## 8. Administrare: acces, roluri, statusuri
+
+- ✅ Fără autentificare, administrarea redirecționează la login
+- ✅ Parolă greșită → rămâne la login
+- ✅ Mesajul de eroare nu dezvăluie dacă emailul există
+- ✅ După multe încercări eșuate, autentificarea este blocată temporar chiar și cu parola corectă (limitare de rată)
+- ✅ Autentificare reușită cu datele corecte
+- ✅ Cookie-ul de sesiune este HttpOnly + SameSite
+- ✅ Parolele sunt stocate ca hash (bcrypt/argon2), nu în clar
+- ✅ Panoul principal se încarcă și afișează lista „Înainte de lansare”
+- ✅ POST în administrare fără token CSRF este respins
+- ✅ Detaliile comenzii afișează datele clientului escapate (XSS)
+- ✅ Căutarea cu tentativă de SQL injection nu întoarce date și nu produce eroare
+- ✅ Status: nouă → în pregătire → gata
+- ✅ La „gata” clientul primește email
+- ✅ Încasarea în numerar la ridicare marchează comanda achitată
+- ✅ O comandă finalizată nu poate fi readusă la „nouă” (tranziție nepermisă)
+- ✅ Schimbările de status sunt înregistrate în jurnalul de audit
+- ✅ Anularea din administrare eliberează intervalul
+- ✅ Export CSV al comenzilor (UTF-8, descărcabil)
+- ✅ Lista de producție pentru bucătărie
+- ✅ Centralizatorul zilnic
+- ✅ Personalul vede „Comenzile zilei”
+- ✅ Personalul NU are acces la /control/comenzi
+- ✅ Personalul NU are acces la /control/setari
+- ✅ Personalul NU are acces la /control/utilizatori
+- ✅ Personalul NU are acces la /control/plati
+- ✅ Personalul NU are acces la /control/backup
+- ✅ Personalul NU are acces la /control/actualizari
+- ✅ Personalul NU are acces la /control/clienti
+- ✅ Personalul poate avansa statusul unei comenzi
+- ✅ Personalul NU poate anula comenzi
+- ✅ Activarea 2FA generează un secret TOTP și un cod QR
+- ✅ Cod TOTP greșit → 2FA nu se activează
+- ✅ Cod TOTP corect → 2FA activ
+- ✅ Secretul TOTP este stocat criptat
+- ✅ La autentificare se cere al doilea factor
+- ✅ Fără al doilea factor nu se poate intra în administrare
+- ✅ Cod 2FA greșit → acces refuzat
+- ✅ Cod 2FA corect → acces permis
+- ✅ Schimbarea parolei invalidează sesiunile deja deschise
+
+## 9. Toate paginile de administrare
+
+- ✅ Control Center: /panou se încarcă fără erori
+- ✅ Control Center: /comenzi se încarcă fără erori
+- ✅ Control Center: /azi se încarcă fără erori
+- ✅ Control Center: /comenzi/productie se încarcă fără erori
+- ✅ Control Center: /comenzi/centralizator se încarcă fără erori
+- ✅ Control Center: /capacitate se încarcă fără erori
+- ✅ Control Center: /produse se încarcă fără erori
+- ✅ Control Center: /produse/nou se încarcă fără erori
+- ✅ Control Center: /categorii se încarcă fără erori
+- ✅ Control Center: /optiuni se încarcă fără erori
+- ✅ Control Center: /fotografii se încarcă fără erori
+- ✅ Control Center: /campanii se încarcă fără erori
+- ✅ Control Center: /campanii/nou se încarcă fără erori
+- ✅ Control Center: /promotii se încarcă fără erori
+- ✅ Control Center: /clienti se încarcă fără erori
+- ✅ Control Center: /plati se încarcă fără erori
+- ✅ Control Center: /pagini se încarcă fără erori
+- ✅ Control Center: /pagini/nou se încarcă fără erori
+- ✅ Control Center: /continut se încarcă fără erori
+- ✅ Control Center: /traduceri se încarcă fără erori
+- ✅ Control Center: /emailuri se încarcă fără erori
+- ✅ Control Center: /seo se încarcă fără erori
+- ✅ Control Center: /marketing se încarcă fără erori
+- ✅ Control Center: /program se încarcă fără erori
+- ✅ Control Center: /setari se încarcă fără erori
+- ✅ Control Center: /utilizatori se încarcă fără erori
+- ✅ Control Center: /securitate se încarcă fără erori
+- ✅ Control Center: /backup se încarcă fără erori
+- ✅ Control Center: /actualizari se încarcă fără erori
+- ✅ Control Center: /profil se încarcă fără erori
+- ✅ Control Center: formularul /produse/1 se încarcă fără erori
+- ✅ Control Center: formularul /campanii/1 se încarcă fără erori
+- ✅ Control Center: formularul /pagini/1 se încarcă fără erori
+
+## 10. Încărcarea fișierelor
+
+- ✅ Un fișier PHP redenumit .jpg este respins (tipul real este verificat)
+- ✅ Imaginea este re-encodată la salvare: codul ascuns în fișier este eliminat
+- ✅ Numele fișierului este normalizat (media/poza-test.jpg)
+- ✅ Se generează automat variante WebP
+- ✅ Chiar dacă un fișier .php ar ajunge în uploads/, serverul refuză să îl execute
+
+## 11. Backup și restaurare
+
+- ✅ Backup creat (bază de date + fotografii): 23.7 MB
+- ✅ Arhiva conține baza de date și fotografiile, dar NU fișierul de configurare cu parole
+- ✅ Arhiva de backup nu poate fi descărcată direct din browser
+- ✅ Restaurarea readuce comenzile și prețurile din backup
+- ✅ Lista de backupuri se păstrează după restaurare
+
+## 12. Actualizări prin ZIP
+
+- ✅ Pachetul de actualizare 1.0.1 a fost construit și semnat
+- ✅ Pachetul conține doar fișierele modificate (3)
+- ✅ Fișier modificat după semnare → respins (integritate SHA-256)
+- ✅ Manifest modificat → semnătură invalidă → respins
+- ✅ Pachet semnat cu o cheie străină → respins
+- ✅ Pachet cu cale cu ../ (ZIP Slip) → respins
+- ✅ Pachet cu suprascrierea configurației → respins
+- ✅ Pachet cu scriere în uploads/ → respins
+- ✅ Pachet cu cale absolută → respins
+- ✅ Pachet cu traversare ascunsă → respins
+- ✅ Fișier prezent în arhivă dar nedeclarat în manifest → respins
+- ✅ Niciun fișier nu a fost scris în afara aplicației
+- ✅ Pachetul modificat încărcat prin Control Center este respins și șters
+- ✅ Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare
+- ✅ Fără parola administratorului, actualizarea nu pornește
+- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.0.1
+- ✅ Migrația din pachet a fost rulată
+- ✅ Fișierele eliminate din noua versiune sunt șterse
+- ✅ Comenzile, prețurile, fotografiile și configurația NU au fost modificate de actualizare
+- ✅ Modul de mentenanță este dezactivat la final
+- ✅ Înaintea actualizării s-a creat automat un backup
+- ✅ Actualizarea este consemnată în jurnal
+- ✅ Site-ul funcționează după actualizare
+- ✅ Reaplicarea aceleiași versiuni (sau o versiune mai veche) este refuzată
+- ✅ Actualizare cu migrație defectă: fișierele revin la versiunea anterioară
+- ✅ Fișierele noi sunt eliminate, cele înlocuite sunt restaurate
+- ✅ Baza de date este restaurată din backupul automat (modificările parțiale dispar, comenzile rămân)
+- ✅ După revenire, site-ul este din nou online
+- ✅ Eșecul este consemnat în jurnalul de actualizări
+
+## 13. Instalare din arhiva ZIP
+
+- ✅ Arhiva de instalare există în dist/
+- ✅ Arhiva nu conține configurație, jurnale, sesiuni, backupuri sau fișiere de dezvoltare
+- ✅ Arhiva conține dependențele, fișierele compilate, installerul și fotografiile
+- ✅ Înainte de instalare, site-ul trimite către installer
+- ✅ Pasul 1: cerințele serverului sunt verificate
+- ✅ Pasul 2: date greșite → mesaj clar, parola nu este reafișată
+- ✅ Pasul 2: conexiunea la baza de date este testată
+- ✅ Pasul 3: parola slabă a administratorului este refuzată
+- ✅ Instalarea se finalizează și creează configurația
+- ✅ După instalare, installerul este dezactivat (403)
+- ✅ Installerul nu poate fi folosit pentru a crea un al doilea administrator
+- ✅ Meniul este încărcat; campaniile sunt inactive până la confirmarea administratorului
+- ✅ Instalarea nu conține comenzi sau clienți fictivi
+- ✅ Site-ul instalat: / → 200
+- ✅ Site-ul instalat: /meniu → 200
+- ✅ Site-ul instalat: /control/login → 200
+- ✅ Site-ul instalat: /storage/config.php → 403
+- ✅ Administratorul creat la instalare se poate autentifica
+
+## Ce NU acoperă testele automate
+
+- **Plăți reale Stripe**: fluxul a fost verificat cu un server Stripe simulat. Înainte de lansare trebuie făcută o plată de probă în modul TEST cu chei reale și una în modul LIVE (vezi checklist-ul de lansare).
+- **Livrarea emailurilor** pe serverul de producție (SPF/DKIM, inbox vs. spam): se verifică din Control Center → Emailuri → „Trimite email de test”.
+- **Serverul Apache/LiteSpeed real**: regulile `.htaccess` au fost reproduse în serverul de test; pe hosting se verifică accesul la `/storage/config.php` și `/app/` (trebuie să răspundă 403).
+- **Dispozitive reale**: interfața a fost verificată în Chromium (desktop și emulare iPhone); recomandăm o trecere manuală pe un iPhone și un Android reale.
+- **Încărcare mare** (sute de comenzi pe minut): testele de concurență folosesc 14–16 comenzi simultane.

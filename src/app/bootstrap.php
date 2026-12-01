@@ -147,6 +147,11 @@ foreach ($mw as $rule) {
 }
 // CSRF: toate cererile POST, cu exceptia API-ului same-origin si a webhook-urilor semnate.
 if ($req->isPost() && !in_array('api', $mw, true) && !in_array('nocsrf', $mw, true)) {
+    // Un formular mai mare decat limita serverului (post_max_size) ajunge gol: explicam cauza reala.
+    if (!$_POST && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0 && str_contains($_SERVER['CONTENT_TYPE'] ?? '', 'multipart/form-data')) {
+        Session::flash('error', 'Fișierul trimis depășește limita serverului (' . ini_get('post_max_size') . '). Alege un fișier mai mic sau mărește limita din cPanel (MultiPHP INI Editor).');
+        Response::redirect($_SERVER['HTTP_REFERER'] ?? ($isAdmin ? admin_url() : url('/')));
+    }
     if (!Csrf::check($req)) {
         if ($req->wantsJson()) {
             Response::json(['ok' => false, 'error' => 'Sesiunea a expirat. Reîncarcă pagina.'], 419);
