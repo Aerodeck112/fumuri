@@ -33,7 +33,10 @@ final class Catalog
 
     public static function product(array $p): array
     {
-        return self::localize($p, 'product', ['name', 'short_description', 'description', 'ingredients', 'allergens_note', 'unit_label']);
+        if (!empty($p['category_id']) && isset($p['category_name'])) {
+            $p['category_name'] = I18n::content('category', (int)$p['category_id'], 'name', (string)$p['category_name']);
+        }
+        return self::localize($p, 'product', ['name', 'short_description', 'description', 'ingredients', 'allergens_note', 'unit_label', 'seo_title', 'seo_description']);
     }
 
     public static function category(array $c): array
@@ -146,10 +149,20 @@ final class Catalog
 
     public static function allergens(int $productId): array
     {
-        return App::db()->all(
+        return array_map([self::class, 'allergen'], App::db()->all(
             'SELECT a.* FROM allergens a JOIN product_allergens pa ON pa.allergen_id = a.id WHERE pa.product_id = ? ORDER BY a.sort',
             [$productId]
-        );
+        ));
+    }
+
+    /** Numele alergenului in limba curenta (cheile "allergen.<cod>"); fara traducere ramane numele din baza de date. */
+    public static function allergen(array $a): array
+    {
+        $tr = I18n::label('allergen', (string)($a['code'] ?? ''));
+        if ($tr !== '' && $tr !== (string)($a['code'] ?? '')) {
+            $a['name'] = $tr;
+        }
+        return $a;
     }
 
     /** Eticheta de cantitate: "400 g", "330 ml", "2 persoane". */
@@ -181,7 +194,11 @@ final class Catalog
 
     public static function unitLabel(array $p): string
     {
-        return ($p['unit_label'] ?? '') !== '' ? (string)$p['unit_label'] : (self::UNITS[$p['unit_type']][0] ?? 'buc.');
+        if (($p['unit_label'] ?? '') !== '') {
+            return (string)$p['unit_label'];
+        }
+        $type = isset(self::UNITS[$p['unit_type'] ?? '']) ? (string)$p['unit_type'] : 'bucata';
+        return t('unit.' . $type);
     }
 
     /** Produsul poate fi vandut in principiu (activ, cu pret, categorie comandabila). */

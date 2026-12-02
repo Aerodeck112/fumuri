@@ -23,6 +23,29 @@ final class Mailer
         }, $tpl);
     }
 
+    /** Sabloanele trimise restaurantului: raman mereu in romana. */
+    public static function isInternal(string $key): bool
+    {
+        return str_starts_with($key, 'admin_') || $key === 'contact_message';
+    }
+
+    /**
+     * Subiectul si textul unui sablon in limba curenta: traducerea scrisa de administrator,
+     * apoi cea implicita (app/content/i18n/emails.<limba>.php), apoi sablonul in romana.
+     * @return array{0:string,1:string}
+     */
+    public static function localized(string $key, string $subject, string $body, ?string $locale = null): array
+    {
+        $locale ??= I18n::locale();
+        if ($locale === I18n::DEFAULT || self::isInternal($key)) {
+            return [$subject, $body];
+        }
+        $def = I18n::defaults('emails', $locale)[$key] ?? [];
+        $s = trim(I18n::override($locale, 'email.' . $key . '.subject')) ?: (string)($def['subject'] ?? '');
+        $b = trim(I18n::override($locale, 'email.' . $key . '.body')) ?: (string)($def['body'] ?? '');
+        return [$s !== '' ? $s : $subject, $b !== '' ? $b : $body];
+    }
+
     /** Trimite un email pe baza unui sablon din DB. Returneaza true la succes. */
     public static function sendTemplate(string $key, string $to, array $vars, array $rawKeys = [], ?int $orderId = null, ?string $replyTo = null): bool
     {
@@ -30,8 +53,9 @@ final class Mailer
         if (!$tpl || !(int)$tpl['is_active']) {
             return false;
         }
-        $subject = html_entity_decode(self::renderTemplate($tpl['subject'], $vars), ENT_QUOTES, 'UTF-8');
-        $body = self::renderTemplate($tpl['body'], $vars, $rawKeys);
+        [$tplSubject, $tplBody] = self::localized($key, (string)$tpl['subject'], (string)$tpl['body']);
+        $subject = html_entity_decode(self::renderTemplate($tplSubject, $vars), ENT_QUOTES, 'UTF-8');
+        $body = self::renderTemplate($tplBody, $vars, $rawKeys);
         $html = View::partial('emails/layout', ['subject' => $subject, 'body' => $body]);
         return self::send($to, $subject, $html, $key, $orderId, $replyTo);
     }

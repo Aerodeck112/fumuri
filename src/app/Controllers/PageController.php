@@ -92,10 +92,13 @@ final class PageController extends Controller
         if (!$p) {
             Response::notFound();
         }
+        $roBody = (string)$p['body'];
         $p = Catalog::localize($p, 'page', ['title', 'body', 'seo_title', 'seo_description']);
         Seo::addSchema(Seo::breadcrumbs([[t('nav.home'), '/'], [$p['title'], '/' . $p['slug']]]));
         return $this->render('public/page', [
             'p' => $p,
+            // Pe paginile juridice traduse aratam ca versiunea de referinta este cea in romana.
+            'translated' => $p['kind'] === 'legal' && (string)$p['body'] !== $roBody,
             'body' => self::renderBody((string)$p['body']),
             'seo' => [
                 'title' => $p['seo_title'] ?: $p['title'],
@@ -162,8 +165,8 @@ final class PageController extends Controller
         $body = (string)preg_replace_callback('/\[\[url:([a-z0-9-]+)\]\]/', static fn($m) => e(url('/' . $m[1])), $body);
         if (str_contains($body, '[[allergen_list]]')) {
             $html = '<h2>' . e(t('allergens.list_title')) . '</h2><ol class="allergen-list">';
-            foreach (App::db()->all('SELECT name FROM allergens ORDER BY sort') as $a) {
-                $html .= '<li>' . e($a['name']) . '</li>';
+            foreach (App::db()->all('SELECT code, name FROM allergens ORDER BY sort') as $a) {
+                $html .= '<li>' . e(Catalog::allergen($a)['name']) . '</li>';
             }
             $body = str_replace('[[allergen_list]]', $html . '</ol>', $body);
         }

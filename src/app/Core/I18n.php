@@ -14,6 +14,8 @@ final class I18n
     public const HREFLANG = ['ro' => 'ro-RO', 'hu' => 'hu-RO', 'en' => 'en'];
 
     private static string $locale = self::DEFAULT;
+    /** @var array<string, array> */
+    private static array $defaults = [];
     private static array $strings = [];
     private static ?array $overrides = null;
     private static array $contentCache = [];
@@ -97,6 +99,102 @@ final class I18n
     {
         self::$overrides = null;
         self::$contentCache = [];
+        self::$defaults = [];
+    }
+
+    /**
+     * Text pastrat in setari (prima pagina, SEO), afisat in limba curenta.
+     * Ordinea: traducerea scrisa de administrator; apoi traducerea implicita, dar numai cat timp
+     * textul in romana este cel implicit (o traducere a unui text schimbat intre timp ar fi gresita);
+     * altfel textul in romana.
+     */
+    public static function setting(string $key, string $default = ''): string
+    {
+        $ro = (string)Settings::get($key, $default);
+        if (self::$locale === self::DEFAULT) {
+            return $ro;
+        }
+        $tr = self::settingTranslation(self::$locale, $key);
+        return $tr !== '' ? $tr : $ro;
+    }
+
+    /** Traducerea unui text din setari intr-o limba, fara a cadea pe textul in romana ('' = nu exista). */
+    public static function settingTranslation(string $locale, string $key): string
+    {
+        $k = 'setting.' . $key;
+        $own = trim((string)(self::overrides()[$locale][$k] ?? ''));
+        if ($own !== '') {
+            return $own;
+        }
+        $file = (string)self::fileValue($locale, $k);
+        return $file !== '' && trim((string)Settings::get($key, '')) === trim((string)self::fileValue(self::DEFAULT, $k)) ? $file : '';
+    }
+
+    /** Salveaza (sau sterge, daca textul este gol) traducerea scrisa de administrator pentru o cheie. */
+    public static function saveOverride(string $locale, string $key, string $value): void
+    {
+        if (!isset(self::SUPPORTED[$locale])) {
+            return;
+        }
+        if (trim($value) === '') {
+            App::db()->delete('ui_translations', 'locale = ? AND `key` = ?', [$locale, $key]);
+        } else {
+            App::db()->run('INSERT INTO ui_translations (locale, `key`, `value`) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)', [$locale, $key, $value]);
+        }
+        self::$overrides = null;
+    }
+
+    /** Traducerea scrisa de administrator pentru o cheie (fara textul implicit). */
+    public static function override(string $locale, string $key): string
+    {
+        return (string)(self::overrides()[$locale][$key] ?? '');
+    }
+
+    /**
+     * Eticheta definita de administrator (nivel de club, unitate): se traduce doar daca exista o cheie
+     * pentru ea ("club.tier.jar"); altfel ramane cum a fost scrisa.
+     */
+    public static function label(string $group, string $name): string
+    {
+        if (self::$locale === self::DEFAULT || $name === '') {
+            return $name;
+        }
+        $k = $group . '.' . self::slug($name);
+        $v = self::overrides()[self::$locale][$k] ?? self::file(self::$locale)[$k] ?? null;
+        return is_string($v) && $v !== '' ? $v : $name;
+    }
+
+    private static function slug(string $s): string
+    {
+        $s = strtr(mb_strtolower($s), ['ă' => 'a', 'â' => 'a', 'î' => 'i', 'ș' => 's', 'ş' => 's', 'ț' => 't', 'ţ' => 't']);
+        return trim((string)preg_replace('/[^a-z0-9]+/', '-', $s), '-');
+    }
+
+    /**
+     * Traduceri implicite livrate cu aplicatia (app/content/i18n/<nume>.<limba>.php): emailuri.
+     * @return array<string, mixed>
+     */
+    public static function defaults(string $name, ?string $locale = null): array
+    {
+        $locale ??= self::$locale;
+        $ck = $name . '.' . $locale;
+        if (!isset(self::$defaults[$ck])) {
+            $f = App::root('app/content/i18n/' . $name . '.' . $locale . '.php');
+            self::$defaults[$ck] = isset(self::SUPPORTED[$locale]) && is_file($f) ? (array)require $f : [];
+        }
+        return self::$defaults[$ck];
+    }
+
+    /** Ruleaza o functie in alta limba (emailuri trimise in limba clientului) si revine la limba curenta. */
+    public static function in(string $locale, callable $fn): mixed
+    {
+        $prev = self::$locale;
+        self::setLocale(in_array($locale, self::enabled(), true) ? $locale : self::DEFAULT);
+        try {
+            return $fn();
+        } finally {
+            self::$locale = $prev;
+        }
     }
 
     /**

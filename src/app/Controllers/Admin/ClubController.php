@@ -6,6 +6,7 @@ namespace Fumuri\Controllers\Admin;
 use Fumuri\Core\App;
 use Fumuri\Core\Auth;
 use Fumuri\Core\Db;
+use Fumuri\Core\I18n;
 use Fumuri\Core\Request;
 use Fumuri\Core\Response;
 use Fumuri\Core\Settings;
@@ -138,6 +139,7 @@ final class ClubController extends AdminController
             ],
             'tiers' => Club::tiers(),
             'rewards' => Club::rewards(false),
+            'rewardNames' => $this->rewardNames(),
             'rulesReviewed' => !(int)App::db()->val("SELECT needs_review FROM pages WHERE slug = 'regulament-fumuri-club'"),
             'rulesId' => (int)App::db()->val("SELECT id FROM pages WHERE slug = 'regulament-fumuri-club'"),
         ]);
@@ -192,6 +194,16 @@ final class ClubController extends AdminController
         $this->to('club/setari', 'Setările clubului au fost salvate.');
     }
 
+    /** Denumirile traduse ale recompenselor: [id][limba] => text. */
+    private function rewardNames(): array
+    {
+        $out = [];
+        foreach (App::db()->all("SELECT entity_id, locale, `value` FROM content_translations WHERE entity = 'reward' AND field = 'name'") as $r) {
+            $out[(int)$r['entity_id']][$r['locale']] = (string)$r['value'];
+        }
+        return $out;
+    }
+
     public function saveReward(Request $req): never
     {
         $id = $req->int('id');
@@ -210,6 +222,15 @@ final class ClubController extends AdminController
         } else {
             $id = App::db()->insert('loyalty_rewards', $data + ['created_at' => now()]);
         }
+        // Denumirea in celelalte limbi ale site-ului (gol = se afiseaza denumirea in romana).
+        foreach (array_diff(array_keys(I18n::SUPPORTED), [I18n::DEFAULT]) as $loc) {
+            $tr = $req->str('name_' . $loc, 150);
+            App::db()->delete('content_translations', "entity = 'reward' AND entity_id = ? AND locale = ? AND field = 'name'", [$id, $loc]);
+            if ($tr !== '') {
+                App::db()->insert('content_translations', ['entity' => 'reward', 'entity_id' => $id, 'locale' => $loc, 'field' => 'name', 'value' => $tr]);
+            }
+        }
+        I18n::flush();
         $this->audit('club.reward_saved', 'loyalty_reward', $id, $data);
         $this->to('club/setari#recompense', 'Recompensa a fost salvată.');
     }
@@ -218,6 +239,7 @@ final class ClubController extends AdminController
     {
         $id = (int)$req->params['id'];
         App::db()->delete('loyalty_rewards', 'id = ?', [$id]);
+        App::db()->delete('content_translations', "entity = 'reward' AND entity_id = ?", [$id]);
         $this->audit('club.reward_deleted', 'loyalty_reward', $id);
         $this->to('club/setari#recompense', 'Recompensa a fost ștearsă. Cupoanele deja obținute rămân valabile.');
     }

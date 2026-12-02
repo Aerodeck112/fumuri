@@ -12,7 +12,7 @@ use Fumuri\Services\Seo;
 $seo = $seo ?? [];
 $locale = I18n::locale();
 $title = !empty($seo['raw_title']) ? (string)$seo['title'] : Seo::title($seo['title'] ?? null);
-$desc = trim((string)($seo['description'] ?? Settings::get('seo.home_description', '')));
+$desc = trim((string)($seo['description'] ?? ts('seo.home_description')));
 $path = $seo['path'] ?? null;
 $canonical = $path !== null ? abs_url($path) : null;
 $noindex = !empty($seo['noindex']);
@@ -188,7 +188,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElem
 <div class="toast" role="status" aria-live="polite" data-toast hidden></div>
 
 <?php if ($hasTracking): ?>
-<section class="consent" aria-labelledby="consent-title" data-consent hidden>
+<section class="consent" aria-labelledby="consent-title" data-consent data-save-label="<?= e(t('consent.save')) ?>" hidden>
   <div class="consent__box">
     <h2 id="consent-title"><?= e(t('consent.title')) ?></h2>
     <p><?= e(t('consent.text')) ?> <a href="<?= e(url('/politica-de-cookies')) ?>"><?= e(t('consent.more')) ?></a></p>

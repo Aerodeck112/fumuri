@@ -38,7 +38,7 @@ $pct = static fn(float $v): string => rtrim(rtrim(number_format($v, 2, ',', ''),
     <ul class="club-tiers">
       <?php foreach ($tiers as $i => $tr): ?>
       <li>
-        <h3><?= e($tr['name']) ?></h3>
+        <h3><?= e($tr['label']) ?></h3>
         <p class="club-tiers__min"><?= e($i === 0 ? t('club.tier_start') : t('club.tier_from', ['n' => number_format($tr['min'], 0, ',', '.')])) ?></p>
         <?php if ($tr['cashback'] > 0): ?><p><?= e(t('club.tier_cashback', ['pct' => $pct($tr['cashback'])])) ?></p><?php endif; ?>
       </li>

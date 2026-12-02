@@ -1,12 +1,12 @@
-# Raport de testare FUMURI v1.7.0
+# Raport de testare FUMURI v1.8.0
 
-Data rulării: 02.12.2026 16:03  
+Data rulării: 02.12.2026 18:30  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 18.4 s)
+Comandă: `php tests/run.php` (durată: 21.1 s)
 
 ## Rezultat
 
-**614 verificări reușite, 0 eșuate.**
+**647 verificări reușite, 0 eșuate.**
 
 Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
 
@@ -38,6 +38,8 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 24. Emailuri automate: reamintire, cerere de recenzie, dezabonare | 18 | 0 |
 | 25. Carduri cadou cumpărate online | 26 | 0 |
 | 26. Campanii de email către clienți | 21 | 0 |
+| 27. Traduceri complete: conținut, pagini și emailuri în maghiară și engleză | 20 | 0 |
+| 28. Comenzi și emailuri în limba clientului; restaurantul lucrează în română | 13 | 0 |
 
 ## 1. Pagini publice și protecția fișierelor
 
@@ -294,7 +296,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 
 ## 11. Backup și restaurare
 
-- ✅ Backup creat (bază de date + fotografii): 23.7 MB
+- ✅ Backup creat (bază de date + fotografii): 23.8 MB
 - ✅ Arhiva conține baza de date și fotografiile, dar NU fișierul de configurare cu parole
 - ✅ Arhiva de backup nu poate fi descărcată direct din browser
 - ✅ Restaurarea readuce comenzile și prețurile din backup
@@ -302,7 +304,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 
 ## 12. Actualizări prin ZIP
 
-- ✅ Pachetul de actualizare 1.7.1 a fost construit și semnat
+- ✅ Pachetul de actualizare 1.8.1 a fost construit și semnat
 - ✅ Pachetul conține doar fișierele modificate (3)
 - ✅ Fișier modificat după semnare → respins (integritate SHA-256)
 - ✅ Manifest modificat → semnătură invalidă → respins
@@ -317,7 +319,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Pachetul modificat încărcat prin Control Center este respins și șters
 - ✅ Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare
 - ✅ Fără parola administratorului, actualizarea nu pornește
-- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.7.1
+- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.8.1
 - ✅ Migrația din pachet a fost rulată
 - ✅ Fișierele eliminate din noua versiune sunt șterse
 - ✅ Comenzile, prețurile, fotografiile și configurația NU au fost modificate de actualizare
@@ -730,6 +732,45 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Ciornele pot fi șterse
 - ✅ O campanie fără niciun destinatar cu acord nu pornește
 - ✅ Ștergerea datelor unui client îl scoate și din listele campaniilor trimise
+
+## 27. Traduceri complete: conținut, pagini și emailuri în maghiară și engleză
+
+- ✅ Actualizarea instalează traducerile implicite pentru produse, categorii, pagini, campanii și fotografii, în ambele limbi
+- ✅ Denumirile generice sunt traduse (Cartofi prăjiți → Hasábburgonya); numele proprii rămân
+- ✅ Aplicarea repetată a traducerilor implicite nu adaugă și nu suprascrie nimic
+- ✅ Ingredientele modificate în română nu primesc traducerea veche: clientul vede textul actual, nu o listă depășită
+- ✅ Raportul „Ce a rămas netradus” semnalează câmpul fără traducere
+- ✅ Panoul Traduceri afișează lista, cu legătură spre produs
+- ✅ Butonul „Aplică din nou traducerile implicite” completează ce lipsește
+- ✅ Aplicarea traducerilor cere autentificare și token CSRF
+- ✅ Nicio pagină publică nu mai conține text rămas în română, în engleză (19 pagini verificate)
+- ✅ Nicio pagină publică nu mai conține text rămas în română, în maghiară (19 pagini verificate)
+- ✅ Prima pagină: titlul, povestea și titlul SEO sunt traduse
+- ✅ Meniul: categoriile, denumirile și ingredientele apar în maghiară
+- ✅ Cei 14 alergeni sunt afișați cu denumirile din regulamentul european, în fiecare limbă
+- ✅ Paginile juridice traduse arată că versiunea de referință este cea în română (cu legătură spre ea)
+- ✅ Paginile de brand (Meat Atlas, Smoke Lab) au versiuni în engleză și maghiară; cea în română este neschimbată
+- ✅ Nivelurile FUMURI Club sunt traduse
+- ✅ Titlul schimbat în română nu mai afișează traducerea veche; restul textelor rămân traduse
+- ✅ Traducerea scrisă în „Texte prima pagină” apare pe site în limba respectivă
+- ✅ Revenirea la textul inițial readuce traducerea implicită
+- ✅ Recompensele FUMURI Club au denumire în fiecare limbă
+
+## 28. Comenzi și emailuri în limba clientului; restaurantul lucrează în română
+
+- ✅ Produsul se adaugă în coș de pe site-ul în maghiară
+- ✅ Pagina de finalizare afișează produsul în maghiară
+- ✅ Comanda este înregistrată cu limba clientului și trimite la pagina comenzii în maghiară
+- ✅ În comandă, produsul și categoria se păstrează în română (pentru bucătărie)
+- ✅ Clientul își vede comanda cu denumirile în maghiară
+- ✅ În Control Center comanda apare cu denumirile în română
+- ✅ Clientul primește confirmarea în maghiară (subiect, text, produse, etichete, link)
+- ✅ Restaurantul primește comanda în română, indiferent de limba clientului
+- ✅ Emailul „comanda este gata” pleacă în maghiară
+- ✅ O comandă în română primește în continuare emailul în română
+- ✅ Linkul de intrare în FUMURI Club este trimis în engleză celui care îl cere de pe site-ul în engleză
+- ✅ Traducerea unui email se poate ajusta din Control Center (codul nepermis este eliminat); un câmp gol păstrează traducerea implicită
+- ✅ Șabloanele trimise restaurantului rămân în română
 
 ## Ce NU acoperă testele automate
 

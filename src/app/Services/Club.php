@@ -5,6 +5,7 @@ namespace Fumuri\Services;
 
 use Fumuri\Core\App;
 use Fumuri\Core\Db;
+use Fumuri\Core\I18n;
 use Fumuri\Core\Mailer;
 use Fumuri\Core\Session;
 use Fumuri\Core\Settings;
@@ -53,10 +54,11 @@ final class Club
             if ($name === '') {
                 continue;
             }
-            $out[] = ['name' => $name, 'min' => max(0, (int)($t['min'] ?? 0)), 'cashback' => max(0.0, min(50.0, (float)($t['cashback'] ?? 0)))];
+            // 'name' ramane cel scris de administrator (se pastreaza pe cont); 'label' este numele afisat clientului, tradus.
+            $out[] = ['name' => $name, 'label' => I18n::label('club.tier', $name), 'min' => max(0, (int)($t['min'] ?? 0)), 'cashback' => max(0.0, min(50.0, (float)($t['cashback'] ?? 0)))];
         }
         if (!$out) {
-            $out[] = ['name' => 'Membru', 'min' => 0, 'cashback' => 0.0];
+            $out[] = ['name' => 'Membru', 'label' => I18n::label('club.tier', 'Membru'), 'min' => 0, 'cashback' => 0.0];
         }
         usort($out, static fn($a, $b) => $a['min'] <=> $b['min']);
         $out[0]['min'] = 0;
@@ -429,7 +431,11 @@ final class Club
 
     public static function rewards(bool $activeOnly = true): array
     {
-        return App::db()->all('SELECT * FROM loyalty_rewards' . ($activeOnly ? ' WHERE is_active = 1' : '') . ' ORDER BY sort, points_cost, id');
+        $rows = App::db()->all('SELECT * FROM loyalty_rewards' . ($activeOnly ? ' WHERE is_active = 1' : '') . ' ORDER BY sort, points_cost, id');
+        foreach ($rows as &$r) {
+            $r['name'] = I18n::content('reward', (int)$r['id'], 'name', (string)$r['name']);
+        }
+        return $rows;
     }
 
     /** Schimba puncte pe un cupon de unica folosinta. @return string codul cuponului */

@@ -13,7 +13,7 @@ const fs = require('fs');
 const B = process.env.BASE || 'http://127.0.0.1:8080';
 const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const PUBLIC = ['/', '/platouri-craciun/', '/platouri-revelion/', '/meniu', '/produs/southern-combo', '/cos', '/comanda', '/contact', '/rezervari', '/catering', '/club', '/card-cadou',
-  '/meat-atlas', '/smoke-lab', '/restaurant', '/on-wheels', '/termeni-si-conditii', '/alergeni', '/regulament-fumuri-club', '/hu', '/hu/meniu', '/en', '/en/club', '/pagina-care-nu-exista'];
+  '/meat-atlas', '/smoke-lab', '/restaurant', '/on-wheels', '/termeni-si-conditii', '/alergeni', '/regulament-fumuri-club', '/hu', '/hu/meniu', '/hu/meat-atlas', '/hu/termeni-si-conditii', '/en', '/en/club', '/en/smoke-lab', '/en/alergeni', '/pagina-care-nu-exista'];
 const ADMIN = ['', 'comenzi', 'azi', 'comenzi/productie', 'capacitate', 'rezervari', 'catering', 'produse', 'produse/nou', 'categorii', 'optiuni', 'fotografii', 'campanii', 'promotii', 'club',
   'club/setari', 'club/carduri', 'rapoarte', 'newsletter', 'newsletter/nou', 'clienti', 'plati', 'pagini', 'continut', 'traduceri', 'emailuri', 'seo', 'marketing', 'program', 'setari', 'utilizatori', 'securitate', 'mentenanta', 'backup', 'actualizari', 'profil'];
 const WIDTHS = [[360, 740], [768, 1024], [1280, 800], [1920, 1080]];

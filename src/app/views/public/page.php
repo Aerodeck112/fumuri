@@ -5,5 +5,6 @@
   </div>
 </header>
 <div class="wrap narrow prose prose--page">
+  <?php if (!empty($translated)): ?><p class="page-note"><?= e(t('page.translation_note')) ?> <a href="<?= e(url('/' . $p['slug'], [], 'ro')) ?>" lang="ro" hreflang="ro">Română</a></p><?php endif; ?>
   <?= $body ?>
 </div>

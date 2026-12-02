@@ -108,6 +108,23 @@ final class Catering
                 'size' => Catalog::sizeLabel($p), 'qty' => $q, 'unit_price_cents' => (int)$p['price_cents'], 'line_cents' => $line];
             $estimate += $line;
         }
+        // Cererea se pastreaza cu denumirile in romana (restaurantul lucreaza in romana); clientul le vede traduse.
+        if ($items && I18n::locale() !== I18n::DEFAULT) {
+            $ids = array_column($items, 'product_id');
+            $ro = [];
+            foreach (App::db()->all('SELECT p.id, p.name, p.unit_type, p.unit_label, c.name AS category_name FROM products p LEFT JOIN categories c ON c.id = p.category_id
+                WHERE p.id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $ids) as $row) {
+                $ro[(int)$row['id']] = $row;
+            }
+            foreach ($items as &$it) {
+                if ($row = $ro[$it['product_id']] ?? null) {
+                    $it['name'] = $row['name'];
+                    $it['category'] = (string)$row['category_name'];
+                    $it['unit'] = ($row['unit_label'] ?? '') !== '' ? (string)$row['unit_label'] : (Catalog::UNITS[$row['unit_type']][0] ?? 'buc.');
+                }
+            }
+            unset($it);
+        }
         $notes = mb_substr(trim((string)($in['notes'] ?? '')), 0, 2000);
         if (!$items && mb_strlen($notes) < 10) {
             throw new OrderException(t('cat.err.empty'));
@@ -136,10 +153,20 @@ final class Catering
         return preg_match('/^[a-f0-9]{40}$/', $token) ? App::db()->one('SELECT * FROM catering_requests WHERE token = ?', [$token]) : null;
     }
 
-    public static function items(array $r): array
+    /** Produsele cererii; cu $localize, denumirile sunt traduse in limba curenta (pentru client). */
+    public static function items(array $r, bool $localize = false): array
     {
         $i = json_decode((string)$r['items'], true);
-        return is_array($i) ? $i : [];
+        $i = is_array($i) ? $i : [];
+        if ($localize && I18n::locale() !== I18n::DEFAULT) {
+            foreach ($i as &$it) {
+                if (!empty($it['product_id'])) {
+                    $it['name'] = I18n::content('product', (int)$it['product_id'], 'name', (string)$it['name']);
+                }
+            }
+            unset($it);
+        }
+        return $i;
     }
 
     /** Restaurantul trimite (sau retrimite) oferta finala. @throws OrderException */
@@ -188,20 +215,20 @@ final class Catering
     private static function vars(array $r): array
     {
         $rows = '';
-        foreach (self::items($r) as $it) {
+        foreach (self::items($r, true) as $it) {
             $rows .= '<tr><td style="padding:8px 0;border-bottom:1px solid #e7ded1">' . e(qty_fmt($it['qty'])) . ' × <strong>' . e($it['name']) . '</strong>'
                 . ($it['size'] !== '' ? ' <span style="color:#8a8079">(' . e($it['size']) . ')</span>' : '') . '</td><td style="padding:8px 0;border-bottom:1px solid #e7ded1;text-align:right;white-space:nowrap">' . e(money((int)$it['line_cents'])) . '</td></tr>';
         }
         $items = $rows !== '' ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:14px 0 6px">' . $rows
-            . '<tr><td style="padding:8px 0">Estimare orientativă</td><td style="padding:8px 0;text-align:right"><strong>' . e(money((int)$r['estimate_cents'])) . '</strong></td></tr></table>' : '';
+            . '<tr><td style="padding:8px 0">' . e(t('mail.estimate')) . '</td><td style="padding:8px 0;text-align:right"><strong>' . e(money((int)$r['estimate_cents'])) . '</strong></td></tr></table>' : '';
         $phone = (string)Settings::get('business.phone', '');
         return [
             'first_name' => explode(' ', trim((string)$r['customer_name']))[0] ?? '', 'customer_name' => $r['customer_name'], 'customer_email' => $r['customer_email'],
             'customer_phone' => $r['customer_phone'], 'customer_phone_raw' => preg_replace('/[^0-9+]/', '', (string)$r['customer_phone']),
             'company_block' => $r['company'] ? ' (' . e($r['company']) . ')' : '',
             'event_label' => self::eventLabel($r), 'when' => date_ro($r['day']), 'when_short' => date('d.m.Y', strtotime($r['day'])), 'guests' => (int)$r['guests'],
-            'fulfillment_label' => $r['fulfillment'] === 'delivery' ? 'livrare la ' . $r['address'] : 'ridicare de la restaurant',
-            'items_block' => $items, 'notes_block' => $r['notes'] ? '<p><strong>Mesaj:</strong><br>' . nl2br(e($r['notes'])) . '</p>' : '',
+            'fulfillment_label' => $r['fulfillment'] === 'delivery' ? t('mail.cat.delivery', ['address' => $r['address']]) : t('mail.cat.pickup'),
+            'items_block' => $items, 'notes_block' => $r['notes'] ? '<p><strong>' . e(t('mail.message')) . '</strong><br>' . nl2br(e($r['notes'])) . '</p>' : '',
             'offer' => $r['offer_cents'] !== null ? money((int)$r['offer_cents']) : '—',
             'offer_note_block' => $r['offer_note'] ? '<p class="box">' . nl2br(e($r['offer_note'])) . '</p>' : '',
             'status_url' => abs_url('/catering/' . $r['token'], [], $r['locale']), 'admin_url' => App::origin() . admin_url('catering/' . $r['id']),
@@ -211,14 +238,13 @@ final class Catering
 
     private static function mail(string $tpl, string $to, array $r, array $extra = []): void
     {
-        $prev = I18n::locale();
-        I18n::setLocale('ro');
+        // Clientul primeste emailul in limba lui; restaurantul, mereu in romana.
+        $internal = Mailer::isInternal($tpl);
         try {
-            Mailer::sendTemplate($tpl, $to, $extra + self::vars($r), self::RAW, null, $tpl === 'admin_new_catering' || $tpl === 'admin_catering_answer' ? $r['customer_email'] : (string)Settings::get('business.email', ''));
+            I18n::in($internal ? I18n::DEFAULT : (string)$r['locale'], static fn() => Mailer::sendTemplate($tpl, $to, $extra + self::vars($r), self::RAW, null,
+                $internal ? $r['customer_email'] : (string)Settings::get('business.email', '')));
         } catch (\Throwable $e) {
             App::log('mail', 'Notificare catering esuata: ' . $e->getMessage());
-        } finally {
-            I18n::setLocale($prev);
         }
     }
 

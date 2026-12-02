@@ -228,7 +228,7 @@ final class Reservations
             'customer_name' => $r['customer_name'], 'customer_email' => $r['customer_email'], 'customer_phone' => $r['customer_phone'],
             'customer_phone_raw' => preg_replace('/[^0-9+]/', '', (string)$r['customer_phone']),
             'kind_label' => self::kindLabel($r), 'when' => self::whenLabel($r), 'when_short' => self::whenLabel($r, true), 'guests' => (int)$r['guests'],
-            'notes_block' => $r['notes'] ? '<p><strong>Mesaj:</strong><br>' . nl2br(e($r['notes'])) . '</p>' : '',
+            'notes_block' => $r['notes'] ? '<p><strong>' . e(t('mail.message')) . '</strong><br>' . nl2br(e($r['notes'])) . '</p>' : '',
             'admin_note_block' => $r['admin_note'] ? '<p class="box">' . nl2br(e($r['admin_note'])) . '</p>' : '',
             'status_url' => abs_url('/rezervari/' . $r['token'], [], $r['locale']),
             'admin_url' => App::origin() . admin_url('rezervari', ['zi' => $r['day']]),
@@ -238,14 +238,10 @@ final class Reservations
 
     private static function notify(array $r, string $template): void
     {
-        $prev = I18n::locale();
-        I18n::setLocale('ro');
         try {
-            Mailer::sendTemplate($template, $r['customer_email'], self::vars($r), self::RAW, null, (string)Settings::get('business.email', ''));
+            I18n::in((string)$r['locale'], static fn() => Mailer::sendTemplate($template, $r['customer_email'], self::vars($r), self::RAW, null, (string)Settings::get('business.email', '')));
         } catch (\Throwable $e) {
             App::log('mail', 'Notificare rezervare esuata: ' . $e->getMessage());
-        } finally {
-            I18n::setLocale($prev);
         }
     }
 

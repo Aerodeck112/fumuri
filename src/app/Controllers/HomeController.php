@@ -26,8 +26,8 @@ final class HomeController extends Controller
             'campaigns' => Campaigns::visible(),
             'featured' => Catalog::featured(6),
             'seo' => [
-                'title' => (string)Settings::get('seo.home_title'),
-                'description' => (string)Settings::get('seo.home_description'),
+                'title' => ts('seo.home_title'),
+                'description' => ts('seo.home_description'),
                 'path' => '/',
                 'image' => (string)Settings::get('home.hero_image', 'site/smoker-pulpa.jpg'),
                 'raw_title' => true,

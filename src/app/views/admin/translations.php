@@ -21,6 +21,36 @@ $totalOverrides = array_sum($counts);
   </form>
 </section>
 
+<section class="card" id="continut">
+  <h2>Ce a rămas netradus</h2>
+  <p class="lead">Produsele, categoriile, campaniile, paginile și fotografiile au traducerile lor, pe care le scrii în formularul fiecăruia. Site-ul vine cu traduceri pentru tot conținutul instalat. Aici vezi ce ai adăugat sau ai schimbat între timp și pare încă scris doar în română. Denumirile care rămân la fel în orice limbă (de exemplu „Mojito”) nu apar în listă.</p>
+  <div class="grid grid--2">
+    <?php foreach ($coverage as $loc => $c): $done = $c['total'] - $c['missing']; ?>
+    <div>
+      <h3><?= e(I18n::SUPPORTED[$loc]) ?> (<?= e(strtoupper($loc)) ?>)<?= in_array($loc, $enabled, true) ? '' : ' <span class="badge badge--off">neactivată</span>' ?></h3>
+      <p><strong><?= (int)$done ?></strong> din <?= (int)$c['total'] ?> texte traduse<?= $c['missing'] ? ' · <strong>' . (int)$c['missing'] . '</strong> netraduse' : ' · totul este tradus' ?>.</p>
+      <?php if ($c['items']): ?>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Unde</th><th>Ce lipsește</th></tr></thead>
+        <tbody>
+          <?php foreach ($c['items'] as $it): ?>
+          <tr><td><a href="<?= e(admin_url($it['url'])) ?>"><?= e(excerpt($it['name'], 60)) ?></a><span class="sub"><?= e($it['label']) ?></span></td>
+            <td class="small"><?= e(implode(', ', array_map(static fn(string $f) => T::FIELD_LABELS[$f] ?? $f, $it['fields']))) ?></td></tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table></div>
+      <?php if ($c['missing'] > 0 && count($c['items']) >= 60): ?><p class="hint">Sunt afișate primele 60 de locuri.</p><?php endif; ?>
+      <?php endif; ?>
+    </div>
+    <?php endforeach; ?>
+  </div>
+  <form method="post" action="<?= e(admin_url('traduceri/implicite')) ?>">
+    <?= csrf_field() ?>
+    <div class="form-actions"><button class="btn" type="submit">Aplică din nou traducerile implicite</button>
+      <span class="muted small">Completează doar ce lipsește. Nu modifică traducerile scrise de tine.</span></div>
+  </form>
+</section>
+
 <section class="card" id="texte">
   <h2>Textele site-ului <small><?= (int)$totalOverrides ?> personalizate</small></h2>
   <p class="lead">Butoane, etichete și mesaje afișate clienților. Scrie doar unde vrei alt text decât cel implicit; un câmp gol folosește textul implicit (afișat cu gri). Textele produselor, campaniilor și paginilor se traduc în formularele lor.</p>

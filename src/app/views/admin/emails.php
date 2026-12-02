@@ -96,6 +96,24 @@ $tplNames = array_column($templates, 'name', 'key');
         <p class="small"><span class="muted">Coduri disponibile în acest șablon:</span>
           <?php foreach ($vars as $var): ?><code>{{<?= e($var) ?>}}</code> <?php endforeach; ?></p>
         <?php endif; ?>
+        <?php if (!\Fumuri\Core\Mailer::isInternal($t['key'])): ?>
+        <details class="box">
+          <summary>Versiunile în maghiară și engleză</summary>
+          <div>
+            <p class="hint">Clientul primește emailul în limba în care a comandat. Mai jos sunt traducerile folosite acum; le poți ajusta. Păstrează aceleași coduri <code>{{…}}</code> ca în română. Un câmp golit revine la traducerea implicită.</p>
+            <?php foreach (array_diff(array_keys(\Fumuri\Core\I18n::SUPPORTED), ['ro']) as $loc):
+                [$trS, $trB] = \Fumuri\Core\Mailer::localized($t['key'], '', '', $loc); ?>
+            <fieldset class="group">
+              <legend><?= e(\Fumuri\Core\I18n::SUPPORTED[$loc]) ?> (<?= e(strtoupper($loc)) ?>)</legend>
+              <div class="field"><label for="f-subject-<?= e($t['key'] . '-' . $loc) ?>">Subiect</label>
+                <input type="text" id="f-subject-<?= e($t['key'] . '-' . $loc) ?>" name="tr[<?= e($loc) ?>][subject]" value="<?= e($o['tr'][$loc]['subject'] ?? $trS) ?>" maxlength="250" lang="<?= e($loc) ?>"></div>
+              <div class="field"><label for="f-body-<?= e($t['key'] . '-' . $loc) ?>">Conținut (HTML simplu)</label>
+                <textarea class="code" id="f-body-<?= e($t['key'] . '-' . $loc) ?>" name="tr[<?= e($loc) ?>][body]" rows="10" spellcheck="false" lang="<?= e($loc) ?>"><?= e($o['tr'][$loc]['body'] ?? $trB) ?></textarea></div>
+            </fieldset>
+            <?php endforeach; ?>
+          </div>
+        </details>
+        <?php endif; ?>
         <div class="field field--check"><input type="hidden" name="is_active" value="0">
           <label class="check"><input type="checkbox" name="is_active" value="1"<?= ($o !== null ? !empty($o['is_active']) : (int)$t['is_active'] === 1) ? ' checked' : '' ?>> <span>Activ – acest email se trimite<small>Dacă îl dezactivezi, emailul nu se mai trimite deloc.</small></span></label></div>
         <div class="form-actions">

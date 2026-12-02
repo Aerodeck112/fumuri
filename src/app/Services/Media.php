@@ -174,8 +174,9 @@ final class Media
         if (self::$dims === null) {
             self::$dims = [];
             try {
-                foreach (App::db()->all('SELECT path, width, height, alt FROM media') as $r) {
-                    self::$dims[$r['path']] = [(int)$r['width'], (int)$r['height'], (string)$r['alt']];
+                foreach (App::db()->all('SELECT id, path, width, height, alt FROM media') as $r) {
+                    // Textul alternativ este tradus in limba curenta, daca exista o traducere.
+                    self::$dims[$r['path']] = [(int)$r['width'], (int)$r['height'], \Fumuri\Core\I18n::content('media', (int)$r['id'], 'alt', (string)$r['alt'])];
                 }
             } catch (\Throwable) {
             }

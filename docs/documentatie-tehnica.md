@@ -1,4 +1,4 @@
-# FUMURI – documentație tehnică (v1.7.0)
+# FUMURI – documentație tehnică (v1.8.0)
 
 Platforma oficială de comenzi și precomenzi a restaurantului FUMURI, Târgu Mureș. Dezvoltator: VITIM SRL.
 
@@ -154,7 +154,15 @@ Dependențe: `phpmailer/phpmailer` (PHP), `gsap`, `qrcode-generator`, fonturi `@
 - Imagini: JPG optimizat + variante WebP (480/960/1600) în `<picture>` cu `srcset`, `width`/`height` (fără salturi de layout), `loading="lazy"`; imaginea principală are `fetchpriority="high"`.
 - Performanță: CSS unic (~45 KB), JS principal ~16 KB, animațiile într-un fișier separat încărcat după conținut; fonturi preîncărcate; cache de un an pentru fișierele statice (cu versiune în URL).
 - Consent Mode v2: stare implicită „denied”; GTM/GA4/Ads/Meta Pixel se încarcă doar după acord. Evenimente: `view_item`, `add_to_cart`, `begin_checkout`, `purchase` (cu `transaction_id` = numărul comenzii). Achiziția se raportează o singură dată (marcaj pe server + `localStorage` + `eventID` pentru Pixel).
-- Limbi: română (implicit), maghiară și engleză pregătite (fișiere de limbă + traduceri de conținut administrabile); se activează din Control Center → Traduceri.
+- Limbi: română (implicit), maghiară și engleză, traduse complet din v1.8.0. Surse, în ordinea în care sunt căutate:
+  - interfață: `ui_translations` (texte scrise de administrator) → `app/lang/<limbă>.php` → română;
+  - conținut (produse, categorii, opțiuni, campanii, pagini, fotografii, recompense): `content_translations`, citit prin `I18n::content()`; traducerile implicite sunt în `app/content/i18n/catalog.<limbă>.php` și `pages.<limbă>.php` și sunt instalate de migrarea `0012_translations` prin `Services/Translations::installDefaults()`. O traducere implicită se aplică doar dacă textul în română are amprenta din `app/content/i18n/source.php` (nu a fost modificat) și câmpul nu are deja o traducere;
+  - texte din setări (prima pagină, SEO): `I18n::setting()` / `ts()`, chei `setting.<cheie>`; traducerea implicită se folosește numai cât timp textul în română este cel implicit;
+  - emailuri: `Mailer::localized()` – `ui_translations` (`email.<șablon>.subject|body`) → `app/content/i18n/emails.<limbă>.php` → șablonul în română. Șabloanele `admin_*` și `contact_message` rămân în română. Emailurile către clienți se randează cu `I18n::in($locale, …)`, în limba păstrată pe comandă, rezervare, cerere de catering sau card cadou;
+  - pagini de brand: `views/public/brand/<pagină>.<limbă>.php`, `app/content/atlas.<limbă>.php`, `atlas-page.<limbă>.php`, `brand-seo.php`;
+  - etichete: `I18n::label()` pentru nivelurile clubului (`club.tier.*`) și alergeni (`allergen.<cod>`), `unit.*` pentru unități.
+  - `order_items` și `catering_requests.items` păstrează denumirile în română; `Orders::items($id, true)` și `Catering::items($r, true)` le traduc la afișarea către client.
+  - `Translations::coverage()` produce raportul „Ce a rămas netradus” din Control Center → Traduceri.
 
 ## 7. Dezvoltare locală
 

@@ -1275,6 +1275,7 @@ require __DIR__ . '/club.php';
 require __DIR__ . '/legal.php';
 require __DIR__ . '/reports.php';
 require __DIR__ . '/giftnews.php';
+require __DIR__ . '/i18n.php';
 
 // ------------------------------------------------------------------ rulare
 $start = microtime(true);

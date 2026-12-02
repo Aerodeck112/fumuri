@@ -174,7 +174,7 @@ final class CheckoutController extends Controller
         if (!$o) {
             Response::notFound();
         }
-        $items = Orders::items((int)$o['id']);
+        $items = Orders::items((int)$o['id'], true);
         $track = null;
         if (in_array($o['status'], Orders::ACTIVE, true) && !$o['analytics_tracked_at'] && strtotime($o['created_at']) > time() - 86400) {
             // Evenimentul de achizitie se emite o singura data per comanda (ID unic de tranzactie).

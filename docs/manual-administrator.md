@@ -140,7 +140,7 @@ O comandă cu cardul devine „Achitată” numai după confirmarea Stripe. Dac�
 
 - **Pagini**: termeni, confidențialitate, cookies, livrare, anulare, alergeni, informații pentru consumatori. Sunt **modele** – verifică-le și bifează „Am verificat conținutul”. Codurile `[[firma]]`, `[[cui]]`, `[[adresa]]`, `[[telefon]]` etc. se completează singure din Setări generale.
 - **Texte prima pagină**: titlul, textele și fotografiile de pe prima pagină.
-- **Traduceri**: activezi maghiara și engleza (adrese `/hu/`, `/en/`) și modifici orice text al interfeței. Traducerile produselor, campaniilor și paginilor se scriu în formularul fiecăruia, la „Traduceri”.
+- **Traduceri**: activezi maghiara și engleza (adrese `/hu/`, `/en/`), vezi **ce a rămas netradus** și modifici orice text al interfeței. Traducerile produselor, campaniilor și paginilor se scriu în formularul fiecăruia, la „Traduceri”. Detalii mai jos, la „Site-ul în maghiară și engleză”.
 - **Emailuri și notificări**: setările SMTP, adresele care primesc comenzile noi, textele emailurilor, „Trimite email de test”, jurnalul emailurilor.
 - **SEO**: titlul și descrierea primei pagini, codul Google Search Console, linkuri către sitemap și feed-ul Merchant.
 - **Marketing**: Google Tag Manager, Analytics 4, Google Ads, Meta Pixel. Scripturile se încarcă doar după acordul vizitatorului.
@@ -148,6 +148,33 @@ O comandă cu cardul devine „Achitată” numai după confirmarea Stripe. Dac�
 
 ### Pagini de brand (din v1.3.0)
 Site-ul are patru pagini noi: **Meat Atlas** (`/meat-atlas`, ilustrație interactivă a bucăților de vită), **Smoke Lab** (`/smoke-lab`, cum funcționează afumarea lentă), **Restaurant** (`/restaurant`) și **On Wheels** (`/on-wheels`). Sunt active implicit și apar în meniu și în subsol. Le poți ascunde din **Texte prima pagină → Pagini de brand**. Pagina Restaurant preia adresa, telefonul și programul din Setări generale; On Wheels afișează linkurile de social media dacă sunt completate.
+
+### Site-ul în maghiară și engleză (din v1.8.0)
+
+Site-ul vine cu traduceri pentru tot ce a fost instalat odată cu el: meniul (categorii, denumiri, descrieri, ingrediente), campaniile, paginile juridice și de informare, paginile de brand (Meat Atlas, Smoke Lab, Restaurant, On Wheels), prima pagină, cei 14 alergeni, textele alternative ale fotografiilor și emailurile către clienți.
+
+**Ce faci când adaugi sau schimbi ceva**
+
+| Ai schimbat | Unde scrii traducerea |
+|---|---|
+| Un produs, o categorie, o opțiune, o campanie, o pagină | în formularul lui, la „Traduceri (maghiară, engleză)” |
+| Textele primei pagini | **Texte prima pagină → Traducerile acestor texte** |
+| Un email către clienți | **Emailuri → șablonul respectiv → Versiunile în maghiară și engleză** |
+| O recompensă FUMURI Club | **FUMURI Club → Setări → Recompense**, câmpurile „Denumire (HU)” și „Denumire (EN)” |
+| Un buton, o etichetă, un mesaj | **Traduceri → Textele site-ului** |
+
+**Traduceri → Ce a rămas netradus** arată, pe fiecare limbă, conținutul care pare scris doar în română, cu legătură directă spre formularul unde îl traduci. Denumirile care rămân la fel în orice limbă (de exemplu „Mojito”) nu apar în listă.
+
+**Reguli pe care le aplică site-ul**
+
+- Dacă schimbi un text în română, traducerea lui implicită nu se mai afișează: clientul vede textul nou în română până scrii tu traducerea. Așa nu apare niciodată o traducere a unui text vechi (important mai ales la ingrediente).
+- Butonul „Aplică din nou traducerile implicite” completează doar ce lipsește. Nu modifică nimic din ce ai scris tu.
+- Clientul primește emailurile în limba în care a comandat. Restaurantul primește mereu emailurile în română.
+- În comandă, produsele se păstrează cu denumirea în română, pentru bucătărie. Clientul le vede traduse în pagina comenzii și în emailuri.
+- Pe paginile juridice traduse apare o notă că versiunea de referință este cea în română. Textul notei se schimbă din **Traduceri → Pagini de conținut**.
+- În maghiară, prețurile se afișează în „lej”.
+
+Traducerile în maghiară sunt făcute cu grijă, dar merită citite o dată de un vorbitor nativ, mai ales denumirile de tranșare din Meat Atlas și paginile juridice.
 
 ### Carduri cadou vândute online (din v1.7.0)
 
@@ -215,7 +242,7 @@ După verificare, trimite în Search Console → *Sitemaps* adresa afișată aco
 
 ### Limbile site-ului
 
-Selectorul de limbă (RO · HU · EN) apare în meniu și în subsol când sunt active cel puțin două limbi. Din v1.5.0 maghiara și engleza sunt active implicit; le oprești sau le pornești din **Traduceri → Limbile site-ului**. Textele interfeței sunt traduse; numele și descrierile produselor rămân în română până le traduci în formularul fiecărui produs.
+Selectorul de limbă (RO · HU · EN) apare în meniu și în subsol când sunt active cel puțin două limbi. Din v1.5.0 maghiara și engleza sunt active implicit; le oprești sau le pornești din **Traduceri → Limbile site-ului**. Din v1.8.0 site-ul vine tradus complet: vezi „Site-ul în maghiară și engleză”.
 
 ## 9. Setări, securitate, backup, actualizări
 

@@ -32,7 +32,7 @@ final class Seo
         $suffix = (string)Settings::get('seo.title_suffix', ' | FUMURI Târgu Mureș');
         $title = trim((string)$title);
         if ($title === '') {
-            return (string)Settings::get('seo.home_title', 'FUMURI');
+            return ts('seo.home_title', 'FUMURI');
         }
         return mb_strlen($title . $suffix) <= 68 && !str_contains($title, 'FUMURI') ? $title . $suffix : $title;
     }

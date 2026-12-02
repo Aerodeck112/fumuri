@@ -190,7 +190,7 @@ function catering() {
   const total = form.querySelector('[data-cat-total]');
   const per = form.querySelector('[data-cat-per]');
   const guests = form.querySelector('[name="guests"]');
-  const fmt = (c) => `${(Math.round(c) / 100).toLocaleString('ro-RO', { minimumFractionDigits: Math.round(c) % 100 ? 2 : 0, maximumFractionDigits: 2 })}\u00a0lei`;
+  const fmt = (c) => `${(Math.round(c) / 100).toLocaleString('ro-RO', { minimumFractionDigits: Math.round(c) % 100 ? 2 : 0, maximumFractionDigits: 2 })}\u00a0${document.documentElement.lang === 'hu' ? 'lej' : 'lei'}`;
   const calc = () => {
     if (!total) return;
     let sum = 0;

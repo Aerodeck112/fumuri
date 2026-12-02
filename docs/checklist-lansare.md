@@ -72,7 +72,7 @@ Pe telefon, pe date mobile:
 - [ ] Google Search Console: proprietate verificată (etichetă HTML sau fișier HTML) și `sitemap.xml` trimis. → *Marketing → Google Search Console*.
 - [ ] Carduri cadou online (opțional, cere FUMURI Club și plata cu cardul): valorile și valabilitatea, apoi o cumpărare de probă. → *FUMURI Club → Carduri cadou → Vânzare online*.
 - [ ] Emailuri automate (opțional): reamintirea ridicării activată; pentru cererea de recenzie, linkul către pagina de recenzii. → *Emailuri și notificări → Emailuri automate*.
-- [ ] Limbile site-ului: maghiara și engleza sunt active implicit; verifică traducerile sau dezactivează-le. → *Traduceri*.
+- [ ] Limbile site-ului: maghiara și engleza sunt active implicit și traduse complet. Deschide *Traduceri → Ce a rămas netradus* și completează ce ai adăugat tu; roagă un vorbitor nativ să citească versiunea în maghiară. → *Traduceri*.
 - [ ] Google Business Profile: site-ul actualizat la `https://restaurantfumuri.ro`, link „Comandă” către `/platouri-craciun/`, program de sărbători.
 - [ ] Google Tag Manager / Analytics 4 configurate; conversia „purchase” marcată ca eveniment-cheie. → *Marketing*.
 - [ ] Meta Pixel (dacă se fac reclame pe Facebook/Instagram).

@@ -207,6 +207,7 @@ return static function (Router $r): void {
             $r->get('/traduceri', [A\TranslationsController::class, 'index']);
             $r->post('/traduceri', [A\TranslationsController::class, 'save']);
             $r->post('/traduceri/limbi', [A\TranslationsController::class, 'locales']);
+            $r->post('/traduceri/implicite', [A\TranslationsController::class, 'defaults']);
         });
 
         $r->get('/emailuri', [A\EmailsController::class, 'index'], ['perm:emails']);

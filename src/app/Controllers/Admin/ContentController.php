@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Fumuri\Controllers\Admin;
 
 use Fumuri\Core\App;
+use Fumuri\Core\I18n;
 use Fumuri\Core\Request;
 use Fumuri\Core\Settings;
 
@@ -30,8 +31,19 @@ final class ContentController extends AdminController
             $values[$field] = (string)Settings::get($key, '');
         }
         $old = $this->old();
+        // Traducerile: cea scrisa de administrator sau, in lipsa ei, cea afisata acum pe site.
+        $tr = [];
+        foreach (array_diff(array_keys(I18n::SUPPORTED), [I18n::DEFAULT]) as $loc) {
+            foreach (self::TEXTS as $field => [$key]) {
+                $tr[$loc][$field] = is_array($old['tr'][$loc] ?? null) && is_string($old['tr'][$loc][$field] ?? null)
+                    ? $old['tr'][$loc][$field]
+                    : I18n::settingTranslation($loc, $key);
+            }
+        }
         return $this->view('content', [
             'title' => 'Texte prima pagină',
+            'tr' => $tr,
+            'texts' => self::TEXTS,
             'v' => array_filter($old, 'is_string') + $values,
             'media' => App::db()->all('SELECT path, alt, folder FROM media ORDER BY folder, path'),
         ]);
@@ -66,6 +78,27 @@ final class ContentController extends AdminController
             if ((string)Settings::get($key, '') !== $val) {
                 Settings::set($key, $val);
                 $changed[] = $key;
+            }
+        }
+        // Traducerile (maghiara, engleza). Un camp gol = pe site apare textul in romana.
+        $in = is_array($_POST['tr'] ?? null) ? $_POST['tr'] : [];
+        foreach (array_diff(array_keys(I18n::SUPPORTED), [I18n::DEFAULT]) as $loc) {
+            foreach (self::TEXTS as $field => [$key, $label, $max, $multiline]) {
+                $raw = $in[$loc][$field] ?? null;
+                if (!is_string($raw) || !mb_check_encoding($raw, 'UTF-8')) {
+                    continue;
+                }
+                $val = $multiline
+                    ? trim((string)preg_replace("/\n{3,}/", "\n\n", str_replace(["\r\n", "\r"], "\n", $raw)))
+                    : trim((string)preg_replace('/\s+/u', ' ', $raw));
+                if (mb_strlen($val) > $max) {
+                    $this->fail('continut', $label . ' (' . strtoupper($loc) . '): textul este prea lung (maximum ' . $max . ' de caractere).', $_POST);
+                }
+                // Setarile au fost deja salvate: comparam cu ce se afiseaza acum pe site in limba respectiva.
+                if ($val !== I18n::settingTranslation($loc, $key)) {
+                    I18n::saveOverride($loc, 'setting.' . $key, $val);
+                    $changed[] = $key . ':' . $loc;
+                }
             }
         }
         if ($changed) {

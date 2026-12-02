@@ -20,7 +20,16 @@ final class TranslationsController extends AdminController
         'order' => 'Pagina comenzii', 'pay' => 'Plată', 'contact' => 'Contact', 'footer' => 'Subsol',
         'consent' => 'Bannerul de cookie-uri', 'count' => 'Numărătoare inversă', 'error' => 'Pagini de eroare',
         'err' => 'Mesaje de eroare', 'form' => 'Formulare', 'page' => 'Pagini de conținut', 'allergens' => 'Alergeni',
-        'a11y' => 'Accesibilitate',
+        'a11y' => 'Accesibilitate', 'setting' => 'Texte din setări (prima pagină, SEO)', 'unit' => 'Unități de măsură', 'mail' => 'Etichete din emailuri',
+    ];
+
+    /** Denumirile campurilor traduse, pentru lista "Ce a ramas netradus". */
+    public const FIELD_LABELS = [
+        'name' => 'denumire', 'title' => 'titlu', 'body' => 'text', 'description' => 'descriere', 'short_description' => 'descriere scurtă',
+        'ingredients' => 'ingrediente', 'allergens_note' => 'notă alergeni', 'unit_label' => 'unitate', 'note' => 'notă', 'alt' => 'text alternativ',
+        'seo_title' => 'titlu SEO', 'seo_description' => 'descriere SEO', 'hero_kicker' => 'supratitlu', 'hero_title' => 'titlu principal',
+        'hero_subtitle' => 'subtitlu', 'intro_title' => 'titlu introducere', 'intro_text' => 'text introducere', 'notice' => 'anunț',
+        'delivery_info' => 'informații livrare', 'faq' => 'întrebări frecvente',
     ];
 
     /** @return array<string,array<string,string>> grup => [cheie => text implicit in romana] */
@@ -80,8 +89,21 @@ final class TranslationsController extends AdminController
             'overrides' => $overrides,
             'counts' => $counts,
             'enabled' => I18n::enabled(),
+            'coverage' => \Fumuri\Services\Translations::coverage(),
             'old' => $this->old(),
         ]);
+    }
+
+    /** Aplica din nou traducerile implicite livrate cu aplicatia, acolo unde lipsesc. Nu suprascrie nimic. */
+    public function defaults(Request $req): never
+    {
+        $r = \Fumuri\Services\Translations::installDefaults(App::db());
+        $this->audit('translations.defaults_applied', 'setting', 'i18n', $r);
+        $msg = $r['added'] > 0 ? 'Am adăugat ' . $r['added'] . ' traduceri implicite.' : 'Nu era nimic de adăugat: traducerile implicite sunt deja aplicate.';
+        if ($r['changed'] > 0) {
+            $msg .= ' ' . $r['changed'] . ' texte au fost schimbate de tine în română față de cele instalate, așa că traducerea lor implicită nu a fost aplicată – le găsești în lista de mai jos.';
+        }
+        $this->to('traduceri#continut', $msg, $r['added'] > 0 ? 'success' : 'info');
     }
 
     /** Salveaza textele trimise (un grup sau rezultatele unei cautari). Gol = revine la textul implicit. */

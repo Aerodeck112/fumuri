@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Fumuri\Controllers;
 
 use Fumuri\Core\App;
+use Fumuri\Core\I18n;
 use Fumuri\Core\Request;
 use Fumuri\Core\Response;
 use Fumuri\Core\Settings;
@@ -34,45 +35,74 @@ final class BrandController extends Controller
 
     private function article(string $headline, string $description, string $path, string $image): void
     {
-        Seo::addSchema(['@type' => 'Article', 'headline' => $headline, 'description' => $description, 'url' => abs_url($path), 'inLanguage' => 'ro-RO',
+        $lang = ['ro' => 'ro-RO', 'en' => 'en', 'hu' => 'hu-HU'][I18n::locale()] ?? 'ro-RO';
+        Seo::addSchema(['@type' => 'Article', 'headline' => $headline, 'description' => $description, 'url' => abs_url($path), 'inLanguage' => $lang,
             'image' => App::origin() . upload_url($image), 'author' => ['@type' => 'Organization', 'name' => 'FUMURI'], 'publisher' => ['@id' => App::origin() . base_path() . '/#restaurant']]);
+    }
+
+    /** Titlul, descrierea si (pentru articole) titlul de articol, in limba curenta; ce lipseste vine din romana. */
+    private function seoTexts(string $key): array
+    {
+        static $all = null;
+        $all ??= (array)require App::root('app/content/brand-seo.php');
+        return ($all[$key][I18n::locale()] ?? []) + ($all[$key][I18n::DEFAULT] ?? []);
+    }
+
+    /** Vederea paginii in limba curenta, daca exista (brand/<nume>.<limba>.php); altfel cea in romana. */
+    private function localView(string $name): string
+    {
+        $loc = I18n::locale();
+        return $loc !== I18n::DEFAULT && is_file(App::root('app/views/public/brand/' . $name . '.' . $loc . '.php'))
+            ? 'public/brand/' . $name . '.' . $loc
+            : 'public/brand/' . $name;
+    }
+
+    /** Fisier de continut in limba curenta (app/content/<nume>.<limba>.php), cu varianta in romana ca rezerva. */
+    private function localContent(string $name, string $default): array
+    {
+        $loc = I18n::locale();
+        $file = App::root('app/content/' . $name . '.' . $loc . '.php');
+        return (array)require (is_file($file) ? $file : App::root('app/content/' . $default));
     }
 
     public function atlas(Request $req): string
     {
         $this->guard('atlas');
-        $desc = 'Atlasul bucăților de vită: unde se află fiecare, ce caracter are și cum se gătește – la grătar, la cuptor sau lent, la smoker. Cu temperaturi interne.';
-        $this->article('FUMURI Meat Atlas – bucățile de vită și cum se gătesc', $desc, '/meat-atlas', 'site/afumaturi-blat.jpg');
+        $seo = $this->seoTexts('atlas');
+        $this->article($seo['headline'], $seo['description'], '/meat-atlas', 'site/afumaturi-blat.jpg');
         return $this->render('public/brand/atlas', [
-            'cuts' => require App::root('app/content/atlas.php'),
-            'seo' => ['title' => 'Meat Atlas – bucățile de vită, de la antricot la brisket', 'description' => $desc, 'path' => '/meat-atlas', 'image' => 'site/afumaturi-blat.jpg'],
+            'cuts' => I18n::locale() === I18n::DEFAULT ? (array)require App::root('app/content/atlas.php') : $this->localContent('atlas', 'atlas.php'),
+            'txt' => $this->localContent('atlas-page', 'atlas-page.ro.php') + (array)require App::root('app/content/atlas-page.ro.php'),
+            'seo' => ['title' => $seo['title'], 'description' => $seo['description'], 'path' => '/meat-atlas', 'image' => 'site/afumaturi-blat.jpg'],
         ]);
     }
 
     public function smokeLab(Request $req): string
     {
         $this->guard('smokelab');
-        $desc = 'Cum funcționează afumarea lentă: lemn, temperatură, „stall”, crustă, inel de fum și odihnă. Cu temperaturile interne pentru brisket, coaste, pulled pork și pui.';
-        $this->article('FUMURI Smoke Lab – știința din spatele afumării lente', $desc, '/smoke-lab', 'site/smoker-coaste.jpg');
-        return $this->render('public/brand/smoke-lab', [
-            'seo' => ['title' => 'Smoke Lab – cum funcționează afumarea lentă (low & slow)', 'description' => $desc, 'path' => '/smoke-lab', 'image' => 'site/smoker-coaste.jpg'],
+        $seo = $this->seoTexts('smokelab');
+        $this->article($seo['headline'], $seo['description'], '/smoke-lab', 'site/smoker-coaste.jpg');
+        return $this->render($this->localView('smoke-lab'), [
+            'seo' => ['title' => $seo['title'], 'description' => $seo['description'], 'path' => '/smoke-lab', 'image' => 'site/smoker-coaste.jpg'],
         ]);
     }
 
     public function restaurant(Request $req): string
     {
         $this->guard('restaurant');
+        $seo = $this->seoTexts('restaurant');
         Seo::addSchema(Seo::restaurantSchema());
-        return $this->render('public/brand/restaurant', [
-            'seo' => ['title' => 'Restaurant BBQ în centrul Târgu Mureșului', 'description' => 'FUMURI este un BBQ bar cu suflet american în centrul Târgu Mureșului: carne afumată la smoker, burgeri, loaded fries, bar cu cocktailuri și terasă.', 'path' => '/restaurant', 'image' => 'site/terasa-seara.jpg'],
+        return $this->render($this->localView('restaurant'), [
+            'seo' => ['title' => $seo['title'], 'description' => $seo['description'], 'path' => '/restaurant', 'image' => 'site/terasa-seara.jpg'],
         ]);
     }
 
     public function wheels(Request $req): string
     {
         $this->guard('wheels');
-        return $this->render('public/brand/wheels', [
-            'seo' => ['title' => 'FUMURI on Wheels – food truck BBQ Târgu Mureș', 'description' => 'FUMURI on Wheels: rulota care duce carnea afumată și loaded fries la festivaluri și evenimente. Scrie-ne pentru evenimentul tău.', 'path' => '/on-wheels', 'image' => 'site/food-truck.jpg'],
+        $seo = $this->seoTexts('wheels');
+        return $this->render($this->localView('wheels'), [
+            'seo' => ['title' => $seo['title'], 'description' => $seo['description'], 'path' => '/on-wheels', 'image' => 'site/food-truck.jpg'],
         ]);
     }
 }

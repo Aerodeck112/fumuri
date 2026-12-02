@@ -51,6 +51,9 @@ while (count($rows) < 5) {
     <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)($rw['id'] ?? 0) ?>">
     <div class="form-grid">
       <?= f_input('name', $rw ? 'Denumire' : 'Recompensă nouă', $rw['name'] ?? '', ['required' => true, 'id' => 'rw-name-' . (int)($rw['id'] ?? 0), 'attrs' => ['maxlength' => 150]]) ?>
+      <?php foreach (array_diff(array_keys(\Fumuri\Core\I18n::SUPPORTED), ['ro']) as $loc): ?>
+      <?= f_input('name_' . $loc, 'Denumire (' . strtoupper($loc) . ')', $rewardNames[(int)($rw['id'] ?? 0)][$loc] ?? '', ['id' => 'rw-name-' . $loc . '-' . (int)($rw['id'] ?? 0), 'hint' => 'Gol = apare denumirea în română.', 'attrs' => ['maxlength' => 150, 'lang' => $loc]]) ?>
+      <?php endforeach; ?>
       <?= f_input('points_cost', 'Cost', $rw['points_cost'] ?? '', ['suffix' => 'puncte', 'required' => true, 'id' => 'rw-cost-' . (int)($rw['id'] ?? 0), 'attrs' => ['inputmode' => 'numeric']]) ?>
       <?= f_input('value', 'Valoarea cuponului', lei($rw['value_cents'] ?? null), ['suffix' => 'lei', 'required' => true, 'id' => 'rw-val-' . (int)($rw['id'] ?? 0), 'attrs' => ['inputmode' => 'decimal']]) ?>
       <?= f_input('min_order', 'Comandă minimă', lei($rw['min_order_cents'] ?? null), ['suffix' => 'lei', 'id' => 'rw-min-' . (int)($rw['id'] ?? 0), 'attrs' => ['inputmode' => 'decimal']]) ?>

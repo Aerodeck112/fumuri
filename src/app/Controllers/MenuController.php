@@ -103,7 +103,7 @@ final class MenuController extends Controller
             'inStock' => $inStock,
             'available' => $available,
             'seo' => [
-                'title' => $p['seo_title'] ?: $p['name'] . ' – ' . ($p['category_name'] ?? 'Meniu'),
+                'title' => $p['seo_title'] ?: $p['name'] . ' – ' . ($p['category_name'] ?? t('nav.menu')),
                 'description' => $desc ?: $p['name'],
                 'path' => '/produs/' . $p['slug'],
                 'image' => $p['image'],

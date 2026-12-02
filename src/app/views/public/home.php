@@ -15,8 +15,8 @@ $actions .= '<a class="btn btn--ghost btn--lg" href="' . e(url('/meniu')) . '">'
     'variant' => 'home',
     'image' => (string)Settings::get('home.hero_image', 'site/smoker-pulpa.jpg'),
     'kicker' => t('home.kicker'),
-    'title' => (string)Settings::get('home.hero_title'),
-    'lead' => (string)Settings::get('home.hero_text'),
+    'title' => ts('home.hero_title'),
+    'lead' => ts('home.hero_text'),
     'actions' => $actions,
 ]) ?>
 
@@ -50,8 +50,8 @@ $actions .= '<a class="btn btn--ghost btn--lg" href="' . e(url('/meniu')) . '">'
 <section class="band band--story" aria-labelledby="h-story">
   <div class="wrap story">
     <div class="story__text">
-      <h2 id="h-story" class="h-display"><?= e((string)Settings::get('home.story_title')) ?></h2>
-      <?php foreach (preg_split('/\n+/', (string)Settings::get('home.story_text')) ?: [] as $para): if (trim($para) === '') { continue; } ?>
+      <h2 id="h-story" class="h-display"><?= e(ts('home.story_title')) ?></h2>
+      <?php foreach (preg_split('/\n+/', ts('home.story_text')) ?: [] as $para): if (trim($para) === '') { continue; } ?>
       <p><?= e($para) ?></p>
       <?php endforeach; ?>
       <a class="textlink" href="<?= e(url('/meniu')) ?>"><?= e(t('home.cta_menu')) ?></a>

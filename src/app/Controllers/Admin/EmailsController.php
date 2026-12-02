@@ -5,6 +5,7 @@ namespace Fumuri\Controllers\Admin;
 
 use Fumuri\Core\App;
 use Fumuri\Core\Auth;
+use Fumuri\Core\I18n;
 use Fumuri\Core\Mailer;
 use Fumuri\Core\RateLimiter;
 use Fumuri\Core\Request;
@@ -184,7 +185,28 @@ final class EmailsController extends AdminController
             $this->fail($back, 'Șablonul nu poate fi gol. Dacă nu vrei să se trimită acest email, debifează „Activ”.', $input);
         }
         $active = $req->bool('is_active') ? 1 : 0;
+        // Versiunile in maghiara si engleza (doar pentru emailurile trimise clientilor).
+        // Gol sau identic cu traducerea implicita = se foloseste traducerea implicita.
+        $trOps = [];
+        $trIn = is_array($_POST['tr'] ?? null) && !Mailer::isInternal($key) ? $_POST['tr'] : [];
+        foreach (array_diff(array_keys(I18n::SUPPORTED), [I18n::DEFAULT]) as $loc) {
+            if (!is_array($trIn[$loc] ?? null)) {
+                continue;
+            }
+            $def = I18n::defaults('emails', $loc)[$key] ?? [];
+            $trSubject = is_string($trIn[$loc]['subject'] ?? null) ? $this->line(mb_substr($trIn[$loc]['subject'], 0, 251)) : '';
+            $trRaw = $trIn[$loc]['body'] ?? '';
+            if (mb_strlen($trSubject) > 250 || !is_string($trRaw) || !mb_check_encoding($trRaw, 'UTF-8') || mb_strlen($trRaw) > 60000) {
+                $this->fail($back, 'Traducerea (' . strtoupper($loc) . ') nu este validă sau este prea lungă.', $input);
+            }
+            $trBody = trim(strip_tags($trRaw)) === '' ? '' : self::sanitizeTemplate($trRaw);
+            $trOps[] = [$loc, 'email.' . $key . '.subject', $trSubject === (string)($def['subject'] ?? '') ? '' : $trSubject];
+            $trOps[] = [$loc, 'email.' . $key . '.body', $trBody === '' || $trBody === self::sanitizeTemplate((string)($def['body'] ?? '')) ? '' : $trBody];
+        }
         $db->update('email_templates', ['subject' => $subject, 'body' => $body, 'is_active' => $active, 'updated_at' => now()], '`key` = ?', [$key]);
+        foreach ($trOps as [$loc, $trKey, $val]) {
+            I18n::saveOverride($loc, $trKey, $val);
+        }
         $this->audit('emails.template_saved', 'email_template', $key, ['is_active' => $active]);
         $this->to($back, 'Șablonul „' . $tpl['name'] . '” a fost salvat.' . ($active ? '' : ' Este inactiv: acest email nu se mai trimite.'), $active ? 'success' : 'warning');
     }

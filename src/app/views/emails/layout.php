@@ -17,7 +17,7 @@ $body = str_replace(
 );
 ?>
 <!doctype html>
-<html lang="ro">
+<html lang="<?= e(\Fumuri\Core\I18n::locale()) ?>">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?= e($subject) ?></title></head>
 <body style="margin:0;padding:0;background:#ece4d6;font-family:Arial,Helvetica,sans-serif;color:#141110;font-size:16px;line-height:1.55">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ece4d6"><tr><td align="center" style="padding:24px 12px">

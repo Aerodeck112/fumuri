@@ -46,6 +46,23 @@ $imgField = static function (string $name, string $label, string $current, strin
     <?= f_textarea('description', 'Descriere scurtă', $v['description'], ['rows' => 3, 'hint' => 'O frază-două despre restaurant. Este trimisă către Google împreună cu datele restaurantului (nume, adresă, program). Cel mult 500 de caractere.', 'attrs' => ['maxlength' => 500]]) ?>
   </section>
 
+  <section class="card" id="traduceri">
+    <h2>Traducerile acestor texte</h2>
+    <p class="lead">Ce văd vizitatorii care aleg maghiara sau engleza. Dacă schimbi un text în română, schimbă și traducerea lui de aici. Un câmp lăsat gol afișează textul în română.</p>
+    <div class="grid grid--2">
+      <?php foreach ($tr as $loc => $fields): ?>
+      <fieldset class="group">
+        <legend><?= e(\Fumuri\Core\I18n::SUPPORTED[$loc]) ?> (<?= e(strtoupper($loc)) ?>)<?= in_array($loc, \Fumuri\Core\I18n::enabled(), true) ? '' : ' – limbă neactivată' ?></legend>
+        <?php foreach ($texts as $field => [$key, $label, $max, $multiline]): ?>
+          <?= $multiline
+              ? f_textarea('tr[' . $loc . '][' . $field . ']', $label, $fields[$field], ['rows' => 5, 'id' => 'tr-' . $loc . '-' . $field, 'attrs' => ['maxlength' => $max, 'lang' => $loc]])
+              : f_input('tr[' . $loc . '][' . $field . ']', $label, $fields[$field], ['id' => 'tr-' . $loc . '-' . $field, 'attrs' => ['maxlength' => $max, 'lang' => $loc]]) ?>
+        <?php endforeach; ?>
+      </fieldset>
+      <?php endforeach; ?>
+    </div>
+  </section>
+
   <div class="form-actions">
     <button class="btn btn--primary" type="submit">Salvează textele</button>
     <a class="btn" href="<?= e(url('/', [], 'ro')) ?>" target="_blank" rel="noopener">Vezi prima pagină</a>

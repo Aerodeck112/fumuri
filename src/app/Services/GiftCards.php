@@ -180,7 +180,7 @@ final class GiftCards
         return [
             'code' => Club::formatGiftCode($card['code']),
             'amount' => money((int)$card['amount_cents']),
-            'expires_block' => $card['expires_at'] ? '<br><span style="font-size:13px;color:#8a8079">Valabil până la ' . e(date('d.m.Y', strtotime($card['expires_at']))) . '</span>' : '',
+            'expires_block' => $card['expires_at'] ? '<br><span style="font-size:13px;color:#8a8079">' . e(t('mail.gift.valid_until', ['date' => date('d.m.Y', strtotime($card['expires_at']))])) . '</span>' : '',
             'club_url' => abs_url('/club', [], $go['locale']),
             'card_url' => abs_url('/card-cadou/' . $go['token'], [], $go['locale']),
             'buyer_name' => $go['buyer_name'],
@@ -195,14 +195,17 @@ final class GiftCards
             return;
         }
         try {
-            $vars = self::vars($go, $card);
-            $toRecipient = $go['recipient_email'] && $go['recipient_email'] !== $go['buyer_email'];
-            $vars['recipient_block'] = $toRecipient ? '<p>Am trimis cardul și la <strong>' . e($go['recipient_email']) . '</strong>.</p>' : '';
-            Mailer::sendTemplate('gift_card_buyer', $go['buyer_email'], $vars, ['expires_block', 'recipient_block'], null, (string)Settings::get('business.email', ''));
-            if ($toRecipient) {
-                $vars['message_block'] = $go['message'] ? '<p class="box">' . nl2br(e($go['message'])) . '</p>' : '';
-                Mailer::sendTemplate('gift_card_recipient', $go['recipient_email'], $vars, ['expires_block', 'message_block'], null, (string)Settings::get('business.email', ''));
-            }
+            // Emailurile se scriu in limba in care a fost cumparat cardul.
+            I18n::in((string)$go['locale'], static function () use ($go, $card): void {
+                $vars = self::vars($go, $card);
+                $toRecipient = $go['recipient_email'] && $go['recipient_email'] !== $go['buyer_email'];
+                $vars['recipient_block'] = $toRecipient ? '<p>' . str_replace('%email%', '<strong>' . e($go['recipient_email']) . '</strong>', e(t('mail.gift.sent_to', ['email' => '%email%']))) . '</p>' : '';
+                Mailer::sendTemplate('gift_card_buyer', $go['buyer_email'], $vars, ['expires_block', 'recipient_block'], null, (string)Settings::get('business.email', ''));
+                if ($toRecipient) {
+                    $vars['message_block'] = $go['message'] ? '<p class="box">' . nl2br(e($go['message'])) . '</p>' : '';
+                    Mailer::sendTemplate('gift_card_recipient', $go['recipient_email'], $vars, ['expires_block', 'message_block'], null, (string)Settings::get('business.email', ''));
+                }
+            });
         } catch (\Throwable $e) {
             App::log('mail', 'Card cadou: email esuat: ' . $e->getMessage());
         }

@@ -1,6 +1,6 @@
 title: Ghid de utilizare
 subtitle: De la prima comandă a clientului până la backup: cum se folosește platforma FUMURI, pas cu pas.
-meta: restaurantfumuri.ro · FUMURI Control Center · versiunea 1.7.0 · decembrie 2026
+meta: restaurantfumuri.ro · FUMURI Control Center · versiunea 1.8.0 · decembrie 2026
 
 # 1. Cum este organizată platforma
 
@@ -322,7 +322,11 @@ Lista membrilor se caută și se exportă. În fișa unui membru vezi tot istori
 
 Scripturile de măsurare se încarcă numai după ce vizitatorul își dă acordul în fereastra de cookies.
 
-Traducerile produselor, campaniilor și paginilor se scriu în formularul fiecăruia, la „Traduceri”. Maghiara și engleza sunt active implicit: selectorul de limbă apare în meniu și în subsol, iar site-ul răspunde și la `/hu/` și `/en/`. Le oprești sau le pornești din **Traduceri → Limbile site-ului**.
+Maghiara și engleza sunt active implicit: selectorul de limbă apare în meniu și în subsol, iar site-ul răspunde și la `/hu/` și `/en/`. Le oprești sau le pornești din **Traduceri → Limbile site-ului**.
+
+**Site-ul este tradus complet.** Meniul, campaniile, paginile juridice, paginile de brand, prima pagină și emailurile către clienți au versiuni în maghiară și engleză. Clientul primește emailurile în limba în care a comandat; restaurantul le primește mereu în română, iar comenzile apar în Control Center cu denumirile în română.
+
+Când adaugi sau schimbi un produs, o campanie sau o pagină, scrie și traducerea, în același formular, la „Traduceri”. Ca să nu uiți nimic, deschide **Traduceri → Ce a rămas netradus**: vezi lista, pe fiecare limbă, cu legătură spre locul unde completezi. Dacă schimbi un text în română și nu îi scrii traducerea, vizitatorul îl vede în română, nu într-o traducere veche.
 
 # 12. Mentenanță, backup și actualizări
 

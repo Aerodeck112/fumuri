@@ -273,20 +273,25 @@ final class Orders
             ]);
             $number = sprintf('%s%s-%05d', preg_replace('/[^A-Z0-9]/', '', strtoupper((string)Settings::get('orders.number_prefix', 'FM'))) ?: 'FM', date('y'), $id);
             $db->update('orders', ['number' => $number], 'id = ?', [$id]);
+            // Bucataria lucreaza in romana: comanda pastreaza denumirile romanesti, in orice limba ar fi fost plasata.
+            // Clientul le vede traduse la afisare (Orders::items cu $localize).
+            $ro = self::romanianNames($db, $summary['lines']);
             foreach ($summary['lines'] as $l) {
                 $p = $l['product'];
+                $rp = $ro['products'][(int)$p['id']] ?? null;
+                $opts = array_map(static fn(array $o) => ['name' => $ro['options'][(int)$o['id']]['name'] ?? $o['name'], 'group' => $ro['options'][(int)$o['id']]['group'] ?? ($o['group'] ?? '')] + $o, $l['options']);
                 $db->insert('order_items', [
                     'order_id' => $id,
                     'product_id' => (int)$p['id'],
                     'campaign_id' => $campaignId,
-                    'name' => $p['name'],
+                    'name' => $rp['name'] ?? $p['name'],
                     'sku' => $p['sku'],
                     'unit_type' => $p['unit_type'],
-                    'unit_label' => Catalog::unitLabel($p),
+                    'unit_label' => $rp ? (($rp['unit_label'] ?? '') !== '' ? (string)$rp['unit_label'] : (Catalog::UNITS[$rp['unit_type']][0] ?? 'buc.')) : Catalog::unitLabel($p),
                     'weight_grams' => $p['weight_grams'],
                     'qty' => $l['qty'],
                     'unit_price_cents' => (int)$l['unit_cents'],
-                    'options' => json_encode(['category' => $p['category_name'], 'items' => $l['options']], JSON_UNESCAPED_UNICODE),
+                    'options' => json_encode(['category' => $rp['category_name'] ?? $p['category_name'], 'category_id' => (int)($rp['category_id'] ?? 0), 'items' => $opts], JSON_UNESCAPED_UNICODE),
                     'options_cents' => (int)$l['options_cents'],
                     'line_total_cents' => (int)$l['total_cents'],
                     'capacity_units' => $l['units'],
@@ -331,15 +336,64 @@ final class Orders
         return App::db()->one('SELECT * FROM orders WHERE token = ?', [$token]);
     }
 
-    public static function items(int $orderId): array
+    /**
+     * Produsele unei comenzi. In baza de date denumirile sunt in romana (pentru bucatarie);
+     * cu $localize sunt traduse in limba curenta, pentru pagina si emailurile clientului.
+     */
+    public static function items(int $orderId, bool $localize = false): array
     {
         $rows = App::db()->all('SELECT * FROM order_items WHERE order_id = ? ORDER BY id', [$orderId]);
+        $localize = $localize && I18n::locale() !== I18n::DEFAULT;
         foreach ($rows as &$r) {
             $o = json_decode((string)$r['options'], true) ?: [];
             $r['category'] = (string)($o['category'] ?? '');
             $r['option_items'] = $o['items'] ?? [];
+            if ($localize) {
+                if ($r['product_id']) {
+                    $r['name'] = I18n::content('product', (int)$r['product_id'], 'name', $r['name']);
+                }
+                if (!empty($o['category_id'])) {
+                    $r['category'] = I18n::content('category', (int)$o['category_id'], 'name', $r['category']);
+                }
+                foreach ($r['option_items'] as &$op) {
+                    if (!empty($op['id'])) {
+                        $op['name'] = I18n::content('option', (int)$op['id'], 'name', (string)$op['name']);
+                    }
+                }
+                unset($op);
+            }
         }
         return $rows;
+    }
+
+    /** Denumirile in romana ale produselor, categoriilor si optiunilor din cos. */
+    private static function romanianNames(Db $db, array $lines): array
+    {
+        $pids = $oids = [];
+        foreach ($lines as $l) {
+            $pids[] = (int)$l['product']['id'];
+            foreach ($l['options'] as $o) {
+                $oids[] = (int)($o['id'] ?? 0);
+            }
+        }
+        $out = ['products' => [], 'options' => []];
+        if (I18n::locale() === I18n::DEFAULT) {
+            return $out;
+        }
+        if ($pids) {
+            foreach ($db->all('SELECT p.id, p.name, p.unit_type, p.unit_label, c.id AS category_id, c.name AS category_name FROM products p LEFT JOIN categories c ON c.id = p.category_id
+                WHERE p.id IN (' . implode(',', array_fill(0, count($pids), '?')) . ')', $pids) as $r) {
+                $out['products'][(int)$r['id']] = $r;
+            }
+        }
+        $oids = array_values(array_filter(array_unique($oids)));
+        if ($oids) {
+            foreach ($db->all('SELECT o.id, o.name, g.name AS `group` FROM options o JOIN option_groups g ON g.id = o.group_id
+                WHERE o.id IN (' . implode(',', array_fill(0, count($oids), '?')) . ')', $oids) as $r) {
+                $out['options'][(int)$r['id']] = $r;
+            }
+        }
+        return $out;
     }
 
     public static function history(int $orderId): array

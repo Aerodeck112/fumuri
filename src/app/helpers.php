@@ -21,6 +21,12 @@ function t(string $key, array $vars = []): string
     return I18n::t($key, $vars);
 }
 
+/** Text din setari (prima pagina, SEO) in limba curenta. */
+function ts(string $key, string $default = ''): string
+{
+    return I18n::setting($key, $default);
+}
+
 /** Calea de baza a aplicatiei (ex. "" sau "/subfolder"). */
 function base_path(): string
 {
@@ -88,7 +94,8 @@ function money(int|float|null $cents, bool $withCurrency = true): string
         $s .= ',' . str_pad((string)$frac, 2, '0', STR_PAD_LEFT);
     }
     // Spatiu neseparabil: suma si moneda raman pe acelasi rand.
-    return $neg . $s . ($withCurrency ? "\u{00A0}lei" : '');
+    // In maghiara, moneda se scrie "lej".
+    return $neg . $s . ($withCurrency ? "\u{00A0}" . (I18n::locale() === 'hu' ? 'lej' : 'lei') : '');
 }
 
 /** Converteste text introdus ("41,5" / "41.50") in bani. */

@@ -41,7 +41,7 @@ export function initConsent() {
   box.querySelector('[data-consent-custom]').addEventListener('click', (e) => {
     form.hidden = false;
     e.currentTarget.hidden = true;
-    box.querySelector('[data-consent-accept]').textContent = 'Salvează alegerea';
+    box.querySelector('[data-consent-accept]').textContent = box.dataset.saveLabel || 'OK';
     form.analytics.focus();
   });
   document.querySelectorAll('[data-consent-open]').forEach((b) => b.addEventListener('click', () => {
@@ -50,7 +50,7 @@ export function initConsent() {
     form.analytics.checked = !!cur.analytics;
     form.marketing.checked = !!cur.marketing;
     box.querySelector('[data-consent-custom]').hidden = true;
-    box.querySelector('[data-consent-accept]').textContent = 'Salvează alegerea';
+    box.querySelector('[data-consent-accept]').textContent = box.dataset.saveLabel || 'OK';
     box.hidden = false;
     box.querySelector('h2').scrollIntoView({ block: 'nearest' });
   }));

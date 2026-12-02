@@ -115,6 +115,17 @@ foreach (['/club' => 404, '/rezervari' => 404, '/catering' => 404, '/meat-atlas'
     $check($r['code'] === $code, "$u → $code" . ($code === 404 ? ' (modul oprit implicit)' : ''), 'cod ' . $r['code']);
 }
 
+// v1.8.0: un site instalat la 1.0.0 primeste, prin actualizari, toate traducerile implicite.
+$trCount = $pdo->query("SELECT locale, COUNT(*) FROM fumuri_upgrade.content_translations GROUP BY locale")->fetchAll(PDO::FETCH_KEY_PAIR);
+$check(($trCount['hu'] ?? 0) >= 200 && ($trCount['en'] ?? 0) >= 200, 'Actualizarea 1.8.0 a instalat traducerile de conținut pe site-ul vechi (HU ' . ($trCount['hu'] ?? 0) . ', EN ' . ($trCount['en'] ?? 0) . ')');
+$locales = (string)$pdo->query("SELECT `value` FROM fumuri_upgrade.settings WHERE `key` = 'i18n.locales'")->fetchColumn();
+if (str_contains($locales, 'hu') && str_contains($locales, 'en')) {
+    $huMenu = $http('GET', '/hu/meniu');
+    $enTerms = $http('GET', '/en/termeni-si-conditii');
+    $check($huMenu['code'] === 200 && str_contains($huMenu['body'], 'Hasábburgonya') && !str_contains($huMenu['body'], 'Cartofi prăjiți'), 'Meniul în maghiară este tradus după actualizarea în lanț');
+    $check($enTerms['code'] === 200 && str_contains($enTerms['body'], 'Terms and conditions') && str_contains($http('GET', '/en/smoke-lab')['body'], 'smoke ring'), 'Paginile juridice și paginile de brand în engleză sunt traduse după actualizarea în lanț');
+}
+
 proc_terminate($proc);
 $sh('pkill -f "php -S 127.0.0.1:8096"');
 $pdo->exec('DROP DATABASE fumuri_upgrade');

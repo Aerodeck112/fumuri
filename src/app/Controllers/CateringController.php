@@ -62,7 +62,7 @@ final class CateringController extends Controller
         }
         return $this->render('public/catering-request', [
             'r' => $r,
-            'items' => Catering::items($r),
+            'items' => Catering::items($r, true),
             'seo' => ['title' => t('cat.request_title'), 'path' => '/catering/' . $r['token'], 'noindex' => true],
         ]);
     }

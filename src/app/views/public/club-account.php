@@ -12,16 +12,16 @@ $today = now();
 ?>
 <div class="wrap order-page club-account">
   <header class="order-head">
-    <p class="order-head__num">FUMURI Club · <?= e($tier['current']['name']) ?></p>
+    <p class="order-head__num">FUMURI Club · <?= e($tier['current']['label']) ?></p>
     <h1 class="h-display"><?= e(t('club.hello', ['name' => $first])) ?></h1>
     <dl class="club-stats">
       <div><dt><?= e(t('club.points')) ?></dt><dd><?= e($nf((int)$m['points'])) ?></dd></div>
       <div><dt><?= e(t('club.wallet')) ?></dt><dd><?= e(money((int)$m['wallet_cents'])) ?></dd></div>
-      <div><dt><?= e(t('club.tier')) ?></dt><dd><?= e($tier['current']['name']) ?></dd></div>
+      <div><dt><?= e(t('club.tier')) ?></dt><dd><?= e($tier['current']['label']) ?></dd></div>
     </dl>
     <?php if ($tier['next']): ?>
     <div class="club-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?= (int)$tier['progress'] ?>" aria-label="<?= e(t('club.tier')) ?>"><span style="width:<?= (int)$tier['progress'] ?>%"></span></div>
-    <p><?= e(t('club.next_tier', ['n' => $nf((int)$tier['missing']), 'tier' => $tier['next']['name']])) ?></p>
+    <p><?= e(t('club.next_tier', ['n' => $nf((int)$tier['missing']), 'tier' => $tier['next']['label']])) ?></p>
     <?php elseif (count(Club::tiers()) > 1): ?>
     <p><?= e(t('club.top_tier')) ?></p>
     <?php endif; ?>

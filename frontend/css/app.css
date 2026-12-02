@@ -681,6 +681,7 @@ label { font-weight: 500; }
 /* ---------- Pagini de continut, contact, erori ---------- */
 .prose { color: var(--bone-dim); }
 .prose--page { padding-block: 1rem var(--band); }
+.prose .page-note { font-size: .9rem; color: var(--bone-dim); border-left: 3px solid var(--ember); padding: .5rem 0 .5rem 1rem; margin: 0 0 1.75rem; }
 .prose h2 { color: var(--bone); font-size: var(--step-2); font-family: var(--font-display); font-weight: 700; text-transform: uppercase; line-height: 1.05; margin: 2.4rem 0 0.7rem; }
 .prose h3 { color: var(--bone); font-size: var(--step-1); font-weight: 600; margin: 1.8rem 0 0.5rem; }
 .prose p, .prose ul, .prose ol { margin-top: 0.9rem; max-width: 68ch; }
