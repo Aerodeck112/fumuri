@@ -523,4 +523,9 @@ return [
     'footer.sal_text' => 'Soluționarea Alternativă a Litigiilor',
     'checkout.cancel_link' => 'Condiții de anulare',
     'a11y.language' => 'Limba site-ului',
+    // Dezabonare (v1.6.0)
+    'unsub.title' => 'Dezabonare',
+    'unsub.text' => 'Nu vei mai primi comunicări comerciale de la FUMURI pe adresa {email}. Mesajele despre comenzile tale (confirmări, reamintiri) vor ajunge în continuare.',
+    'unsub.btn' => 'Confirm dezabonarea',
+    'unsub.done' => 'Te-am dezabonat. Nu vei mai primi comunicări comerciale de la noi.',
 ];

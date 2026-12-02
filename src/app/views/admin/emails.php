@@ -50,6 +50,31 @@ $tplNames = array_column($templates, 'name', 'key');
   </section>
 </div>
 
+<section class="card" id="automate">
+  <h2>Emailuri automate</h2>
+  <p class="lead">Sunt trimise de sarcina cron, o singură dată pentru fiecare comandă. Textele le modifici mai jos, la „Șabloane de email”.</p>
+  <?php if (!$auto['cronOk'] && ($auto['reminder_enabled'] || $auto['review_enabled'])): ?><p class="alert alert--warning">Sarcina cron nu a rulat în ultima oră, deci emailurile automate nu pleacă. Vezi <a href="<?= e(admin_url('mentenanta')) ?>">Mentenanță → Verificări</a>.</p><?php endif; ?>
+  <form method="post" action="<?= e(admin_url('emailuri/automate')) ?>">
+    <?= csrf_field() ?>
+    <div class="grid grid--2">
+      <fieldset class="group">
+        <legend>Reamintirea ridicării</legend>
+        <?= f_check('reminder_enabled', 'Trimite clientului o reamintire cu o zi înainte', $auto['reminder_enabled'], 'Cu ziua și intervalul de ridicare, produsele și suma de plată. Este un mesaj despre comanda lui, deci nu are nevoie de acord de marketing.') ?>
+        <?= f_input('reminder_hour', 'Începând cu ora', $auto['reminder_hour'], ['suffix' => ':00', 'hint' => 'Între 0 și 23. Reamintirile pleacă la prima rulare cron de după această oră.', 'attrs' => ['inputmode' => 'numeric']]) ?>
+        <p class="hint">Trimise până acum: <?= (int)$auto['sentReminders'] ?>.</p>
+      </fieldset>
+      <fieldset class="group">
+        <legend>Cererea de recenzie</legend>
+        <?= f_check('review_enabled', 'Cere o recenzie după comanda finalizată', $auto['review_enabled'], 'Doar clienților care au bifat acordul pentru comunicări comerciale, cel mult o dată la 180 de zile. Emailul are link de dezabonare.') ?>
+        <?= f_input('review_delay_hours', 'După câte ore de la finalizare', $auto['review_delay_hours'], ['suffix' => 'ore', 'attrs' => ['inputmode' => 'numeric']]) ?>
+        <?= f_input('review_url', 'Linkul către pagina de recenzii', $auto['review_url'], ['type' => 'url', 'placeholder' => 'https://', 'hint' => 'De exemplu linkul „Cere recenzii” din Google Business Profile.', 'attrs' => ['maxlength' => 400]]) ?>
+        <p class="hint">Trimise până acum: <?= (int)$auto['sentReviews'] ?>.</p>
+      </fieldset>
+    </div>
+    <div class="form-actions"><button class="btn btn--primary" type="submit">Salvează emailurile automate</button></div>
+  </form>
+</section>
+
 <section class="card" id="sabloane">
   <h2>Șabloane de email</h2>
   <p class="lead">Textele emailurilor trimise automat. Codurile dintre acolade duble, de exemplu <code>{{order_number}}</code>, sunt înlocuite cu datele comenzii – nu le modifica. Antetul și subsolul cu datele restaurantului se adaugă automat.</p>

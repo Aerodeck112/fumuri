@@ -106,6 +106,40 @@ final class PageController extends Controller
     }
 
     /** Inlocuieste codurile [[...]] cu datele firmei din Setari. Continutul paginii este HTML scris de administrator. */
+    /** Linkul de dezabonare din emailurile comerciale: pagina de confirmare (GET), apoi retragerea acordului (POST). */
+    private function unsubscribeCustomer(Request $req): ?array
+    {
+        $id = (int)$req->params['id'];
+        if (!hash_equals(\Fumuri\Services\Automation::signature($id), (string)$req->params['sig'])) {
+            return null;
+        }
+        return App::db()->one('SELECT id, email, marketing_opt_in FROM customers WHERE id = ?', [$id]);
+    }
+
+    public function unsubscribe(Request $req): string
+    {
+        $c = $this->unsubscribeCustomer($req);
+        if (!$c) {
+            Response::notFound();
+        }
+        return $this->render('public/unsubscribe', [
+            'c' => $c,
+            'action' => url('/dezabonare/' . (int)$c['id'] . '-' . $req->params['sig']),
+            'noTracking' => true,
+            'seo' => ['title' => t('unsub.title'), 'path' => '/dezabonare', 'noindex' => true],
+        ]);
+    }
+
+    public function unsubscribeConfirm(Request $req): never
+    {
+        $c = $this->unsubscribeCustomer($req);
+        if (!$c) {
+            Response::notFound();
+        }
+        App::db()->update('customers', ['marketing_opt_in' => 0, 'marketing_opt_in_at' => null], 'id = ?', [(int)$c['id']]);
+        Response::redirect(url('/dezabonare/' . (int)$c['id'] . '-' . $req->params['sig']));
+    }
+
     public static function renderBody(string $body): string
     {
         $missing = '<mark class="todo">[' . e(t('page.todo')) . ']</mark>';

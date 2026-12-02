@@ -1,12 +1,12 @@
-# Raport de testare FUMURI v1.5.0
+# Raport de testare FUMURI v1.6.0
 
-Data rulării: 02.12.2026 08:04  
+Data rulării: 02.12.2026 15:13  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 15.3 s)
+Comandă: `php tests/run.php` (durată: 17.5 s)
 
 ## Rezultat
 
-**514 verificări reușite, 0 eșuate.**
+**565 verificări reușite, 0 eșuate.**
 
 Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
 
@@ -20,7 +20,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 6. Comenzi simultane (concurență) | 9 | 0 |
 | 7. Plăți online (Stripe Checkout simulat) | 28 | 0 |
 | 8. Administrare: acces, roluri, statusuri | 41 | 0 |
-| 9. Toate paginile de administrare | 39 | 0 |
+| 9. Toate paginile de administrare | 40 | 0 |
 | 10. Încărcarea fișierelor | 5 | 0 |
 | 11. Backup și restaurare | 5 | 0 |
 | 12. Actualizări prin ZIP | 29 | 0 |
@@ -33,6 +33,9 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 19. Mentenanță: mod de mentenanță, verificări, unelte, jurnale | 27 | 0 |
 | 20. Conformitate: subsol, date de identificare, ANPC (SAL), comandă cu obligație de plată | 16 | 0 |
 | 21. Search Console, sitemap și selectorul de limbă | 15 | 0 |
+| 22. Rapoarte de vânzări | 21 | 0 |
+| 23. Fișa clientului (CRM) | 11 | 0 |
+| 24. Emailuri automate: reamintire, cerere de recenzie, dezabonare | 18 | 0 |
 
 ## 1. Pagini publice și protecția fișierelor
 
@@ -256,6 +259,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Control Center: /club/setari se încarcă fără erori
 - ✅ Control Center: /club/carduri se încarcă fără erori
 - ✅ Control Center: /mentenanta se încarcă fără erori
+- ✅ Control Center: /rapoarte se încarcă fără erori
 - ✅ Control Center: /clienti se încarcă fără erori
 - ✅ Control Center: /plati se încarcă fără erori
 - ✅ Control Center: /pagini se încarcă fără erori
@@ -294,7 +298,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 
 ## 12. Actualizări prin ZIP
 
-- ✅ Pachetul de actualizare 1.5.1 a fost construit și semnat
+- ✅ Pachetul de actualizare 1.6.1 a fost construit și semnat
 - ✅ Pachetul conține doar fișierele modificate (3)
 - ✅ Fișier modificat după semnare → respins (integritate SHA-256)
 - ✅ Manifest modificat → semnătură invalidă → respins
@@ -309,7 +313,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Pachetul modificat încărcat prin Control Center este respins și șters
 - ✅ Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare
 - ✅ Fără parola administratorului, actualizarea nu pornește
-- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.5.1
+- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.6.1
 - ✅ Migrația din pachet a fost rulată
 - ✅ Fișierele eliminate din noua versiune sunt șterse
 - ✅ Comenzile, prețurile, fotografiile și configurația NU au fost modificate de actualizare
@@ -610,6 +614,65 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Selectorul de limbă apare și în subsol, cu numele limbilor
 - ✅ Pagina în maghiară are link înapoi la română, iar sitemap-ul include versiunile pe limbi cu hreflang
 - ✅ La instalare, maghiara și engleza sunt active (selector vizibil); alegerea făcută de administrator nu este suprascrisă la actualizări
+
+## 22. Rapoarte de vânzări
+
+- ✅ Personalul nu are acces la rapoarte
+- ✅ Fără comenzi, raportul se încarcă și spune că nu sunt date
+- ✅ Datele de test: trei comenzi active (332,50 + 71,25 + 142,50 lei) și una anulată
+- ✅ Cifrele-cheie: 3 comenzi, 546,25 lei, medie 182,08 lei, 2 clienți, 5 porții, 28,75 lei reduceri; comanda anulată nu intră în vânzări
+- ✅ La plata la ridicare, toată suma apare „de încasat la predare”
+- ✅ Produsele vândute: 2 × Southern Combo (350 lei) și 3 × Smoked BBQ Ribs (225 lei), ordonate după vânzări
+- ✅ Clienți: 2 clienți noi; cel mai bun client este cel cu două comenzi
+- ✅ Reduceri: promoția de ridicare personală, folosită la 3 comenzi, 28,75 lei
+- ✅ Comparația cu perioada anterioară: azi 403,75 lei față de 142,50 lei ieri (+183,3%)
+- ✅ Fără vânzări în perioada anterioară nu se afișează un procent inventat
+- ✅ Vânzările pe zile nu au goluri: zilele fără comenzi apar cu zero
+- ✅ Raportul se poate număra după data comenzii sau după data ridicării
+- ✅ Parametrii necunoscuți sau ostili revin la valorile implicite (coloana SQL nu vine niciodată din cerere)
+- ✅ Datele inversate sunt puse în ordine, iar intervalele uriașe sunt limitate
+- ✅ Pagina de rapoarte rezistă la parametri ostili (fără eroare, fără HTML injectat)
+- ✅ Graficul grupează pe zile, săptămâni sau luni după lungimea intervalului, fără să piardă sume
+- ✅ Axa graficului are gradații rotunde care acoperă valoarea maximă
+- ✅ Pagina afișează graficul (cu tabel alternativ), produsele și clienții pentru intervalul ales
+- ✅ Fiecare coloană a graficului poate fi citită de la tastatură și de cititoarele de ecran
+- ✅ Exportul CSV pe zile are un rând pentru fiecare zi, cu sumele corecte
+- ✅ Exportul CSV al produselor funcționează și este trecut în jurnalul de audit
+
+## 23. Fișa clientului (CRM)
+
+- ✅ Fișa clientului arată cifrele, comenzile și preparatele comandate cel mai des
+- ✅ Totalul comandat (403,75 lei) și valoarea medie (201,88 lei) sunt calculate din comenzile reale
+- ✅ Nota internă este salvată și afișată escapat
+- ✅ Acordul de marketing este vizibil în fișă
+- ✅ Administratorul poate retrage acordul la cererea clientului (trecut în jurnalul de audit); nu îl poate acorda în locul lui
+- ✅ Nu există niciun câmp prin care administratorul să bifeze acordul de marketing
+- ✅ Segmentele „fideli” și „inactivi” filtrează lista clienților
+- ✅ Un segment necunoscut este ignorat
+- ✅ Exportul CSV respectă segmentul ales
+- ✅ Un client inexistent nu produce o pagină goală sau o eroare
+- ✅ Personalul nu are acces la fișele clienților
+
+## 24. Emailuri automate: reamintire, cerere de recenzie, dezabonare
+
+- ✅ Emailurile automate sunt oprite implicit: cron-ul nu trimite nimic
+- ✅ Reamintirea pleacă doar pentru comanda activă cu ridicare mâine (nu pentru cea de poimâine, cea anulată sau cea plasată adineauri)
+- ✅ Emailul de reamintire conține numărul comenzii, produsele și linkul către comandă
+- ✅ Reamintirea se trimite o singură dată per comandă, oricâte rulări cron ar urma
+- ✅ Reamintirile nu pleacă înainte de ora stabilită
+- ✅ Cererea de recenzie nu poate fi activată fără linkul către pagina de recenzii
+- ✅ Un link de recenzii care nu este https este refuzat
+- ✅ Cu un link valid, cererea de recenzie poate fi activată
+- ✅ Cererea de recenzie pleacă doar către clientul cu acord de marketing, după numărul de ore stabilit (nu către cel fără acord, nici pentru comanda abia finalizată)
+- ✅ Emailul de recenzie are linkul către recenzii și un link personal de dezabonare
+- ✅ Același client nu primește a doua cerere de recenzie în 180 de zile
+- ✅ Un link de dezabonare cu semnătură greșită nu funcționează
+- ✅ Semnătura unui client nu poate fi folosită pentru alt client
+- ✅ Deschiderea linkului cere o confirmare, nu dezabonează singură și nu afișează adresa completă de email
+- ✅ Dezabonarea trimisă de pe alt site → 403
+- ✅ După confirmare, clientul este dezabonat
+- ✅ Un client dezabonat nu mai primește cereri de recenzie
+- ✅ Setările și șabloanele emailurilor automate apar în Emailuri și notificări
 
 ## Ce NU acoperă testele automate
 

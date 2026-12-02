@@ -129,6 +129,23 @@ final class Notifications
         });
     }
 
+    /** Reamintire cu o zi inainte de ridicare / livrare. */
+    public static function orderReminder(array $o): void
+    {
+        self::withLocale($o['locale'], static function () use ($o): void {
+            Mailer::sendTemplate('order_reminder', $o['customer_email'], self::vars($o), self::RAW, (int)$o['id'], (string)Settings::get('business.email', ''));
+        });
+    }
+
+    /** Cerere de recenzie (comunicare comerciala: doar cu acordul clientului, cu link de dezabonare). */
+    public static function reviewRequest(array $o, string $reviewUrl, string $unsubscribeUrl): void
+    {
+        self::withLocale($o['locale'], static function () use ($o, $reviewUrl, $unsubscribeUrl): void {
+            $vars = self::vars($o) + ['review_url' => $reviewUrl, 'unsubscribe_url' => $unsubscribeUrl];
+            Mailer::sendTemplate('order_review', $o['customer_email'], $vars, self::RAW, (int)$o['id'], (string)Settings::get('business.email', ''));
+        });
+    }
+
     /** Retrimite confirmarea catre client (din administrare). */
     public static function resendConfirmation(array $o): bool
     {

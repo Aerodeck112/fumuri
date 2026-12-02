@@ -523,4 +523,9 @@ return [
     'footer.sal_text' => 'Alternative Dispute Resolution (SAL)',
     'checkout.cancel_link' => 'Cancellation terms',
     'a11y.language' => 'Site language',
+    // Dezabonare (v1.6.0)
+    'unsub.title' => 'Unsubscribe',
+    'unsub.text' => 'You will no longer receive marketing messages from FUMURI at {email}. Messages about your orders (confirmations, reminders) will still be sent.',
+    'unsub.btn' => 'Confirm unsubscribe',
+    'unsub.done' => 'You have been unsubscribed. You will no longer receive marketing messages from us.',
 ];

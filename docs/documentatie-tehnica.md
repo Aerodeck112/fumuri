@@ -1,4 +1,4 @@
-# FUMURI – documentație tehnică (v1.5.0)
+# FUMURI – documentație tehnică (v1.6.0)
 
 Platforma oficială de comenzi și precomenzi a restaurantului FUMURI, Târgu Mureș. Dezvoltator: VITIM SRL.
 
@@ -108,6 +108,12 @@ Comenzile cu plată online intră în `pending_payment` și țin capacitatea și
 - **Sarcini periodice**: `Maintenance::run()` este apelat de `/cron/{cheie}` și de unealta „Curățenie periodică”: expiră rezervările neplătite, șterge sesiuni, limite de rată, tokenuri de club expirate și jurnale vechi, face backupul automat (`maintenance.auto_backup` = `daily` / `weekly`, după ora 3:00).
 - **Jurnale**: numele cerut este comparat cu lista fișierelor existente în `storage/logs/*.log` (`Maintenance::logPath`), deci nu se pot construi căi din cerere; se citesc cel mult ultimii 512 KB.
 
+### Rapoarte, CRM, emailuri automate (v1.6.0)
+
+- **`Services/Reports`**: `range()` transformă parametrii cererii într-un interval validat; coloana de dată (`DATE(o.created_at)` sau `o.pickup_day`) vine doar din cod, niciodată din cerere. Toate agregările numără statusurile active și primesc intervalul ca parametri legați. `series()` grupează pe zile / săptămâni / luni, `ticks()` dă gradații rotunde. Graficul este SVG generat pe server (coloane ≤ 24 px, o singură serie, culoare validată pentru contrast și daltonism), cu tabel alternativ și etichetă la hover / focus (`admin.js`).
+- **Fișa clientului**: `CustomersController::show`; segmentele sunt condiții SQL fixe peste `customers.orders_count` / `last_order_at` și `loyalty_accounts`.
+- **`Services/Automation`** (apelat din `Maintenance::run`, deci din cron): reamintirea (`orders.reminder_sent_at`) și cererea de recenzie (`orders.review_sent_at`). Coloana este „revendicată” printr-un `UPDATE … WHERE … IS NULL` înainte de trimitere, deci două rulări simultane nu trimit de două ori. Linkul de dezabonare este `/dezabonare/{id}-{hmac}` (HMAC cu cheia aplicației); GET cere confirmare, POST retrage acordul.
+
 ### Atmosferă și aliniere (v1.5.0)
 
 - **Aliniere**: antetul, titlul mare și toate secțiunile folosesc aceeași lățime (`--wrap`, 1440 px) și aceeași margine (`--gutter`). Antetul are trei trepte, alese de script după spațiul real: complet → doar pictograme pentru telefon și coș (`.nav-tight`) → meniu compact (`.nav-compact`).
@@ -192,5 +198,6 @@ Arhitectura este modulară: un modul nou înseamnă migrație + serviciu + contr
 | Meat Atlas, Smoke Lab, Restaurant, On Wheels | **livrat în v1.3.0**: `BrandController`, `app/content/atlas.php` (datele bucăților), `views/public/brand/`, comutatoare `brand.*` |
 | Butcher Shop, Live Fire | pagini de conținut + categorii `kind` noi; componentele vizuale din `frontend/` |
 | Vânzarea online a cardurilor cadou | `gift_cards` + `Club::issueGiftCards()`; de adăugat un produs „card cadou” și emiterea automată după plată |
-| Marketing automatizat, CRM, rapoarte | `customers` (acord de marketing), `email_templates`, `orders`, `order_items` |
+| Rapoarte, fișa clientului, emailuri automate | **livrat în v1.6.0**: `Services/Reports`, `Services/Automation`, `Admin/ReportsController`, `CustomersController::show` |
+| Campanii de email către segmente (newsletter) | segmentele din Clienți + `email_templates`; de adăugat trimiterea în loturi și statistici |
 | Livrare la domiciliu | deja implementată în flux (`delivery.enabled`, taxă, prag de gratuitate); de configurat zona |

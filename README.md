@@ -5,15 +5,15 @@ Dezvoltator: VITIM SRL.
 
 Aplicație PHP 8.3 + MySQL/MariaDB, fără framework, gândită pentru hosting cPanel standard: site public cinematic,
 landing page-uri de campanie (Crăciun, Revelion), coș, precomenzi cu zi și interval orar, capacitate și stocuri,
-promoții și cupoane, plăți Stripe Checkout, rezervări de mese, catering, FUMURI Club (puncte, portofel, carduri cadou),
+promoții și cupoane, plăți Stripe Checkout, rezervări de mese, catering, FUMURI Club (puncte, portofel, carduri cadou), rapoarte de vânzări, emailuri automate,
 administrare proprie (FUMURI Control Center) cu modul de mentenanță, instalare și actualizări prin ZIP.
 
 ## Livrabile
 
 | Ce | Unde |
 |---|---|
-| Arhiva de instalare | `dist/FUMURI-v1.5.0-install.zip` |
-| Pachete de actualizare | `dist/FUMURI-v1.1.0-update.zip` (1.0.0 → 1.1.0), `dist/FUMURI-v1.2.0-update.zip` (1.1.0 → 1.2.0), `dist/FUMURI-v1.3.0-update.zip` (1.2.0 → 1.3.0), `dist/FUMURI-v1.4.0-update.zip` (1.3.0 → 1.4.0), `dist/FUMURI-v1.4.1-update.zip` (1.4.0 → 1.4.1), `dist/FUMURI-v1.5.0-update.zip` (1.4.1 → 1.5.0) (se încarcă în Control Center → Actualizări) |
+| Arhiva de instalare | `dist/FUMURI-v1.6.0-install.zip` |
+| Pachete de actualizare | `dist/FUMURI-v1.1.0-update.zip` (1.0.0 → 1.1.0), `dist/FUMURI-v1.2.0-update.zip` (1.1.0 → 1.2.0), `dist/FUMURI-v1.3.0-update.zip` (1.2.0 → 1.3.0), `dist/FUMURI-v1.4.0-update.zip` (1.3.0 → 1.4.0), `dist/FUMURI-v1.4.1-update.zip` (1.4.0 → 1.4.1), `dist/FUMURI-v1.5.0-update.zip` (1.4.1 → 1.5.0), `dist/FUMURI-v1.6.0-update.zip` (1.5.0 → 1.6.0) (se încarcă în Control Center → Actualizări) |
 | Cod sursă | `src/` (aplicația), `frontend/` (surse CSS/JS), `tools/`, `tests/` |
 | Prezentarea platformei (PDF) | [`docs/FUMURI-prezentare.pdf`](docs/FUMURI-prezentare.pdf) |
 | Ghid de utilizare cap-coadă (PDF) | [`docs/FUMURI-ghid-de-utilizare.pdf`](docs/FUMURI-ghid-de-utilizare.pdf) · sursă: [`docs/ghid-utilizare.md`](docs/ghid-utilizare.md) |

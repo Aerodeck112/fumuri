@@ -1,6 +1,6 @@
 title: Ghid de utilizare
 subtitle: De la prima comandă a clientului până la backup: cum se folosește platforma FUMURI, pas cu pas.
-meta: restaurantfumuri.ro · FUMURI Control Center · versiunea 1.5.0 · decembrie 2026
+meta: restaurantfumuri.ro · FUMURI Control Center · versiunea 1.6.0 · decembrie 2026
 
 # 1. Cum este organizată platforma
 
@@ -68,6 +68,7 @@ După trimitere clientul vede pagina comenzii lui, cu numărul comenzii (de form
 |---|---|
 | a trimis comanda (plată la ridicare) | confirmarea comenzii |
 | a plătit cu cardul | plată confirmată |
+| cu o zi înainte de ridicare (dacă ai activat reamintirea) | reamintire cu ziua, ora și suma de plată |
 | comanda este gata | „comanda ta este gata” |
 | comanda a fost anulată | anunț de anulare |
 
@@ -219,6 +220,12 @@ Pe fiecare comandă apar produsele, observațiile clientului, telefonul și suma
 
 ![Lista de producție pentru o zi](img/a-productie.jpg){.half}
 
+## Rapoarte
+
+![Rapoarte: cifre-cheie comparate cu perioada anterioară, graficul vânzărilor și cele mai vândute produse](img/a-rapoarte.jpg)
+
+**Rapoarte** răspunde la „cât am vândut, ce și cui”. Alegi perioada și dacă zilele se numără după data comenzii sau după data ridicării. Vezi vânzările, numărul de comenzi, valoarea medie și clienții, fiecare comparată cu perioada anterioară; apoi graficul pe zile, produsele și categoriile, împărțirea pe campanie, plată și interval orar, reducerile folosite și clienții noi față de cei care revin. Zilele și produsele se exportă în CSV.
+
 # 7. Program, intervale și capacitate
 
 ## Programul săptămânal
@@ -297,7 +304,8 @@ Lista membrilor se caută și se exportă. În fișa unui membru vezi tot istori
 | Titlul și descrierea din Google | **SEO** |
 | Google Search Console (verificare prin etichetă sau fișier HTML) și adresa sitemap-ului | **Marketing → Google Search Console** |
 | Google Tag Manager, Analytics 4, Google Ads, Meta Pixel | **Marketing** |
-| Lista clienților, export, ștergerea datelor la cerere | **Clienți** |
+| Lista clienților pe segmente, fișa fiecărui client, note interne, export, ștergerea datelor la cerere | **Clienți** |
+| Reamintirea ridicării și cererea de recenzie, trimise automat | **Emailuri și notificări → Emailuri automate** |
 
 În paginile juridice, codurile `[[firma]]`, `[[cui]]`, `[[adresa]]`, `[[telefon]]`, `[[email]]` se înlocuiesc singure cu datele din Setări generale. După ce ai verificat o pagină, bifează „Am verificat conținutul”.
 
@@ -348,6 +356,7 @@ Pe durata actualizării site-ul intră singur în mentenanță. Dacă apare o er
 | | te uiți la verificări | Mentenanță |
 | **În ziua ridicării** | tipărești lista de producție; personalul lucrează din „Comenzile zilei” | Listă de producție |
 | **Săptămânal** | descarci un backup cu fotografii | Backup |
+| | te uiți la vânzări și la produsele care merg | Rapoarte |
 | | răspunzi la rezervări și la cererile de catering | Rezervări, Catering |
 | **Lunar** | optimizezi baza de date; verifici conturile active | Mentenanță, Utilizatori și roluri |
 | **După campanie** | dezactivezi campania, exporți comenzile, faci backup | Campanii, Comenzi, Backup |

@@ -386,6 +386,8 @@ CREATE TABLE `orders` (
   `marketing_opt_in` tinyint(1) NOT NULL DEFAULT 0,
   `analytics_tracked_at` datetime DEFAULT NULL,
   `confirmation_sent_at` datetime DEFAULT NULL,
+  `reminder_sent_at` datetime DEFAULT NULL,
+  `review_sent_at` datetime DEFAULT NULL,
   `paid_at` datetime DEFAULT NULL,
   `completed_at` datetime DEFAULT NULL,
   `cancelled_at` datetime DEFAULT NULL,
@@ -400,7 +402,8 @@ CREATE TABLE `orders` (
   KEY `idx_ord_email` (`customer_email`),
   KEY `idx_ord_stripe` (`stripe_session_id`),
   KEY `idx_ord_created` (`created_at`),
-  KEY `idx_orders_club` (`club_account_id`)
+  KEY `idx_orders_club` (`club_account_id`),
+  KEY `idx_ord_customer` (`customer_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `order_days` (

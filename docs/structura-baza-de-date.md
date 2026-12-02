@@ -451,7 +451,7 @@ Comenzi și precomenzi: status, plată, interval, client, totaluri, rezervare te
 | `pickup_day` | date | nu |  | MUL |
 | `slot_start` | time | da |  |  |
 | `slot_end` | time | da |  |  |
-| `customer_id` | int(10) unsigned | da |  |  |
+| `customer_id` | int(10) unsigned | da |  | MUL |
 | `customer_name` | varchar(150) | nu |  |  |
 | `customer_email` | varchar(190) | nu |  | MUL |
 | `customer_phone` | varchar(30) | nu |  |  |
@@ -483,6 +483,8 @@ Comenzi și precomenzi: status, plată, interval, client, totaluri, rezervare te
 | `marketing_opt_in` | tinyint(1) | nu | `0` |  |
 | `analytics_tracked_at` | datetime | da |  |  |
 | `confirmation_sent_at` | datetime | da |  |  |
+| `reminder_sent_at` | datetime | da |  |  |
+| `review_sent_at` | datetime | da |  |  |
 | `paid_at` | datetime | da |  |  |
 | `completed_at` | datetime | da |  |  |
 | `cancelled_at` | datetime | da |  |  |

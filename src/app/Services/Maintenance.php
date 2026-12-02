@@ -141,6 +141,9 @@ final class Maintenance
         }
         $out['logs_removed'] = $logs;
         $out['club_retried'] = Club::retryMissed();
+        $auto = Automation::run();
+        $out['reminders_sent'] = $auto['reminders'];
+        $out['reviews_sent'] = $auto['reviews'];
         $out['auto_backup'] = self::autoBackup() ? 1 : 0;
         Settings::set('maintenance.last_run', now());
         return $out;

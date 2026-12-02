@@ -9,6 +9,11 @@ $qs = static fn(array $extra = []) => array_merge($query, $extra);
       <option value="">Toți clienții</option>
       <option value="1"<?= $f['marketing'] === '1' ? ' selected' : '' ?>>Doar cei cu acord</option>
     </select></div>
+  <div class="field"><label for="segment">Segment</label>
+    <select id="segment" name="segment">
+      <option value="">Toate</option>
+      <?php foreach (\Fumuri\Controllers\Admin\CustomersController::SEGMENTS as $k => $l): ?><option value="<?= e($k) ?>"<?= ($f['segment'] ?? '') === $k ? ' selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?>
+    </select></div>
   <button class="btn btn--dark" type="submit">Caută</button>
   <?php if ($query): ?><a class="btn" href="<?= e(admin_url('clienti')) ?>">Resetează</a><?php endif; ?>
 </form>
@@ -28,7 +33,7 @@ $qs = static fn(array $extra = []) => array_merge($query, $extra);
     <tbody>
     <?php foreach ($rows as $c): ?>
       <tr>
-        <td><a href="<?= e(admin_url('comenzi', ['q' => $c['email']])) ?>"><strong><?= e($c['name']) ?></strong></a><span class="sub">client din <?= e(dmy($c['created_at'], false)) ?></span></td>
+        <td><a href="<?= e(admin_url('clienti/' . (int)$c['id'])) ?>"><strong><?= e($c['name']) ?></strong></a><span class="sub">client din <?= e(dmy($c['created_at'], false)) ?></span></td>
         <td><a href="mailto:<?= e($c['email']) ?>"><?= e($c['email']) ?></a></td>
         <td class="nowrap"><?php if ($c['phone']): ?><a href="<?= e(tel_href($c['phone'])) ?>"><?= e($c['phone']) ?></a><?php else: ?>—<?php endif; ?></td>
         <td class="num"><a href="<?= e(admin_url('comenzi', ['q' => $c['email']])) ?>"><?= (int)$c['orders_count'] ?></a></td>
@@ -36,7 +41,7 @@ $qs = static fn(array $extra = []) => array_merge($query, $extra);
         <td class="nowrap"><?= e(dmy($c['last_order_at'])) ?></td>
         <td><?= yesno($c['marketing_opt_in'], 'Acord', 'Fără acord') ?><?php if ($c['marketing_opt_in_at']): ?><span class="sub">din <?= e(dmy($c['marketing_opt_in_at'], false)) ?></span><?php endif; ?></td>
         <td class="actions">
-          <a class="btn btn--sm" href="<?= e(admin_url('comenzi', ['q' => $c['email']])) ?>">Comenzi</a>
+          <a class="btn btn--sm" href="<?= e(admin_url('clienti/' . (int)$c['id'])) ?>">Fișa clientului</a>
           <?= post_button(admin_url('clienti/' . (int)$c['id'] . '/sterge'), 'Șterge datele', [
               'confirm' => 'Ștergi datele personale ale clientului ' . $c['name'] . '? Numele, emailul, telefonul și adresele de livrare sunt șterse definitiv. Comenzile lui rămân în evidență (pentru contabilitate), dar anonimizate. Operațiunea nu poate fi anulată.',
               'class' => 'btn btn--sm btn--danger',

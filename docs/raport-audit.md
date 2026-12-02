@@ -6,6 +6,8 @@ Data: 1 decembrie 2026 · Versiune auditată: 1.4.0 (arhiva `dist/FUMURI-v1.4.0-
 
 > **Actualizare – v1.5.0.** Subsol refăcut, cu datele de identificare ale firmei și pictograma ANPC – SAL (link către `reclamatiisal.anpc.ro`, conform Ordinului ANPC 449/2022 modificat prin Ordinul 270/2026; platforma SOL nu mai există); buton „Comandă cu obligație de plată” și informarea despre dreptul de retragere; aliniere unică a antetului și a secțiunilor; fotografii la proporții egale; biblioteca de fotografii din Control Center reparată; fum și scântei pe toate paginile; Google Search Console în Marketing; selector de limbă și în subsol. După modificări: suita automată **514 / 514**, auditul din browser 465 de adrese și 158 de afișări fără probleme, 0 reguli de accesibilitate încălcate. Cerințele legale au fost verificate din surse publice din 2026, nu din textul oficial al ordinelor: confirmă-le cu un consilier juridic.
 
+> **Actualizare – v1.6.0.** Module noi: Rapoarte de vânzări, fișa clientului cu segmente, emailuri automate (reamintirea ridicării, cererea de recenzie cu dezabonare). Suita automată: **565 / 565** (51 de teste noi, inclusiv parametri ostili în rapoarte, trimitere o singură dată per comandă, semnătura linkului de dezabonare).
+
 ## Concluzie
 
 Platforma este pregătită tehnic pentru lansare. Toate verificările automate trec, nu a rămas deschisă nicio problemă găsită în audit, iar instalarea și actualizarea au fost probate cap-coadă cu arhivele reale. Auditul a găsit **21 de probleme** (niciuna gravă); toate au fost corectate în această versiune și sunt acoperite de teste.

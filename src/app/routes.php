@@ -46,6 +46,9 @@ return static function (Router $r): void {
     $r->post('/club/cont/card-cadou', [C\ClubController::class, 'giftCard']);
     $r->post('/club/iesire', [C\ClubController::class, 'logout']);
 
+    $r->get('/dezabonare/{id:\d+}-{sig:[a-f0-9]{32}}', [C\PageController::class, 'unsubscribe']);
+    $r->post('/dezabonare/{id:\d+}-{sig:[a-f0-9]{32}}', [C\PageController::class, 'unsubscribeConfirm'], ['api']);
+
     $r->get('/meat-atlas', [C\BrandController::class, 'atlas']);
     $r->get('/smoke-lab', [C\BrandController::class, 'smokeLab']);
     $r->get('/restaurant', [C\BrandController::class, 'restaurant']);
@@ -172,7 +175,12 @@ return static function (Router $r): void {
             $r->post('/capacitate/interval/{id:\d+}/sterge', [A\ScheduleController::class, 'deleteSlot']);
         });
 
+        $r->get('/rapoarte', [A\ReportsController::class, 'index'], ['perm:reports']);
+        $r->get('/rapoarte/export', [A\ReportsController::class, 'export'], ['perm:reports']);
         $r->get('/clienti', [A\CustomersController::class, 'index'], ['perm:customers']);
+        $r->get('/clienti/{id:\d+}', [A\CustomersController::class, 'show'], ['perm:customers']);
+        $r->post('/clienti/{id:\d+}/nota', [A\CustomersController::class, 'note'], ['perm:customers']);
+        $r->post('/clienti/{id:\d+}/marketing', [A\CustomersController::class, 'marketing'], ['perm:customers']);
         $r->get('/clienti/export', [A\CustomersController::class, 'export'], ['perm:customers']);
         $r->post('/clienti/{id:\d+}/sterge', [A\CustomersController::class, 'anonymize'], ['perm:customers']);
 
@@ -199,6 +207,7 @@ return static function (Router $r): void {
         $r->post('/emailuri/setari', [A\EmailsController::class, 'settings'], ['perm:emails']);
         $r->post('/emailuri/sablon', [A\EmailsController::class, 'template'], ['perm:emails']);
         $r->post('/emailuri/test', [A\EmailsController::class, 'test'], ['perm:emails']);
+        $r->post('/emailuri/automate', [A\EmailsController::class, 'automation'], ['perm:emails']);
 
         $r->get('/seo', [A\SeoController::class, 'index'], ['perm:seo']);
         $r->post('/seo', [A\SeoController::class, 'save'], ['perm:seo']);

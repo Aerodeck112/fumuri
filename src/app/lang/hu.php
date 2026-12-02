@@ -523,4 +523,9 @@ return [
     'footer.sal_text' => 'Alternatív vitarendezés (SAL)',
     'checkout.cancel_link' => 'Lemondási feltételek',
     'a11y.language' => 'A webhely nyelve',
+    // Dezabonare (v1.6.0)
+    'unsub.title' => 'Leiratkozás',
+    'unsub.text' => 'Erre a címre többé nem küldünk kereskedelmi üzeneteket: {email}. A rendeléseiddel kapcsolatos üzeneteket (visszaigazolás, emlékeztető) továbbra is megkapod.',
+    'unsub.btn' => 'Leiratkozás megerősítése',
+    'unsub.done' => 'Leiratkoztál. Többé nem küldünk kereskedelmi üzeneteket.',
 ];

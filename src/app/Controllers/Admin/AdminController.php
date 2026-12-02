@@ -33,6 +33,7 @@ abstract class AdminController
             ['Fotografii', 'fotografii', 'catalog'],
         ],
         'Vânzări' => [
+            ['Rapoarte', 'rapoarte', 'reports'],
             ['Campanii sezoniere', 'campanii', 'promotions'],
             ['Promoții și cupoane', 'promotii', 'promotions'],
             ['FUMURI Club', 'club', 'club'],

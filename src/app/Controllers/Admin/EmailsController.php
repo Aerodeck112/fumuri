@@ -42,6 +42,16 @@ final class EmailsController extends AdminController
             's' => $form === 'settings' ? array_filter($old, 'is_string') + $s : $s,
             'passSet' => $pass !== '',
             'passLast4' => $pass !== '' ? mb_substr($pass, -4) : '',
+            'auto' => [
+                'reminder_enabled' => Settings::bool('automation.reminder_enabled', false),
+                'reminder_hour' => Settings::int('automation.reminder_hour', 17),
+                'review_enabled' => Settings::bool('automation.review_enabled', false),
+                'review_delay_hours' => Settings::int('automation.review_delay_hours', 24),
+                'review_url' => (string)Settings::get('business.review_url', ''),
+                'cronOk' => ($lr = (string)Settings::get('cron.last_run', '')) !== '' && time() - (int)strtotime($lr) < 3600,
+                'sentReminders' => (int)$db->val('SELECT COUNT(*) FROM orders WHERE reminder_sent_at IS NOT NULL'),
+                'sentReviews' => (int)$db->val('SELECT COUNT(*) FROM orders WHERE review_sent_at IS NOT NULL'),
+            ],
             'templates' => $db->all('SELECT * FROM email_templates ORDER BY name'),
             'oldTemplate' => $form === 'template' ? $old : [],
             'testTo' => $form === 'test' ? (string)($old['to'] ?? '') : (string)(Auth::user()['email'] ?? ''),
@@ -130,6 +140,25 @@ final class EmailsController extends AdminController
             $this->to($back, 'Setările au fost salvate. În modul „Doar jurnal”, emailurile NU ajung la clienți – sunt doar salvate pe server.', 'warning');
         }
         $this->to($back, 'Setările de email au fost salvate. Trimite un email de test ca să verifici livrarea.');
+    }
+
+    /** Emailuri automate: reamintirea ridicarii si cererea de recenzie. */
+    public function automation(Request $req): never
+    {
+        $url = trim($req->str('review_url', 400));
+        if ($url !== '' && (!preg_match('#^https://#i', $url) || !filter_var($url, FILTER_VALIDATE_URL))) {
+            $this->fail('emailuri#automate', 'Linkul pentru recenzii trebuie să fie o adresă completă care începe cu https://.');
+        }
+        if ($req->bool('review_enabled') && $url === '') {
+            $this->fail('emailuri#automate', 'Pentru cererea de recenzie completează linkul către pagina de recenzii (de exemplu linkul din Google Business Profile).');
+        }
+        Settings::set('automation.reminder_enabled', $req->bool('reminder_enabled'));
+        Settings::set('automation.reminder_hour', max(0, min(23, $req->int('reminder_hour'))));
+        Settings::set('automation.review_enabled', $req->bool('review_enabled'));
+        Settings::set('automation.review_delay_hours', max(1, min(720, $req->int('review_delay_hours') ?: 24)));
+        Settings::set('business.review_url', $url);
+        $this->audit('emails.automation_saved', 'setting', 'automation', ['reminder' => $req->bool('reminder_enabled'), 'review' => $req->bool('review_enabled')]);
+        $this->to('emailuri#automate', 'Emailurile automate au fost salvate.');
     }
 
     public function template(Request $req): never

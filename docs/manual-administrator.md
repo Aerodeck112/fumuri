@@ -149,6 +149,33 @@ O comandă cu cardul devine „Achitată” numai după confirmarea Stripe. Dac�
 ### Pagini de brand (din v1.3.0)
 Site-ul are patru pagini noi: **Meat Atlas** (`/meat-atlas`, ilustrație interactivă a bucăților de vită), **Smoke Lab** (`/smoke-lab`, cum funcționează afumarea lentă), **Restaurant** (`/restaurant`) și **On Wheels** (`/on-wheels`). Sunt active implicit și apar în meniu și în subsol. Le poți ascunde din **Texte prima pagină → Pagini de brand**. Pagina Restaurant preia adresa, telefonul și programul din Setări generale; On Wheels afișează linkurile de social media dacă sunt completate.
 
+### Rapoarte (din v1.6.0)
+
+**Rapoarte** (proprietar și manager) arată vânzările pentru perioada aleasă: azi, ultimele 7 sau 30 de zile, luna, anul, următoarele 30 de zile sau un interval ales. Zilele se pot număra după **data comenzii** sau după **data ridicării** (util pentru precomenzi).
+
+- **Cifre-cheie**: vânzări, număr de comenzi, valoarea medie, clienți – fiecare comparată cu perioada anterioară de aceeași lungime; apoi încasat, de încasat la predare, reduceri acordate, porții vândute, comenzi anulate și expirate.
+- **Graficul** vânzărilor pe zile (pe săptămâni sau luni la intervale lungi), cu tabelul aferent.
+- **Produse și categorii**, **campanie**, **metodă de plată**, **mod de predare**, **interval orar**, **reduceri folosite**.
+- **Clienți** noi și care revin, cei mai buni clienți; **FUMURI Club** (puncte, cashback, portofel), dacă este activ.
+- **Export CSV** pentru zile și pentru produse.
+
+Se numără comenzile noi, confirmate, în pregătire, gata și finalizate. Cele anulate și expirate apar separat și nu intră în vânzări.
+
+### Fișa clientului (din v1.6.0)
+
+În **Clienți**, numele duce la **fișa clientului**: date de contact, număr de comenzi, total și valoare medie, toate comenzile, rezervările și cererile de catering, contul FUMURI Club, preparatele comandate cel mai des, ultimele emailuri trimise și o **notă internă**. Lista se filtrează pe **segmente** calculate din comenzi: noi, fideli (3 comenzi sau mai multe), inactivi (fără comandă de 90 de zile), membri de club. Exportul CSV respectă filtrul.
+
+Acordul de marketing îl dă doar clientul (bifa de la comandă). Din fișă îl poți **retrage** la cererea lui; nu îl poți acorda în locul lui.
+
+### Emailuri automate (din v1.6.0)
+
+În **Emailuri și notificări → Emailuri automate** (oprite până le activezi):
+
+- **Reamintirea ridicării** – cu o zi înainte, după ora aleasă, clientul primește ziua și intervalul, produsele și suma de plată. Este un mesaj despre comanda lui, deci nu depinde de acordul de marketing.
+- **Cererea de recenzie** – la numărul de ore ales după finalizarea comenzii, doar clienților cu acord de marketing, cel mult o dată la 180 de zile, cu link de dezabonare. Are nevoie de linkul către pagina ta de recenzii (de exemplu din Google Business Profile).
+
+Fiecare email se trimite o singură dată per comandă și are nevoie de sarcina cron. Textele se modifică la „Șabloane de email”.
+
 ### Conformitate: subsol, ANPC, comanda cu obligație de plată (din v1.5.0)
 
 - **Datele firmei** (denumire, CUI, nr. Registrul Comerțului, sediu, opțional capital social) se completează în **Setări generale → Datele firmei** și apar singure în subsolul fiecărei pagini și în paginile juridice.

@@ -110,3 +110,31 @@ const markScrollable = () => document.querySelectorAll('.table-wrap, pre').forEa
 });
 markScrollable();
 window.addEventListener('resize', markScrollable);
+
+// Grafice: eticheta la trecerea cu mausul sau la focus din tastatura (valorile sunt si in tabel).
+document.querySelectorAll('[data-chart]').forEach((chart) => {
+  const tip = chart.querySelector('[data-chart-tip]');
+  if (!tip) return;
+  const show = (bar) => {
+    tip.textContent = '';
+    const v = document.createElement('strong');
+    v.textContent = bar.dataset.value || '';
+    const t = document.createElement('span');
+    t.textContent = `${bar.dataset.title || ''} · ${bar.dataset.extra || ''}`;
+    tip.append(v, t);
+    const box = chart.getBoundingClientRect();
+    const col = (bar.querySelector('.chart__col') || bar.querySelector('.chart__hit')).getBoundingClientRect();
+    tip.hidden = false;
+    const half = tip.offsetWidth / 2;
+    const x = Math.min(box.width - half - 4, Math.max(half + 4, col.left + col.width / 2 - box.left));
+    tip.style.left = `${x}px`;
+    tip.style.top = `${Math.max(34, col.top - box.top - 8)}px`;
+  };
+  const hide = () => { tip.hidden = true; };
+  chart.querySelectorAll('.chart__bar').forEach((bar) => {
+    bar.addEventListener('pointerenter', () => show(bar));
+    bar.addEventListener('pointerleave', hide);
+    bar.addEventListener('focus', () => show(bar));
+    bar.addEventListener('blur', hide);
+  });
+});

@@ -276,3 +276,30 @@ pre.log:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 .table-wrap:focus-visible, pre:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
 /* Textele ascunse vizual (.sr-only) din tabele raman in interiorul zonei derulabile. */
 .table-wrap { position: relative; }
+
+/* Rapoarte: grafic cu coloane (o singura serie), linii de reper discrete, text in culorile de text */
+.stats--minor .stat__value { font-size: 21px; }
+.stat__trend { display: block; margin-top: 4px; font-size: 13.5px; font-weight: 500; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart__grid { stroke: #e9e1d5; stroke-width: 1; }
+.chart__axis { stroke: #cfc5b6; stroke-width: 1; }
+.chart__tick { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.chart__label { font-size: 12.5px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.chart__col { fill: #9a4a1f; transition: fill 0.12s; }
+.chart__hit { fill: transparent; }
+.chart__bar { outline: none; cursor: default; }
+.chart__bar:hover .chart__col, .chart__bar:focus-visible .chart__col { fill: #6f3312; }
+.chart__bar:hover .chart__hit, .chart__bar:focus-visible .chart__hit { fill: rgba(154, 74, 31, 0.07); }
+.chart__bar:focus-visible .chart__hit { stroke: var(--ink); stroke-width: 1.5; }
+.chart__tip { position: absolute; z-index: 5; pointer-events: none; background: var(--ink); color: #fff; padding: 7px 10px; border-radius: 6px; font-size: 13px; line-height: 1.35; white-space: nowrap; transform: translate(-50%, -100%); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
+.chart__tip strong { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+.chart__tip span { display: block; opacity: 0.8; }
+.meter-cell { width: 26%; min-width: 70px; }
+.meter { display: block; height: 8px; border-radius: 0 4px 4px 0; background: #efe8dc; overflow: hidden; }
+.meter > span { display: block; height: 100%; background: #9a4a1f; border-radius: 0 4px 4px 0; }
+@media (max-width: 700px) { .meter-cell { display: none; } }
+ul.plain { list-style: none; display: grid; gap: 6px; }
+/* Cifrele mari nu ies din caseta lor pe ecranele inguste. */
+.stat { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .stat dd, .stat__value { font-size: 24px; } .stats--minor .stat__value { font-size: 19px; } }
