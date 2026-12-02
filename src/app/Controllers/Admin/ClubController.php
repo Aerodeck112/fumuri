@@ -231,14 +231,53 @@ final class ClubController extends AdminController
             'title' => 'FUMURI Club – carduri cadou',
             'status' => $status,
             'rows' => $db->all(
-                "SELECT g.*, c.name AS member_name, ad.name AS admin_name FROM gift_cards g
+                "SELECT g.*, c.name AS member_name, ad.name AS admin_name, go.buyer_name, go.buyer_email, go.status AS online_status FROM gift_cards g
                  LEFT JOIN loyalty_accounts a ON a.id = g.redeemed_by LEFT JOIN customers c ON c.id = a.customer_id LEFT JOIN admins ad ON ad.id = g.admin_id
+                 LEFT JOIN gift_orders go ON go.gift_card_id = g.id
                  $w ORDER BY g.id DESC LIMIT 500",
                 $w ? [$status] : []
             ),
             'totals' => $db->all('SELECT status, COUNT(*) AS n, COALESCE(SUM(amount_cents),0) AS amount FROM gift_cards GROUP BY status'),
             'old' => $this->old(),
+            'online' => [
+                'enabled' => Settings::bool('giftcards.online', false),
+                'amounts' => implode('; ', array_map(static fn($c) => rtrim(rtrim(number_format($c / 100, 2, ',', ''), '0'), ','), \Fumuri\Services\GiftCards::amounts())),
+                'months' => Settings::int('giftcards.valid_months', 12),
+                'clubOn' => Club::enabled(),
+                'stripeOn' => \Fumuri\Services\Stripe::configured(),
+                'live' => \Fumuri\Services\GiftCards::enabled(),
+                'sold' => $db->one("SELECT COUNT(*) AS n, COALESCE(SUM(amount_cents),0) AS amount FROM gift_orders WHERE status = 'paid'"),
+            ],
         ]);
+    }
+
+    /** Vanzarea online a cardurilor cadou: comutator, sumele oferite, valabilitatea. */
+    public function saveOnline(Request $req): never
+    {
+        $amounts = [];
+        foreach (preg_split('/[;\n]+|,\s+|\s{2,}/', str_replace(["\r"], '', (string)$req->str('amounts', 300))) ?: [] as $part) {
+            $part = trim($part);
+            if ($part === '') {
+                continue;
+            }
+            $c = to_cents($part);
+            if ($c < 1000 || $c > 500000) {
+                $this->fail('club/carduri#online', 'Fiecare valoare trebuie să fie între 10 și 5.000 lei. Scrie-le separate prin punct și virgulă, de exemplu: 100; 200; 300.', $_POST);
+            }
+            $amounts[$c] = $c;
+        }
+        sort($amounts);
+        if (count($amounts) > 8) {
+            $this->fail('club/carduri#online', 'Poți oferi cel mult 8 valori.', $_POST);
+        }
+        if ($req->bool('online') && !$amounts) {
+            $this->fail('club/carduri#online', 'Pentru a activa vânzarea online scrie cel puțin o valoare de card.', $_POST);
+        }
+        Settings::set('giftcards.amounts', array_values($amounts));
+        Settings::set('giftcards.valid_months', max(0, min(120, $req->int('months'))));
+        Settings::set('giftcards.online', $req->bool('online'));
+        $this->audit('club.giftcards_online', 'settings', null, ['online' => $req->bool('online'), 'amounts' => array_values($amounts)]);
+        $this->to('club/carduri#online', 'Setările pentru vânzarea online au fost salvate.');
     }
 
     public function issueCards(Request $req): never

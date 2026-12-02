@@ -5,7 +5,7 @@ Generat automat din baza de date (`php tools/gen-docs.php db`). Motor: InnoDB, s
 Convenții: sumele sunt în **bani** (1 leu = 100), cantitățile sunt `DECIMAL(9,3)` (permit vânzarea la kg), datele sunt în ora României.
 Schema se creează și se actualizează exclusiv prin migrații versionate (`src/app/migrations/NNNN_nume.php`).
 
-## Tabele (40)
+## Tabele (43)
 
 | Tabel | Rol |
 |---|---|
@@ -21,9 +21,12 @@ Schema se creează și se actualizează exclusiv prin migrații versionate (`src
 | [`coupons`](#coupons) | Cupoane: procent sau sumă fixă, valabilitate, limite de utilizare, excluderi, regulă de cumul. |
 | [`coupon_redemptions`](#coupon_redemptions) | Utilizările cupoanelor, pe comandă și pe client. |
 | [`customers`](#customers) | Clienți (fără cont): email, nume, telefon, acord de marketing, statistici. |
+| [`email_campaigns`](#email_campaigns) | Campanii de email către clienții cu acord de marketing (v1.7.0): subiect, text, segment, stare, contoare. |
+| [`email_campaign_recipients`](#email_campaign_recipients) | Destinatarii fiecărei campanii, fixați la pornire, cu starea trimiterii. |
 | [`email_log`](#email_log) | Jurnalul emailurilor trimise. |
 | [`email_templates`](#email_templates) | Șabloanele emailurilor tranzacționale (editabile). |
 | [`gift_cards`](#gift_cards) | Carduri cadou (v1.4.0): cod unic, valoare, stare (active / redeemed / void), expirare, cine l-a folosit. |
+| [`gift_orders`](#gift_orders) | Cereri de cumpărare online a cardurilor cadou (v1.7.0): sumă, cumpărător, destinatar, mesaj, starea plății, cardul emis. |
 | [`loyalty_accounts`](#loyalty_accounts) | Conturile FUMURI Club (v1.4.0): puncte, puncte din comenzi (pentru nivel), portofel, nivel, cod de recomandare, token de intrare (doar hash). |
 | [`loyalty_rewards`](#loyalty_rewards) | Recompensele FUMURI Club (v1.4.0): cost în puncte, valoarea cuponului, comanda minimă. |
 | [`loyalty_transactions`](#loyalty_transactions) | Mișcările din conturile FUMURI Club: puncte din comenzi, cashback, bonusuri, recompense, plăți și returnări din portofel, carduri cadou, ajustări. |
@@ -279,6 +282,41 @@ Clienți (fără cont): email, nume, telefon, acord de marketing, statistici.
 | `notes` | text | da |  |  |
 | `created_at` | datetime | nu |  |  |
 
+## email_campaigns
+
+Campanii de email către clienții cu acord de marketing (v1.7.0): subiect, text, segment, stare, contoare.
+
+| Coloană | Tip | Null | Implicit | Cheie |
+|---|---|---|---|---|
+| `id` | int(10) unsigned | nu |  | PRI auto_increment |
+| `subject` | varchar(200) | nu |  |  |
+| `body` | mediumtext | nu |  |  |
+| `segment` | varchar(20) | nu | `toti` |  |
+| `status` | varchar(12) | nu | `draft` | MUL |
+| `total` | int(10) unsigned | nu | `0` |  |
+| `sent` | int(10) unsigned | nu | `0` |  |
+| `failed` | int(10) unsigned | nu | `0` |  |
+| `admin_id` | int(10) unsigned | da |  |  |
+| `created_at` | datetime | nu |  |  |
+| `updated_at` | datetime | da |  |  |
+| `started_at` | datetime | da |  |  |
+| `finished_at` | datetime | da |  |  |
+
+## email_campaign_recipients
+
+Destinatarii fiecărei campanii, fixați la pornire, cu starea trimiterii.
+
+| Coloană | Tip | Null | Implicit | Cheie |
+|---|---|---|---|---|
+| `id` | bigint(20) unsigned | nu |  | PRI auto_increment |
+| `campaign_id` | int(10) unsigned | nu |  | MUL |
+| `customer_id` | int(10) unsigned | nu |  |  |
+| `email` | varchar(190) | nu |  |  |
+| `status` | varchar(10) | nu | `pending` |  |
+| `sent_at` | datetime | da |  |  |
+
+Chei străine: `campaign_id` → `email_campaigns.id`.
+
 ## email_log
 
 Jurnalul emailurilor trimise.
@@ -323,6 +361,29 @@ Carduri cadou (v1.4.0): cod unic, valoare, stare (active / redeemed / void), exp
 | `redeemed_by` | int(10) unsigned | da |  |  |
 | `redeemed_at` | datetime | da |  |  |
 | `admin_id` | int(10) unsigned | da |  |  |
+| `created_at` | datetime | nu |  |  |
+
+## gift_orders
+
+Cereri de cumpărare online a cardurilor cadou (v1.7.0): sumă, cumpărător, destinatar, mesaj, starea plății, cardul emis.
+
+| Coloană | Tip | Null | Implicit | Cheie |
+|---|---|---|---|---|
+| `id` | int(10) unsigned | nu |  | PRI auto_increment |
+| `token` | char(40) | nu |  | UNI |
+| `status` | varchar(12) | nu | `pending` | MUL |
+| `amount_cents` | int(10) unsigned | nu |  |  |
+| `buyer_name` | varchar(150) | nu |  |  |
+| `buyer_email` | varchar(190) | nu |  |  |
+| `recipient_name` | varchar(150) | da |  |  |
+| `recipient_email` | varchar(190) | da |  |  |
+| `message` | varchar(400) | da |  |  |
+| `locale` | varchar(5) | nu | `ro` |  |
+| `gift_card_id` | int(10) unsigned | da |  | MUL |
+| `stripe_session_id` | varchar(190) | da |  |  |
+| `stripe_payment_intent` | varchar(190) | da |  | MUL |
+| `livemode` | tinyint(1) | nu | `0` |  |
+| `paid_at` | datetime | da |  |  |
 | `created_at` | datetime | nu |  |  |
 
 ## loyalty_accounts

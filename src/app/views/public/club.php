@@ -77,6 +77,16 @@ $pct = static fn(float $v): string => rtrim(rtrim(number_format($v, 2, ',', ''),
 </section>
 <?php endif; ?>
 
+<?php if (\Fumuri\Services\GiftCards::enabled()): ?>
+<section class="band band--call">
+  <div class="wrap">
+    <h2 class="h-display"><?= e(t('gift.title')) ?></h2>
+    <p class="band__lead" style="margin-inline:auto"><?= e(t('gift.how_3')) ?></p>
+    <p class="hero__actions" style="justify-content:center"><a class="btn btn--primary btn--lg" href="<?= e(url('/card-cadou')) ?>"><?= e(t('gift.form_title')) ?></a></p>
+  </div>
+</section>
+<?php endif; ?>
+
 <?php if (!$member): ?>
 <div class="wrap club-forms">
   <section class="club-form" id="inscriere" aria-labelledby="h-join">

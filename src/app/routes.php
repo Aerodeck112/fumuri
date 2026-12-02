@@ -35,6 +35,11 @@ return static function (Router $r): void {
     $r->get('/rezervari/{token:[a-f0-9]{40}}', [C\ReservationController::class, 'view']);
     $r->post('/rezervari/{token:[a-f0-9]{40}}/anuleaza', [C\ReservationController::class, 'cancel'], ['api']);
 
+    // Card cadou cumparat online
+    $r->get('/card-cadou', [C\GiftCardController::class, 'show']);
+    $r->post('/card-cadou', [C\GiftCardController::class, 'buy'], ['api']);
+    $r->get('/card-cadou/{token:[a-f0-9]{40}}', [C\GiftCardController::class, 'view']);
+
     // FUMURI Club
     $r->get('/club', [C\ClubController::class, 'show']);
     $r->post('/club/inscriere', [C\ClubController::class, 'join'], ['api']);
@@ -113,6 +118,7 @@ return static function (Router $r): void {
             $r->post('/club/recompensa/{id:\d+}/sterge', [A\ClubController::class, 'deleteReward']);
             $r->get('/club/carduri', [A\ClubController::class, 'cards']);
             $r->post('/club/carduri', [A\ClubController::class, 'issueCards']);
+            $r->post('/club/carduri/online', [A\ClubController::class, 'saveOnline']);
             $r->get('/club/carduri/export', [A\ClubController::class, 'exportCards']);
             $r->post('/club/carduri/{id:\d+}/anuleaza', [A\ClubController::class, 'voidCard']);
         });
@@ -214,6 +220,17 @@ return static function (Router $r): void {
         $r->get('/marketing', [A\MarketingController::class, 'index'], ['perm:marketing']);
         $r->post('/marketing', [A\MarketingController::class, 'save'], ['perm:marketing']);
         $r->post('/marketing/search-console', [A\MarketingController::class, 'gsc'], ['perm:marketing']);
+        $r->group('', ['perm:marketing'], static function (Router $r): void {
+            $r->get('/newsletter', [A\NewsletterController::class, 'index']);
+            $r->get('/newsletter/nou', [A\NewsletterController::class, 'form']);
+            $r->get('/newsletter/{id:\d+}', [A\NewsletterController::class, 'form']);
+            $r->post('/newsletter/salveaza', [A\NewsletterController::class, 'save']);
+            $r->post('/newsletter/{id:\d+}/test', [A\NewsletterController::class, 'test']);
+            $r->post('/newsletter/{id:\d+}/trimite', [A\NewsletterController::class, 'send']);
+            $r->post('/newsletter/{id:\d+}/opreste', [A\NewsletterController::class, 'stop']);
+            $r->post('/newsletter/{id:\d+}/copiaza', [A\NewsletterController::class, 'duplicate']);
+            $r->post('/newsletter/{id:\d+}/sterge', [A\NewsletterController::class, 'delete']);
+        });
 
         $r->get('/setari', [A\SettingsController::class, 'index'], ['perm:settings']);
         $r->post('/setari', [A\SettingsController::class, 'save'], ['perm:settings']);

@@ -889,7 +889,7 @@ $section('9. Toate paginile de administrare', static function () {
     $admin = new Client();
     $admin->login();
     $pages = ['', 'comenzi', 'azi', 'comenzi/productie', 'comenzi/centralizator', 'capacitate', 'produse', 'produse/nou', 'categorii', 'optiuni', 'fotografii', 'campanii', 'campanii/nou',
-        'promotii', 'rezervari', 'catering', 'club', 'club/setari', 'club/carduri', 'mentenanta', 'rapoarte', 'clienti', 'plati', 'pagini', 'pagini/nou', 'continut', 'traduceri', 'emailuri', 'seo', 'marketing', 'program', 'setari', 'utilizatori', 'securitate', 'backup', 'actualizari', 'profil'];
+        'promotii', 'rezervari', 'catering', 'club', 'club/setari', 'club/carduri', 'mentenanta', 'rapoarte', 'newsletter', 'newsletter/nou', 'clienti', 'plati', 'pagini', 'pagini/nou', 'continut', 'traduceri', 'emailuri', 'seo', 'marketing', 'program', 'setari', 'utilizatori', 'securitate', 'backup', 'actualizari', 'profil'];
     foreach ($pages as $p) {
         $r = $admin->get('/control' . ($p !== '' ? '/' . $p : ''));
         T::ok($r['code'] === 200 && !preg_match('/Fatal error|Warning<\/b>|Notice<\/b>|Deprecated<\/b>|Uncaught/', $r['body']), 'Control Center: /' . ($p ?: 'panou') . ' se încarcă fără erori', 'cod ' . $r['code'] . ' ' . mb_substr(strip_tags($r['body']), 0, 200));
@@ -1274,6 +1274,7 @@ require __DIR__ . '/brand.php';
 require __DIR__ . '/club.php';
 require __DIR__ . '/legal.php';
 require __DIR__ . '/reports.php';
+require __DIR__ . '/giftnews.php';
 
 // ------------------------------------------------------------------ rulare
 $start = microtime(true);

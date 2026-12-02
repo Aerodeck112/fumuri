@@ -149,6 +149,27 @@ O comandă cu cardul devine „Achitată” numai după confirmarea Stripe. Dac�
 ### Pagini de brand (din v1.3.0)
 Site-ul are patru pagini noi: **Meat Atlas** (`/meat-atlas`, ilustrație interactivă a bucăților de vită), **Smoke Lab** (`/smoke-lab`, cum funcționează afumarea lentă), **Restaurant** (`/restaurant`) și **On Wheels** (`/on-wheels`). Sunt active implicit și apar în meniu și în subsol. Le poți ascunde din **Texte prima pagină → Pagini de brand**. Pagina Restaurant preia adresa, telefonul și programul din Setări generale; On Wheels afișează linkurile de social media dacă sunt completate.
 
+### Carduri cadou vândute online (din v1.7.0)
+
+În **FUMURI Club → Carduri cadou → Vânzare online** pornești vânzarea pe site, în pagina `/card-cadou`. Tu stabilești **valorile oferite** (de exemplu 100; 200; 300 lei) și **valabilitatea** în luni.
+
+- Clientul alege valoarea, își lasă numele și emailul, opțional numele și emailul destinatarului și un mesaj, apoi **plătește cu cardul** (Stripe).
+- Cardul se emite **abia după confirmarea plății**: codul ajunge pe email la cumpărător (și la destinatar, dacă a fost trecut) și apare pe o pagină care se poate tipări.
+- Destinatarul folosește codul în contul lui FUMURI Club; valoarea intră în portofel și se scade la plata comenzilor.
+- Dacă rambursezi plata din contul Stripe, cardul nefolosit este **anulat** automat. Dacă fusese deja folosit, rămâne folosit și apare o notă în jurnalul de plăți, ca să corectezi manual soldul membrului.
+
+Vânzarea online are nevoie de FUMURI Club activ și de plata cu cardul configurată. Cardurile vândute online apar în aceeași listă cu cele emise de tine, marcate „online”.
+
+### Campanii de email (din v1.7.0)
+
+**Campanii email** (în meniul „Conținut”) trimite un mesaj clienților care au bifat acordul pentru comunicări comerciale.
+
+1. **Campanie nouă**: scrii subiectul și textul (HTML simplu; `{{first_name}}` pune prenumele clientului) și alegi segmentul: toți cei cu acord, noi, fideli, inactivi sau membri de club.
+2. **Email de probă**: îl primești exact cum îl vor vedea clienții.
+3. **Trimite campania**: cere parola ta, pentru că nu poate fi retrasă. Mesajele pleacă în loturi (implicit 30 la fiecare rulare cron), ca să nu depășească limitele hostingului.
+
+Fiecare mesaj are antetul FUMURI și un **link de dezabonare**. Acordul este verificat din nou în momentul trimiterii: cine s-a dezabonat între timp este sărit. O campanie în curs poate fi oprită; una trimisă poate fi copiată într-o ciornă nouă.
+
 ### Rapoarte (din v1.6.0)
 
 **Rapoarte** (proprietar și manager) arată vânzările pentru perioada aleasă: azi, ultimele 7 sau 30 de zile, luna, anul, următoarele 30 de zile sau un interval ales. Zilele se pot număra după **data comenzii** sau după **data ridicării** (util pentru precomenzi).

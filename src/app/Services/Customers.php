@@ -11,6 +11,26 @@ use Fumuri\Core\App;
  */
 final class Customers
 {
+    /** Segmente calculate din comenzi (nu se salveaza nimic in plus despre client). */
+    public const SEGMENTS = [
+        'noi' => 'Noi (prima comandă în ultimele 30 de zile)',
+        'fideli' => 'Fideli (3 comenzi sau mai multe)',
+        'inactivi' => 'Inactivi (fără comandă de 90 de zile)',
+        'club' => 'Membri FUMURI Club',
+    ];
+
+    /** Conditia SQL a unui segment (aliasul tabelei customers este "c"). @return array{0:string,1:array} */
+    public static function segmentWhere(string $segment): array
+    {
+        return match ($segment) {
+            'noi' => ['c.orders_count = 1 AND c.last_order_at >= ?', [date('Y-m-d H:i:s', time() - 30 * 86400)]],
+            'fideli' => ['c.orders_count >= 3', []],
+            'inactivi' => ['c.orders_count >= 1 AND c.last_order_at < ?', [date('Y-m-d H:i:s', time() - 90 * 86400)]],
+            'club' => ['EXISTS (SELECT 1 FROM loyalty_accounts la WHERE la.customer_id = c.id)', []],
+            default => ['1=1', []],
+        };
+    }
+
     /** Creeaza/actualizeaza clientul unei comenzi si recalculeaza statisticile. */
     public static function sync(array $order): void
     {
@@ -80,6 +100,9 @@ final class Customers
             $db->run('UPDATE coupon_redemptions SET customer_email = ? WHERE customer_email = ?', [$anon, $c['email']]);
             $db->run('DELETE FROM email_log WHERE recipient = ?', [$c['email']]);
             Club::deleteForCustomer($db, $customerId);
+            $db->delete('email_campaign_recipients', 'customer_id = ?', [$customerId]);
+            $db->run("UPDATE gift_orders SET buyer_name = 'Client șters', buyer_email = ? WHERE buyer_email = ?", [$anon, $c['email']]);
+            $db->run('UPDATE gift_orders SET recipient_name = NULL, recipient_email = NULL, message = NULL WHERE recipient_email = ?', [$c['email']]);
             $db->delete('customers', 'id = ?', [$customerId]);
         });
     }

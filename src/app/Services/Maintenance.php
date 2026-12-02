@@ -144,6 +144,8 @@ final class Maintenance
         $auto = Automation::run();
         $out['reminders_sent'] = $auto['reminders'];
         $out['reviews_sent'] = $auto['reviews'];
+        $out['newsletter_sent'] = Newsletter::sendBatch();
+        $db->run("UPDATE gift_orders SET status = 'expired' WHERE status = 'pending' AND created_at < ?", [date('Y-m-d H:i:s', time() - 2 * 3600)]);
         $out['auto_backup'] = self::autoBackup() ? 1 : 0;
         Settings::set('maintenance.last_run', now());
         return $out;

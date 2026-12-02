@@ -80,6 +80,7 @@ $brandOn = array_filter(\Fumuri\Controllers\BrandController::PAGES, static fn($k
         <?php if (\Fumuri\Services\Reservations::enabled()): ?><li><a href="<?= e(url('/rezervari')) ?>"><?= e(t('nav.reservations')) ?></a></li><?php endif; ?>
         <?php if (\Fumuri\Services\Catering::enabled()): ?><li><a href="<?= e(url('/catering')) ?>"><?= e(t('nav.catering')) ?></a></li><?php endif; ?>
         <?php if (\Fumuri\Services\Club::enabled()): ?><li><a href="<?= e(url('/club')) ?>">FUMURI Club</a></li><?php endif; ?>
+        <?php if (\Fumuri\Services\GiftCards::enabled()): ?><li><a href="<?= e(url('/card-cadou')) ?>"><?= e(t('nav.gift')) ?></a></li><?php endif; ?>
       </ul>
     </nav>
 

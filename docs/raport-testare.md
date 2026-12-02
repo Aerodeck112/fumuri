@@ -1,12 +1,12 @@
-# Raport de testare FUMURI v1.6.0
+# Raport de testare FUMURI v1.7.0
 
-Data rulării: 02.12.2026 15:13  
+Data rulării: 02.12.2026 16:03  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 17.5 s)
+Comandă: `php tests/run.php` (durată: 18.4 s)
 
 ## Rezultat
 
-**565 verificări reușite, 0 eșuate.**
+**614 verificări reușite, 0 eșuate.**
 
 Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
 
@@ -20,7 +20,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 6. Comenzi simultane (concurență) | 9 | 0 |
 | 7. Plăți online (Stripe Checkout simulat) | 28 | 0 |
 | 8. Administrare: acces, roluri, statusuri | 41 | 0 |
-| 9. Toate paginile de administrare | 40 | 0 |
+| 9. Toate paginile de administrare | 42 | 0 |
 | 10. Încărcarea fișierelor | 5 | 0 |
 | 11. Backup și restaurare | 5 | 0 |
 | 12. Actualizări prin ZIP | 29 | 0 |
@@ -36,6 +36,8 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 22. Rapoarte de vânzări | 21 | 0 |
 | 23. Fișa clientului (CRM) | 11 | 0 |
 | 24. Emailuri automate: reamintire, cerere de recenzie, dezabonare | 18 | 0 |
+| 25. Carduri cadou cumpărate online | 26 | 0 |
+| 26. Campanii de email către clienți | 21 | 0 |
 
 ## 1. Pagini publice și protecția fișierelor
 
@@ -260,6 +262,8 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Control Center: /club/carduri se încarcă fără erori
 - ✅ Control Center: /mentenanta se încarcă fără erori
 - ✅ Control Center: /rapoarte se încarcă fără erori
+- ✅ Control Center: /newsletter se încarcă fără erori
+- ✅ Control Center: /newsletter/nou se încarcă fără erori
 - ✅ Control Center: /clienti se încarcă fără erori
 - ✅ Control Center: /plati se încarcă fără erori
 - ✅ Control Center: /pagini se încarcă fără erori
@@ -298,7 +302,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 
 ## 12. Actualizări prin ZIP
 
-- ✅ Pachetul de actualizare 1.6.1 a fost construit și semnat
+- ✅ Pachetul de actualizare 1.7.1 a fost construit și semnat
 - ✅ Pachetul conține doar fișierele modificate (3)
 - ✅ Fișier modificat după semnare → respins (integritate SHA-256)
 - ✅ Manifest modificat → semnătură invalidă → respins
@@ -313,7 +317,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Pachetul modificat încărcat prin Control Center este respins și șters
 - ✅ Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare
 - ✅ Fără parola administratorului, actualizarea nu pornește
-- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.6.1
+- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.7.1
 - ✅ Migrația din pachet a fost rulată
 - ✅ Fișierele eliminate din noua versiune sunt șterse
 - ✅ Comenzile, prețurile, fotografiile și configurația NU au fost modificate de actualizare
@@ -673,6 +677,59 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ După confirmare, clientul este dezabonat
 - ✅ Un client dezabonat nu mai primește cereri de recenzie
 - ✅ Setările și șabloanele emailurilor automate apar în Emailuri și notificări
+
+## 25. Carduri cadou cumpărate online
+
+- ✅ Vânzarea online a cardurilor cadou este oprită implicit (fără pagină, fără link)
+- ✅ Vânzarea nu poate fi activată fără nicio valoare de card
+- ✅ O valoare sub 10 lei este refuzată
+- ✅ Administratorul stabilește valorile (100, 200, 300 lei) și valabilitatea (12 luni)
+- ✅ Fără FUMURI Club activ, cardurile nu se vând (nu ar avea unde să fie folosite)
+- ✅ Pagina /card-cadou afișează valorile și valabilitatea; apare în subsol și în sitemap
+- ✅ Cereri invalide (valoare care nu este în listă, emailuri greșite, fără acord, robot) → refuzate
+- ✅ Cerere trimisă de pe alt site → 403
+- ✅ Cererea validă trimite clientul la plata cu cardul; niciun card nu este emis înainte de plată
+- ✅ Pagina cardului arată „în așteptare”, fără cod, cât timp plata nu este confirmată
+- ✅ Revenirea pe pagină fără plată reală NU emite cardul
+- ✅ Webhook cu semnătură invalidă → niciun card
+- ✅ După plata confirmată se emite un card activ de 200 lei, valabil 12 luni
+- ✅ Aceeași plată confirmată de mai multe ori emite un singur card
+- ✅ Cumpărătorul și destinatarul primesc fiecare câte un email cu cardul
+- ✅ Emailul destinatarului conține codul, mesajul (escapat) și linkul către card
+- ✅ Pagina cardului arată codul și mesajul (escapate), are buton de tipărire, nu este indexată și nu încarcă scripturi de măsurare
+- ✅ Un link de card inexistent → 404
+- ✅ Destinatarul încarcă cardul în portofelul FUMURI Club (200 lei)
+- ✅ Dacă webhook-ul întârzie, plata este verificată la procesator la întoarcerea clientului; cardul se emite o singură dată
+- ✅ Un session_id străin nu produce erori
+- ✅ Dacă suma încasată diferă de valoarea cardului, cardul nu se emite
+- ✅ O plată expirată este marcată ca atare, fără card
+- ✅ La rambursarea plății, cardul nefolosit este anulat
+- ✅ Un card deja folosit rămâne folosit la rambursare (este semnalat în jurnal pentru corecție manuală)
+- ✅ Cardurile vândute online apar în Control Center, cu cumpărătorul
+
+## 26. Campanii de email către clienți
+
+- ✅ Personalul nu are acces la campaniile de email
+- ✅ Destinatarii: doar clienții cu acord (8 din 9); segmentul „fideli” îi numără doar pe cei cu acord și minimum 3 comenzi (3)
+- ✅ Ciorne invalide (subiect prea scurt, text prea scurt, segment necunoscut) → refuzate
+- ✅ Ciorna este salvată; scripturile și atributele periculoase sunt eliminate din text
+- ✅ Subiectul este afișat escapat în listă
+- ✅ Emailul de probă pleacă doar la adresa indicată; campania rămâne ciornă
+- ✅ Fără parola administratorului, trimiterea nu pornește
+- ✅ Trimiterea pornește către cei 8 clienți cu acord; clientul fără acord nu este în listă
+- ✅ O campanie pornită nu mai poate fi modificată
+- ✅ Prima rulare cron trimite un lot de 5 mesaje; campania rămâne „se trimite”
+- ✅ Următoarele rulări trimit restul: 7 mesaje în total, clientul dezabonat între timp este sărit, campania devine „trimisă”
+- ✅ Niciun client nu primește același mesaj de două ori
+- ✅ Fiecare mesaj are prenumele clientului și linkul lui personal de dezabonare
+- ✅ Clienții fără acord sau dezabonați nu primesc nimic
+- ✅ Campania pe segmentul „fideli” are doar destinatarii din segment care au (încă) acord
+- ✅ O campanie oprită nu mai trimite nimic
+- ✅ Campaniile pornite nu pot fi șterse (rămân în evidență)
+- ✅ O campanie trimisă poate fi copiată într-o ciornă nouă
+- ✅ Ciornele pot fi șterse
+- ✅ O campanie fără niciun destinatar cu acord nu pornește
+- ✅ Ștergerea datelor unui client îl scoate și din listele campaniilor trimise
 
 ## Ce NU acoperă testele automate
 

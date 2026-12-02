@@ -213,6 +213,9 @@ final class Stripe
     /** Marcheaza comanda ca platita pe baza unei sesiuni Checkout platite (din webhook sau din pagina de succes). */
     public static function applyPaidSession(array $session): string
     {
+        if (!empty($session['metadata']['gift_order_id'])) {
+            return GiftCards::applyPaidSession($session);
+        }
         $orderId = (int)($session['metadata']['order_id'] ?? 0);
         $o = $orderId ? Orders::find($orderId) : null;
         if (!$o || ($o['stripe_session_id'] && $o['stripe_session_id'] !== ($session['id'] ?? ''))) {
@@ -237,6 +240,9 @@ final class Stripe
 
     private static function applyExpiredSession(array $session, string $note = 'Sesiunea de plată a expirat.'): string
     {
+        if (!empty($session['metadata']['gift_order_id'])) {
+            return GiftCards::applyExpiredSession($session);
+        }
         $orderId = (int)($session['metadata']['order_id'] ?? 0);
         $o = $orderId ? Orders::find($orderId) : null;
         if (!$o || $o['status'] !== 'pending_payment' || $o['stripe_session_id'] !== ($session['id'] ?? '')) {
@@ -252,7 +258,7 @@ final class Stripe
         $pi = (string)($charge['payment_intent'] ?? '');
         $o = $pi !== '' ? App::db()->one('SELECT * FROM orders WHERE stripe_payment_intent = ?', [$pi]) : null;
         if (!$o) {
-            return 'refund: order not found';
+            return GiftCards::applyRefund($charge) ?? 'refund: order not found';
         }
         $total = (int)($charge['amount_refunded'] ?? 0);
         $already = -(int)App::db()->val("SELECT COALESCE(SUM(amount_cents),0) FROM payments WHERE order_id = ? AND provider = 'stripe' AND kind = 'refund'", [(int)$o['id']]);

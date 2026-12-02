@@ -12,13 +12,7 @@ use Fumuri\Services\Customers;
 final class CustomersController extends AdminController
 {
     private const PER_PAGE = 50;
-    /** Segmente calculate din comenzi (nu se salveaza nimic in plus despre client). */
-    public const SEGMENTS = [
-        'noi' => 'Noi (prima comandă în ultimele 30 de zile)',
-        'fideli' => 'Fideli (3 comenzi sau mai multe)',
-        'inactivi' => 'Inactivi (fără comandă de 90 de zile)',
-        'club' => 'Membri FUMURI Club',
-    ];
+    public const SEGMENTS = Customers::SEGMENTS;
 
     /** Filtrul SQL comun listei si exportului. @return array{0:string,1:array,2:array} */
     private function filter(Request $req): array
@@ -40,16 +34,10 @@ final class CustomersController extends AdminController
         if ($f['marketing'] === '1') {
             $w[] = 'c.marketing_opt_in = 1';
         }
-        if ($f['segment'] === 'noi') {
-            $w[] = 'c.orders_count = 1 AND c.last_order_at >= ?';
-            $p[] = date('Y-m-d H:i:s', time() - 30 * 86400);
-        } elseif ($f['segment'] === 'fideli') {
-            $w[] = 'c.orders_count >= 3';
-        } elseif ($f['segment'] === 'inactivi') {
-            $w[] = 'c.orders_count >= 1 AND c.last_order_at < ?';
-            $p[] = date('Y-m-d H:i:s', time() - 90 * 86400);
-        } elseif ($f['segment'] === 'club') {
-            $w[] = 'EXISTS (SELECT 1 FROM loyalty_accounts la WHERE la.customer_id = c.id)';
+        if ($f['segment'] !== '') {
+            [$sw, $sp] = Customers::segmentWhere($f['segment']);
+            $w[] = $sw;
+            array_push($p, ...$sp);
         }
         return [implode(' AND ', $w), $p, $f];
     }

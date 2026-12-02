@@ -1,4 +1,4 @@
-# FUMURI – documentație tehnică (v1.6.0)
+# FUMURI – documentație tehnică (v1.7.0)
 
 Platforma oficială de comenzi și precomenzi a restaurantului FUMURI, Târgu Mureș. Dezvoltator: VITIM SRL.
 
@@ -108,6 +108,11 @@ Comenzile cu plată online intră în `pending_payment` și țin capacitatea și
 - **Sarcini periodice**: `Maintenance::run()` este apelat de `/cron/{cheie}` și de unealta „Curățenie periodică”: expiră rezervările neplătite, șterge sesiuni, limite de rată, tokenuri de club expirate și jurnale vechi, face backupul automat (`maintenance.auto_backup` = `daily` / `weekly`, după ora 3:00).
 - **Jurnale**: numele cerut este comparat cu lista fișierelor existente în `storage/logs/*.log` (`Maintenance::logPath`), deci nu se pot construi căi din cerere; se citesc cel mult ultimii 512 KB.
 
+### Carduri cadou online și campanii de email (v1.7.0)
+
+- **`Services/GiftCards`**: cererea de cumpărare este un rând în `gift_orders` (stare `pending`); sesiunea Stripe are `metadata.gift_order_id`, iar `Stripe::applyPaidSession` / `applyExpiredSession` / `applyRefund` trimit evenimentele către acest serviciu. Cardul (`gift_cards`) se emite în tranzacție, cu rândul cererii blocat, doar dacă moneda și suma corespund; emiterea este idempotentă (webhook repetat sau întoarcerea clientului cu `session_id`). La rambursarea integrală cardul activ devine `void`.
+- **`Services/Newsletter`**: `start()` fixează destinatarii (`email_campaign_recipients`, unic pe campanie + client) din clienții cu `marketing_opt_in = 1` ai segmentului (`Customers::segmentWhere`). `sendBatch()` (cron) revendică fiecare destinatar printr-un `UPDATE … WHERE status = 'pending'`, reverifică acordul și adresa, apoi trimite; destinatarii rămași „în trimitere” peste 30 de minute sunt marcați eșuați, nu retrimiși. Subsolul cu dezabonarea (`Automation::unsubscribeUrl`) se adaugă în `render()`, deci nu poate lipsi.
+
 ### Rapoarte, CRM, emailuri automate (v1.6.0)
 
 - **`Services/Reports`**: `range()` transformă parametrii cererii într-un interval validat; coloana de dată (`DATE(o.created_at)` sau `o.pickup_day`) vine doar din cod, niciodată din cerere. Toate agregările numără statusurile active și primesc intervalul ca parametri legați. `series()` grupează pe zile / săptămâni / luni, `ticks()` dă gradații rotunde. Graficul este SVG generat pe server (coloane ≤ 24 px, o singură serie, culoare validată pentru contrast și daltonism), cu tabel alternativ și etichetă la hover / focus (`admin.js`).
@@ -197,7 +202,7 @@ Arhitectura este modulară: un modul nou înseamnă migrație + serviciu + contr
 | Catering, configurator | **livrat în v1.2.0**: `Services/Catering`, tabela `catering_requests`, coloana `products.is_catering`, pagina `/catering`, Control Center → Catering |
 | Meat Atlas, Smoke Lab, Restaurant, On Wheels | **livrat în v1.3.0**: `BrandController`, `app/content/atlas.php` (datele bucăților), `views/public/brand/`, comutatoare `brand.*` |
 | Butcher Shop, Live Fire | pagini de conținut + categorii `kind` noi; componentele vizuale din `frontend/` |
-| Vânzarea online a cardurilor cadou | `gift_cards` + `Club::issueGiftCards()`; de adăugat un produs „card cadou” și emiterea automată după plată |
+| Vânzarea online a cardurilor cadou | **livrat în v1.7.0**: `Services/GiftCards`, `GiftCardController`, tabela `gift_orders` |
 | Rapoarte, fișa clientului, emailuri automate | **livrat în v1.6.0**: `Services/Reports`, `Services/Automation`, `Admin/ReportsController`, `CustomersController::show` |
-| Campanii de email către segmente (newsletter) | segmentele din Clienți + `email_templates`; de adăugat trimiterea în loturi și statistici |
+| Campanii de email către segmente | **livrat în v1.7.0**: `Services/Newsletter`, `Admin/NewsletterController`, tabelele `email_campaigns`, `email_campaign_recipients` |
 | Livrare la domiciliu | deja implementată în flux (`delivery.enabled`, taxă, prag de gratuitate); de configurat zona |

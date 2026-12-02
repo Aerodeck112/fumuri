@@ -47,6 +47,7 @@ abstract class AdminController
             ['Emailuri și notificări', 'emailuri', 'emails'],
             ['SEO', 'seo', 'seo'],
             ['Marketing', 'marketing', 'marketing'],
+            ['Campanii email', 'newsletter', 'marketing'],
         ],
         'Sistem' => [
             ['Program restaurant', 'program', 'schedule'],

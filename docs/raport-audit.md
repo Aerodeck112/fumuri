@@ -8,6 +8,8 @@ Data: 1 decembrie 2026 · Versiune auditată: 1.4.0 (arhiva `dist/FUMURI-v1.4.0-
 
 > **Actualizare – v1.6.0.** Module noi: Rapoarte de vânzări, fișa clientului cu segmente, emailuri automate (reamintirea ridicării, cererea de recenzie cu dezabonare). Suita automată: **565 / 565** (51 de teste noi, inclusiv parametri ostili în rapoarte, trimitere o singură dată per comandă, semnătura linkului de dezabonare).
 
+> **Actualizare – v1.7.0.** Carduri cadou vândute online (plată Stripe, emitere după confirmare, anulare la rambursare) și campanii de email pe segmente (doar cu acord, în loturi, cu dezabonare). Suita automată: **614 / 614** (49 de teste noi, inclusiv plăți confirmate de mai multe ori, sumă încasată diferită, dezabonare între pornire și trimitere, fără mesaje duble).
+
 ## Concluzie
 
 Platforma este pregătită tehnic pentru lansare. Toate verificările automate trec, nu a rămas deschisă nicio problemă găsită în audit, iar instalarea și actualizarea au fost probate cap-coadă cu arhivele reale. Auditul a găsit **21 de probleme** (niciuna gravă); toate au fost corectate în această versiune și sunt acoperite de teste.

@@ -249,6 +249,9 @@ export function initUi() {
   forms();
 }
 
+// Buton de tiparire (de exemplu cardul cadou)
+document.addEventListener('click', (e) => { if (e.target.closest('[data-print]')) window.print(); });
+
 // Cateva scantei care sar din locul atins (de exemplu la adaugarea in cos). Fara efect pentru prefers-reduced-motion.
 export function sparks(el) {
   if (!el || !el.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

@@ -51,6 +51,9 @@ if ($what === 'db') {
         'loyalty_accounts' => 'Conturile FUMURI Club (v1.4.0): puncte, puncte din comenzi (pentru nivel), portofel, nivel, cod de recomandare, token de intrare (doar hash).',
         'loyalty_transactions' => 'Mișcările din conturile FUMURI Club: puncte din comenzi, cashback, bonusuri, recompense, plăți și returnări din portofel, carduri cadou, ajustări.',
         'loyalty_rewards' => 'Recompensele FUMURI Club (v1.4.0): cost în puncte, valoarea cuponului, comanda minimă.',
+        'gift_orders' => 'Cereri de cumpărare online a cardurilor cadou (v1.7.0): sumă, cumpărător, destinatar, mesaj, starea plății, cardul emis.',
+        'email_campaigns' => 'Campanii de email către clienții cu acord de marketing (v1.7.0): subiect, text, segment, stare, contoare.',
+        'email_campaign_recipients' => 'Destinatarii fiecărei campanii, fixați la pornire, cu starea trimiterii.',
         'gift_cards' => 'Carduri cadou (v1.4.0): cod unic, valoare, stare (active / redeemed / void), expirare, cine l-a folosit.',
     ];
     $md = "# Structura bazei de date FUMURI\n\nGenerat automat din baza de date (`php tools/gen-docs.php db`). Motor: InnoDB, set de caractere utf8mb4.\n\n"

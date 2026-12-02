@@ -189,6 +189,9 @@ final class Seo
         if (Club::enabled()) {
             $e[] = ['/club', null, '0.6'];
         }
+        if (GiftCards::enabled()) {
+            $e[] = ['/card-cadou', null, '0.6'];
+        }
         if (Reservations::enabled()) {
             $e[] = ['/rezervari', null, '0.8'];
         }

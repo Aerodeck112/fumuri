@@ -877,6 +877,35 @@ label { font-weight: 500; }
 .club-logout button { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
 
 /* ==========================================================================
+   Card cadou
+   ========================================================================== */
+.gift__amounts { border: 0; padding: 0; margin: 0 0 0.6rem; }
+.gift__amounts legend { font-weight: 500; margin-bottom: 0.5rem; }
+.gift__amounts .choices { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.gift__amounts .choice strong { font-family: var(--font-display); font-size: var(--step-2); font-weight: 800; }
+.gift__steps { counter-reset: gs; display: grid; gap: 1rem; margin-top: 1rem; }
+.gift__steps li { counter-increment: gs; padding-left: 2.6rem; position: relative; color: var(--bone-dim); }
+.gift__steps li::before { content: counter(gs); position: absolute; left: 0; top: -0.15rem; font-family: var(--font-display); font-weight: 900; font-size: var(--step-2); line-height: 1; color: var(--ember-hot); }
+.gift__how .field-hint { margin-top: 1.4rem; }
+.gift-card { margin-top: clamp(1.5rem, 4vw, 2.5rem); max-width: 560px; padding: clamp(1.6rem, 4vw, 2.6rem); border-radius: 14px; border: 1px solid var(--ash); position: relative; overflow: hidden;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(196, 31, 16, 0.38), transparent 62%), linear-gradient(160deg, #241d1a, #141110); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 106, 42, 0.12); }
+.gift-card::after { content: ""; position: absolute; inset: auto 0 0 0; height: 3px; background: linear-gradient(90deg, transparent, var(--ember) 20%, var(--glow) 50%, var(--ember) 80%, transparent); }
+.gift-card__logo { width: 92px; height: 82px; color: var(--bone); }
+.gift-card__label { margin-top: 1rem; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--smoke); }
+.gift-card__amount { font-family: var(--font-display); font-weight: 900; font-size: var(--step-4); line-height: 1; color: var(--bone); margin-top: 0.2rem; }
+.gift-card__to { margin-top: 0.9rem; font-weight: 600; color: var(--bone); }
+.gift-card__msg { margin-top: 0.4rem; color: var(--bone-dim); font-style: italic; overflow-wrap: anywhere; }
+.gift-card__code-label { margin-top: 1.4rem; font-size: var(--step--1); color: var(--smoke); }
+.gift-card__code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: clamp(1.25rem, 4.6vw, 1.9rem); font-weight: 700; letter-spacing: 0.06em; color: var(--bone); user-select: all; overflow-wrap: anywhere; }
+.gift-card__meta { margin-top: 0.8rem; font-size: var(--step--1); color: var(--bone-dim); }
+.gift-view__actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.4rem; }
+@media print {
+  .gift-view .order-head, .gift-view__actions, .gift-view .order-help, .flashes, .fx { display: none !important; }
+  .gift-card { box-shadow: none; border: 1px solid #999; background: #fff; color: #000; }
+  .gift-card *, .gift-card__amount, .gift-card__code { color: #000 !important; }
+}
+
+/* ==========================================================================
    Atmosfera: fum, scantei, jar (straturile sunt adaugate de fire.js; fara JS sau cu
    miscare redusa, pagina arata la fel, doar fara animatie)
    ========================================================================== */

@@ -25,7 +25,7 @@ $by = array_column($totals, null, 'status');
             <td><?php if ($g['status'] === 'active'): ?><span class="badge <?= $exp ? 'badge--review' : 'badge--on' ?>"><?= $exp ? 'Expirat' : 'Activ' ?></span>
               <?php elseif ($g['status'] === 'redeemed'): ?><span class="badge">Folosit</span><span class="sub"><?= e(dmy($g['redeemed_at'])) ?><?php if ($g['redeemed_by']): ?> · <a href="<?= e(admin_url('club/membru/' . (int)$g['redeemed_by'])) ?>"><?= e((string)$g['member_name']) ?></a><?php endif; ?></span>
               <?php else: ?><span class="badge badge--off">Anulat</span><?php endif; ?></td>
-            <td><?= e((string)$g['note']) ?></td>
+            <td><?= e((string)$g['note']) ?><?php if ($g['buyer_email']): ?><span class="sub"><span class="badge">online</span> <?= e($g['buyer_email']) ?><?= $g['online_status'] === 'refunded' ? ' · rambursat' : '' ?></span><?php endif; ?></td>
             <td class="nowrap"><?= $g['expires_at'] ? e(date('d.m.Y', strtotime($g['expires_at']))) : '—' ?></td>
             <td class="nowrap"><?= e(dmy($g['created_at'], false)) ?><span class="sub"><?= e((string)$g['admin_name']) ?></span></td>
             <td class="actions"><?php if ($g['status'] === 'active'): ?><?= post_button(admin_url('club/carduri/' . (int)$g['id'] . '/anuleaza'), 'Anulează', ['confirm' => 'Anulezi cardul? Nu va mai putea fi folosit.', 'class' => 'btn btn--sm btn--danger']) ?><?php endif; ?></td>
@@ -38,6 +38,19 @@ $by = array_column($totals, null, 'status');
     <p><a class="btn btn--sm" href="<?= e(admin_url('club/carduri/export')) ?>">Exportă toate cardurile (CSV)</a></p>
   </div>
   <div>
+    <section class="card" id="online">
+      <h2 class="card__title">Vânzare online <?= yesno($online['live'], 'Activă', 'Inactivă') ?></h2>
+      <p class="hint">Clienții cumpără cardul din pagina <code>/card-cadou</code>, plătesc cu cardul, iar codul se emite singur după confirmarea plății și ajunge pe email. Vândute până acum: <?= (int)$online['sold']['n'] ?> (<?= e(money((int)$online['sold']['amount'])) ?>).</p>
+      <?php if (!$online['clubOn']): ?><p class="alert alert--warning">FUMURI Club este oprit. Cardurile se folosesc prin portofelul clubului, deci vânzarea online pornește doar cu clubul activ.</p><?php endif; ?>
+      <?php if (!$online['stripeOn']): ?><p class="alert alert--warning">Plata cu cardul (Stripe) nu este configurată. O configurezi în <a href="<?= e(admin_url('plati')) ?>">Plăți</a>.</p><?php endif; ?>
+      <form method="post" action="<?= e(admin_url('club/carduri/online')) ?>">
+        <?= csrf_field() ?>
+        <?= f_check('online', 'Vinde carduri cadou pe site', $old['online'] ?? $online['enabled']) ?>
+        <?= f_input('amounts', 'Valorile oferite', $old['amounts'] ?? $online['amounts'], ['suffix' => 'lei', 'hint' => 'Separate prin punct și virgulă, de exemplu: 100; 200; 300. Tu stabilești valorile.', 'attrs' => ['maxlength' => 300]]) ?>
+        <?= f_input('months', 'Valabilitate', $old['months'] ?? $online['months'], ['suffix' => 'luni', 'hint' => '0 = fără termen. Se aplică de la data cumpărării.', 'attrs' => ['inputmode' => 'numeric']]) ?>
+        <div class="form-actions"><button class="btn btn--primary" type="submit">Salvează vânzarea online</button></div>
+      </form>
+    </section>
     <section class="card">
       <h2 class="card__title">Emite carduri cadou</h2>
       <p class="hint">Fiecare card are un cod unic. Membrul îl introduce în contul lui FUMURI Club, iar valoarea intră în portofel și poate fi folosită la plata comenzilor. Încasarea cardului (la restaurant) o evidențiezi separat, în casa de marcat.</p>

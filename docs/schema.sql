@@ -210,6 +210,37 @@ CREATE TABLE `customers` (
   UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `email_campaigns` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `subject` varchar(200) NOT NULL,
+  `body` mediumtext NOT NULL,
+  `segment` varchar(20) NOT NULL DEFAULT 'toti',
+  `status` varchar(12) NOT NULL DEFAULT 'draft',
+  `total` int(10) unsigned NOT NULL DEFAULT 0,
+  `sent` int(10) unsigned NOT NULL DEFAULT 0,
+  `failed` int(10) unsigned NOT NULL DEFAULT 0,
+  `admin_id` int(10) unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  `started_at` datetime DEFAULT NULL,
+  `finished_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_ec_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `email_campaign_recipients` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `campaign_id` int(10) unsigned NOT NULL,
+  `customer_id` int(10) unsigned NOT NULL,
+  `email` varchar(190) NOT NULL,
+  `status` varchar(10) NOT NULL DEFAULT 'pending',
+  `sent_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_ecr` (`campaign_id`,`customer_id`),
+  KEY `idx_ecr_pending` (`campaign_id`,`status`),
+  CONSTRAINT `fk_ecr_campaign` FOREIGN KEY (`campaign_id`) REFERENCES `email_campaigns` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `email_log` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `recipient` varchar(190) NOT NULL,
@@ -248,6 +279,30 @@ CREATE TABLE `gift_cards` (
   `created_at` datetime NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `code` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `gift_orders` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `token` char(40) NOT NULL,
+  `status` varchar(12) NOT NULL DEFAULT 'pending',
+  `amount_cents` int(10) unsigned NOT NULL,
+  `buyer_name` varchar(150) NOT NULL,
+  `buyer_email` varchar(190) NOT NULL,
+  `recipient_name` varchar(150) DEFAULT NULL,
+  `recipient_email` varchar(190) DEFAULT NULL,
+  `message` varchar(400) DEFAULT NULL,
+  `locale` varchar(5) NOT NULL DEFAULT 'ro',
+  `gift_card_id` int(10) unsigned DEFAULT NULL,
+  `stripe_session_id` varchar(190) DEFAULT NULL,
+  `stripe_payment_intent` varchar(190) DEFAULT NULL,
+  `livemode` tinyint(1) NOT NULL DEFAULT 0,
+  `paid_at` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `token` (`token`),
+  KEY `idx_go_status` (`status`,`created_at`),
+  KEY `idx_go_pi` (`stripe_payment_intent`),
+  KEY `idx_go_card` (`gift_card_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `loyalty_accounts` (

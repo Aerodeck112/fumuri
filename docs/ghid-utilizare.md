@@ -1,6 +1,6 @@
 title: Ghid de utilizare
 subtitle: De la prima comandă a clientului până la backup: cum se folosește platforma FUMURI, pas cu pas.
-meta: restaurantfumuri.ro · FUMURI Control Center · versiunea 1.6.0 · decembrie 2026
+meta: restaurantfumuri.ro · FUMURI Control Center · versiunea 1.7.0 · decembrie 2026
 
 # 1. Cum este organizată platforma
 
@@ -96,6 +96,12 @@ Clientul completează tipul evenimentului, data și numărul de persoane, apoi �
 4. **În cont** vede punctele, portofelul, nivelul și cât mai are până la următorul, recompensele, cupoanele obținute, istoricul și linkul lui de recomandare.
 5. **Portofelul** (cashback și carduri cadou) se folosește la plată: în pagina de finalizare a comenzii apare bifa „Folosește soldul din portofel”. Este disponibilă doar membrului intrat în cont.
 6. **Card cadou**: scrie codul de pe card în cont, iar valoarea intră în portofel.
+
+## Card cadou cumpărat online – `/card-cadou`
+
+![Cardul cadou, așa cum îl vede cumpărătorul după plată; se poate tipări](img/card-cadou-emis.jpg){.half}
+
+Clientul alege una dintre valorile stabilite de tine, își lasă numele și emailul, opțional numele și emailul destinatarului și un mesaj, apoi plătește cu cardul. Imediat după confirmarea plății primește codul pe email (îl primește și destinatarul, dacă a fost trecut) și îl vede pe o pagină pe care o poate tipări. Cel care primește cardul scrie codul în contul lui FUMURI Club.
 
 # 4. Prima configurare
 
@@ -288,6 +294,10 @@ Clubul este **oprit până îl activezi**. Nimic nu este prestabilit în afara n
 
 În **Carduri cadou** emiți între 1 și 200 de carduri cu aceeași valoare, opțional cu dată de expirare și o notă internă. Fiecare are un cod unic de forma `FMR-XXXX-XXXX-XXXX`. Exportul CSV îți dă lista pentru tipărire. Un card activ poate fi anulat; unul folosit, nu. Încasarea cardului o evidențiezi separat, la casa de marcat.
 
+## Vânzarea online a cardurilor cadou
+
+În **Carduri cadou → Vânzare online** bifezi „Vinde carduri cadou pe site”, scrii valorile oferite (de exemplu `100; 200; 300`) și valabilitatea în luni. Pagina `/card-cadou` apare pe site doar dacă FUMURI Club este activ și plata cu cardul este configurată. Cardul se emite singur după confirmarea plății; dacă rambursezi plata din Stripe, cardul nefolosit se anulează singur.
+
 ## Membri
 
 Lista membrilor se caută și se exportă. În fișa unui membru vezi tot istoricul și poți face o **ajustare manuală** de puncte sau de sold (cu minus pentru scădere). Ajustarea cere un motiv și rămâne în istoric și în jurnalul de audit.
@@ -306,6 +316,7 @@ Lista membrilor se caută și se exportă. În fișa unui membru vezi tot istori
 | Google Tag Manager, Analytics 4, Google Ads, Meta Pixel | **Marketing** |
 | Lista clienților pe segmente, fișa fiecărui client, note interne, export, ștergerea datelor la cerere | **Clienți** |
 | Reamintirea ridicării și cererea de recenzie, trimise automat | **Emailuri și notificări → Emailuri automate** |
+| Un mesaj către clienții cu acord de marketing, pe segmente, cu email de probă și dezabonare | **Campanii email** |
 
 În paginile juridice, codurile `[[firma]]`, `[[cui]]`, `[[adresa]]`, `[[telefon]]`, `[[email]]` se înlocuiesc singure cu datele din Setări generale. După ce ai verificat o pagină, bifează „Am verificat conținutul”.
 
