@@ -1,5 +1,5 @@
 // Cos de cumparaturi: adaugare, sertar lateral, pagina de cos, cupon.
-import { api, t, toast } from './ui.js';
+import { api, sparks, t, toast } from './ui.js';
 import { track } from './tracking.js';
 
 let state = null;
@@ -101,6 +101,7 @@ async function add(form, replace = false) {
   }
   render(res);
   bump();
+  sparks(btn || form.querySelector('button[type=submit]'));
   if (res.added) {
     track('add_to_cart', { currency: 'RON', value: res.added.price * res.added.qty, items: [{ item_id: String(res.added.id), item_name: res.added.name, item_category: res.added.category, price: res.added.price, quantity: res.added.qty }] });
   }

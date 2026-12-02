@@ -57,6 +57,7 @@ return static function (Router $r): void {
 
     $r->get('/sitemap.xml', [C\SystemController::class, 'sitemap']);
     $r->get('/robots.txt', [C\SystemController::class, 'robots']);
+    $r->get('/{gsc:google[a-z0-9]{8,40}\.html}', [C\SystemController::class, 'gscFile']);
     $r->get('/feed/google-merchant.xml', [C\SystemController::class, 'merchantFeed']);
     $r->get('/site.webmanifest', [C\SystemController::class, 'manifest']);
     $r->get('/cron/{key}', [C\SystemController::class, 'cron']);
@@ -203,9 +204,11 @@ return static function (Router $r): void {
         $r->post('/seo', [A\SeoController::class, 'save'], ['perm:seo']);
         $r->get('/marketing', [A\MarketingController::class, 'index'], ['perm:marketing']);
         $r->post('/marketing', [A\MarketingController::class, 'save'], ['perm:marketing']);
+        $r->post('/marketing/search-console', [A\MarketingController::class, 'gsc'], ['perm:marketing']);
 
         $r->get('/setari', [A\SettingsController::class, 'index'], ['perm:settings']);
         $r->post('/setari', [A\SettingsController::class, 'save'], ['perm:settings']);
+        $r->post('/setari/sal', [A\SettingsController::class, 'sal'], ['perm:settings']);
 
         $r->get('/utilizatori', [A\UsersController::class, 'index'], ['perm:users']);
         $r->post('/utilizatori/salveaza', [A\UsersController::class, 'save'], ['perm:users']);

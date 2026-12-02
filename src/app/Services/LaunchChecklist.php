@@ -25,6 +25,8 @@ final class LaunchChecklist
         $add($address, 'Adresa restaurantului', 'Apare în pagina comenzii, în emailuri și în datele pentru Google.', 'setari', true);
         $legal = trim((string)Settings::get('business.legal_name', '')) !== '' && trim((string)Settings::get('business.cui', '')) !== '';
         $add($legal, 'Datele firmei (denumire, CUI, Registrul Comerțului, sediu)', 'Obligatorii în Termeni și condiții și în subsolul site-ului.', 'setari', true);
+        $add(trim((string)Settings::get('legal.sal_image', '')) !== '', 'Pictograma ANPC – SAL', 'Descarcă pictograma oficială de pe anpc.ro și încarc-o în Setări generale. Linkul către platforma SAL este deja în subsol.', 'setari#anpc');
+        $add(trim((string)Settings::get('tracking.gsc_verification', '')) !== '' || trim((string)Settings::get('tracking.gsc_file', '')) !== '', 'Google Search Console', 'Verifică proprietatea și trimite sitemap-ul, ca Google să indexeze site-ul.', 'marketing#search-console');
         $hours = is_array(Settings::get('business.hours')) && Settings::get('business.hours');
         $add((bool)$hours, 'Programul restaurantului', 'Afișat în subsol, pe pagina de contact și în datele structurate.', 'program');
 

@@ -136,7 +136,7 @@ $campaign = $summary['campaign'];
       </div>
 
       <button class="btn btn--primary btn--block btn--lg" type="submit" data-submit><?= e(CheckoutController::submitLabelFor($ctx)) ?></button>
-      <p class="checkout__legal"><?= e(t('checkout.obligation')) ?></p>
+      <p class="checkout__legal"><?= e(t('checkout.obligation')) ?> <a href="<?= e(url('/anulare-si-rambursare')) ?>" target="_blank" rel="noopener"><?= e(t('checkout.cancel_link')) ?></a>.</p>
     </aside>
   </form>
 </div>

@@ -22,6 +22,7 @@ final class SettingsController extends AdminController
         'cui' => ['business.cui', 'CUI', 20],
         'reg_com' => ['business.reg_com', 'Nr. Registrul Comerțului', 30],
         'legal_address' => ['business.legal_address', 'Sediul social', 250],
+        'capital' => ['business.capital', 'Capitalul social', 40],
     ];
     /** Adrese web (https) optionale: camp => [setare, eticheta] */
     private const URLS = [
@@ -42,6 +43,7 @@ final class SettingsController extends AdminController
             'email' => (string)Settings::get('business.email', ''),
             'geo_lat' => (string)Settings::get('business.geo_lat', ''),
             'geo_lng' => (string)Settings::get('business.geo_lng', ''),
+            'sal_image' => (string)Settings::get('legal.sal_image', ''),
             'menu_ordering' => Settings::bool('shop.menu_ordering') ? '1' : '0',
             'show_bar_menu' => Settings::bool('shop.show_bar_menu', true) ? '1' : '0',
             'number_prefix' => (string)Settings::get('orders.number_prefix', 'FM'),
@@ -61,6 +63,32 @@ final class SettingsController extends AdminController
             ],
             'leadHours' => Settings::int('orders.min_lead_hours', 3),
         ]);
+    }
+
+    /** Pictograma oficiala SAL (ANPC), afisata in subsolul site-ului la 250 x 50 px. */
+    public function sal(Request $req): never
+    {
+        if ($req->bool('remove')) {
+            $old = (string)Settings::get('legal.sal_image', '');
+            if ($old !== '') {
+                \Fumuri\Services\Media::delete($old);
+            }
+            Settings::set('legal.sal_image', '');
+            $this->audit('settings.sal_removed', 'settings');
+            $this->to('setari#anpc', 'Pictograma a fost eliminată. În subsol apare varianta text.');
+        }
+        try {
+            $path = \Fumuri\Services\Media::storeUpload($_FILES['sal'] ?? [], 'site', 'anpc-sal', 'ANPC – Soluționarea Alternativă a Litigiilor');
+        } catch (\RuntimeException $e) {
+            $this->fail('setari#anpc', $e->getMessage());
+        }
+        $old = (string)Settings::get('legal.sal_image', '');
+        if ($old !== '' && $old !== $path) {
+            \Fumuri\Services\Media::delete($old);
+        }
+        Settings::set('legal.sal_image', $path);
+        $this->audit('settings.sal_uploaded', 'settings', null, ['path' => $path]);
+        $this->to('setari#anpc', 'Pictograma SAL a fost încărcată și apare în subsolul site-ului.');
     }
 
     public function save(Request $req): never

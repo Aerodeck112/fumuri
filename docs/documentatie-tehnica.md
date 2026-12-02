@@ -1,4 +1,4 @@
-# FUMURI – documentație tehnică (v1.4.1)
+# FUMURI – documentație tehnică (v1.5.0)
 
 Platforma oficială de comenzi și precomenzi a restaurantului FUMURI, Târgu Mureș. Dezvoltator: VITIM SRL.
 
@@ -107,6 +107,13 @@ Comenzile cu plată online intră în `pending_payment` și țin capacitatea și
 - **Mod de mentenanță**: fișierul-semnal `storage/maintenance.flag` conține JSON cu titlul și mesajul, ca pagina 503 să nu depindă de baza de date (rămâne funcțională și în timpul unei actualizări). În `bootstrap.php` sunt exceptate `/control`, `/webhooks/` și `/cron/`; un administrator autentificat vede site-ul normal (constanta `FUMURI_MAINTENANCE_PREVIEW` afișează un avertisment). Actualizările și restaurările folosesc `Maintenance::lock()` / `unlock()`: cu `"lock":true` în fișierul-semnal se opresc și cron-ul, și previzualizarea (baza de date poate fi incompletă), iar o mentenanță pornită manual rămâne activă după deblocare.
 - **Sarcini periodice**: `Maintenance::run()` este apelat de `/cron/{cheie}` și de unealta „Curățenie periodică”: expiră rezervările neplătite, șterge sesiuni, limite de rată, tokenuri de club expirate și jurnale vechi, face backupul automat (`maintenance.auto_backup` = `daily` / `weekly`, după ora 3:00).
 - **Jurnale**: numele cerut este comparat cu lista fișierelor existente în `storage/logs/*.log` (`Maintenance::logPath`), deci nu se pot construi căi din cerere; se citesc cel mult ultimii 512 KB.
+
+### Atmosferă și aliniere (v1.5.0)
+
+- **Aliniere**: antetul, titlul mare și toate secțiunile folosesc aceeași lățime (`--wrap`, 1440 px) și aceeași margine (`--gutter`). Antetul are trei trepte, alese de script după spațiul real: complet → doar pictograme pentru telefon și coș (`.nav-tight`) → meniu compact (`.nav-compact`).
+- **Fum și scântei** (`frontend/js/fire.js`, încărcat odată cu `motion`): `initAtmosphere()` adaugă un strat `.fx` în antetele paginilor, în benzile de poveste și în subsol. Fumul este desenat pe canvas 2D la jumătate de rezoluție, din același „nor” pre-desenat; scânteile refolosesc `initEmbers`. Fiecare strat rulează doar cât secțiunea lui este vizibilă și nu pornește pentru `prefers-reduced-motion`.
+- **Subsol legal**: datele de identificare vin din `business.*`; pictograma SAL din `legal.sal_image` (încărcată prin `Media`, afișată la 250 px lățime, cu proporția reală), cu link fix către `https://reclamatiisal.anpc.ro/`.
+- **Search Console**: `tracking.gsc_verification` (etichetă meta) și `tracking.gsc_file`; ruta `/{google….html}` răspunde doar pentru numele salvat.
 
 ## 5. Securitate (OWASP)
 

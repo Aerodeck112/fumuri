@@ -1272,6 +1272,7 @@ require __DIR__ . '/reservations.php';
 require __DIR__ . '/catering.php';
 require __DIR__ . '/brand.php';
 require __DIR__ . '/club.php';
+require __DIR__ . '/legal.php';
 
 // ------------------------------------------------------------------ rulare
 $start = microtime(true);

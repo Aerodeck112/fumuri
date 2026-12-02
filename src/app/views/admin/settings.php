@@ -41,6 +41,7 @@ $cronOk = $info['lastRun'] !== null && strtotime($info['lastRun']) > time() - 36
           <?= f_input('cui', 'CUI', $s['cui'], ['attrs' => ['maxlength' => 20]]) ?>
           <?= f_input('reg_com', 'Nr. Registrul Comerțului', $s['reg_com'], ['attrs' => ['maxlength' => 30]]) ?>
           <?= f_input('legal_address', 'Sediul social', $s['legal_address'], ['class' => 'wide', 'attrs' => ['maxlength' => 250]]) ?>
+          <?= f_input('capital', 'Capitalul social', $s['capital'], ['hint' => 'Opțional. De exemplu: 200 lei. Apare în subsol.', 'attrs' => ['maxlength' => 40]]) ?>
         </div>
       </section>
 
@@ -70,6 +71,20 @@ $cronOk = $info['lastRun'] !== null && strtotime($info['lastRun']) > time() - 36
 
   <div class="form-actions form-actions--sticky"><button class="btn btn--primary" type="submit">Salvează setările</button></div>
 </form>
+
+<section class="card" id="anpc">
+  <h2>ANPC – pictograma SAL</h2>
+  <p class="lead">Magazinele online afișează pictograma „Soluționarea Alternativă a Litigiilor”, cu link către platforma ANPC <code>reclamatiisal.anpc.ro</code> (Ordinul ANPC 449/2022, modificat prin Ordinul 270/2026). Linkul este deja pus în subsolul site-ului, iar pictograma se afișează la 250 px lățime, cu proporția ei reală. Încarcă aici pictograma oficială primită sau descărcată de pe <a href="https://anpc.ro" target="_blank" rel="noopener">anpc.ro</a> și încarc-o aici; până atunci, în subsol apare o variantă text cu același link.</p>
+  <?php if ($s['sal_image'] !== ''): ?>
+  <p><img src="<?= e(upload_url($s['sal_image'])) ?>" alt="Pictograma SAL încărcată" style="width:250px;height:auto;border:1px solid var(--line);background:#fff"></p>
+  <?= post_button(admin_url('setari/sal'), 'Elimină pictograma', ['confirm' => 'Elimini pictograma? În subsol va apărea varianta text.', 'class' => 'btn btn--sm btn--danger', 'fields' => ['remove' => '1']]) ?>
+  <?php endif; ?>
+  <form method="post" action="<?= e(admin_url('setari/sal')) ?>" enctype="multipart/form-data" style="margin-top:12px">
+    <?= csrf_field() ?>
+    <div class="field"><label for="f-sal"><?= $s['sal_image'] !== '' ? 'Înlocuiește pictograma' : 'Pictograma oficială (PNG, JPG sau WebP)' ?></label><input type="file" id="f-sal" name="sal" accept="image/png,image/jpeg,image/webp" required></div>
+    <div class="form-actions"><button class="btn btn--primary" type="submit">Încarcă pictograma</button></div>
+  </form>
+</section>
 
 <section class="card">
   <h2>Informații tehnice</h2>

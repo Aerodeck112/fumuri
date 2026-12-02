@@ -1,6 +1,6 @@
 title: Ghid de utilizare
 subtitle: De la prima comandă a clientului până la backup: cum se folosește platforma FUMURI, pas cu pas.
-meta: restaurantfumuri.ro · FUMURI Control Center · versiunea 1.4.1 · decembrie 2026
+meta: restaurantfumuri.ro · FUMURI Control Center · versiunea 1.5.0 · decembrie 2026
 
 # 1. Cum este organizată platforma
 
@@ -45,7 +45,7 @@ Pagina „Finalizează comanda” are patru părți:
 3. **Cum plătești** – plată la ridicare sau, dacă este activat, card online.
 4. **Comanda ta** – produsele, reducerile aplicate și totalul.
 
-Clientul bifează acordul cu termenii și apasă butonul de trimitere, pe care scrie și suma de plată.
+Clientul bifează acordul cu termenii și apasă butonul **Comandă cu obligație de plată**, pe care scrie și suma. Sub buton este informat că preparatele, fiind perisabile, nu au drept de retragere de 14 zile, cu link către condițiile de anulare.
 
 Dacă livrarea este activată în setări, apare și alegerea „Ridicare personală / Livrare”, cu adresa și taxa de livrare.
 
@@ -113,6 +113,7 @@ Panoul principal arată ce mai este de completat. Parcurge lista de sus în jos;
 | Ce completezi | Unde |
 |---|---|
 | Adresa, telefonul, emailul, datele firmei, rețelele sociale | **Setări generale** |
+| Pictograma oficială ANPC – SAL (apare în subsol, cu link către platforma SAL) | **Setări generale → ANPC – pictograma SAL** |
 | Programul restaurantului și intervalele de ridicare | **Program restaurant** |
 | Metodele de plată, livrarea, comanda minimă | **Plăți** |
 | Serverul de email (SMTP) și adresa care primește comenzile | **Emailuri și notificări** |
@@ -293,7 +294,8 @@ Lista membrilor se caută și se exportă. În fișa unui membru vezi tot istori
 | Termeni, confidențialitate, cookies, livrare, anulare, alergeni | **Pagini** |
 | Textele emailurilor trimise clienților | **Emailuri și notificări** |
 | Maghiara și engleza; orice text al interfeței | **Traduceri** |
-| Titlul și descrierea din Google, codul Search Console | **SEO** |
+| Titlul și descrierea din Google | **SEO** |
+| Google Search Console (verificare prin etichetă sau fișier HTML) și adresa sitemap-ului | **Marketing → Google Search Console** |
 | Google Tag Manager, Analytics 4, Google Ads, Meta Pixel | **Marketing** |
 | Lista clienților, export, ștergerea datelor la cerere | **Clienți** |
 
@@ -301,7 +303,7 @@ Lista membrilor se caută și se exportă. În fișa unui membru vezi tot istori
 
 Scripturile de măsurare se încarcă numai după ce vizitatorul își dă acordul în fereastra de cookies.
 
-Traducerile produselor, campaniilor și paginilor se scriu în formularul fiecăruia, la „Traduceri”. Limbile se activează din **Traduceri**; site-ul apare atunci și la `/hu/` și `/en/`.
+Traducerile produselor, campaniilor și paginilor se scriu în formularul fiecăruia, la „Traduceri”. Maghiara și engleza sunt active implicit: selectorul de limbă apare în meniu și în subsol, iar site-ul răspunde și la `/hu/` și `/en/`. Le oprești sau le pornești din **Traduceri → Limbile site-ului**.
 
 # 12. Mentenanță, backup și actualizări
 

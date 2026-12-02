@@ -116,7 +116,7 @@ export function initSmoke(canvas, hero) {
 }
 
 // Scantei care urca din jar (canvas 2D, putine particule).
-export function initEmbers(canvas, hero) {
+export function initEmbers(canvas, hero, density = 1) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -131,7 +131,7 @@ export function initEmbers(canvas, hero) {
   };
   resize();
   window.addEventListener('resize', resize, { passive: true });
-  const count = window.innerWidth < 760 ? 14 : 34;
+  const count = Math.max(4, Math.round((window.innerWidth < 760 ? 14 : 34) * density));
   const spawn = (p = {}, anywhere = false) => {
     p.x = Math.random() * w;
     p.y = anywhere ? Math.random() * hgt : hgt + 6;

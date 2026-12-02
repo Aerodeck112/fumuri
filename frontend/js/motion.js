@@ -3,6 +3,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { initEmbers, initSmoke } from './smoke.js';
+import { initAtmosphere } from './fire.js';
 
 function splitLines(el) {
   // Impartim titlul pe randurile reale (dupa asezarea in pagina), pastrand textul accesibil.
@@ -61,6 +62,9 @@ export async function initMotion() {
   }
   document.documentElement.classList.remove('motion-pending');
   if (reduce) return;
+  // Fum si scantei pe restul paginii (pagini interioare, benzi, subsol), dupa ce pagina este utilizabila.
+  if ('requestIdleCallback' in window) requestIdleCallback(initAtmosphere, { timeout: 1500 });
+  else setTimeout(initAtmosphere, 600);
 
   gsap.registerPlugin(ScrollTrigger);
   document.documentElement.classList.add('motion');

@@ -36,6 +36,22 @@ $any = $saved['gtm_id'] !== '' || $saved['ga4_id'] !== '' || $saved['ads_id'] !=
   </section>
 
   <div>
+    <section class="card" id="search-console">
+      <h2>Google Search Console <?= yesno($gsc['meta'] !== '' || $gsc['file'] !== '', 'Configurat', 'Neconfigurat') ?></h2>
+      <p class="lead">Arată cum apare site-ul în Google: căutări, clicuri, pagini indexate, probleme. Adaugă proprietatea <code><?= e($gsc['site']) ?></code> (tip „Prefix URL”) în <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Search Console</a> și alege una dintre metodele de verificare de mai jos.</p>
+      <form method="post" action="<?= e(admin_url('marketing/search-console')) ?>">
+        <?= csrf_field() ?>
+        <?= f_input('gsc_verification', 'Metoda „Etichetă HTML”', $gsc['meta'], ['hint' => 'Lipește eticheta <meta name="google-site-verification" …> primită de la Google sau doar valoarea din content="…". Site-ul o pune singur în toate paginile.', 'attrs' => ['maxlength' => 600, 'spellcheck' => 'false']]) ?>
+        <?= f_input('gsc_file', 'Metoda „Fișier HTML”', $gsc['file'], ['placeholder' => 'google1234567890abcdef.html', 'hint' => 'Scrie doar numele fișierului descărcat de la Google. Nu trebuie încărcat pe server: site-ul răspunde singur la adresa lui.', 'attrs' => ['maxlength' => 80, 'spellcheck' => 'false']]) ?>
+        <?php if ($gsc['fileUrl'] !== ''): ?><p class="hint">Fișierul de verificare răspunde la <a href="<?= e($gsc['fileUrl']) ?>" target="_blank" rel="noopener"><?= e($gsc['fileUrl']) ?></a>.</p><?php endif; ?>
+        <div class="form-actions"><button class="btn btn--primary" type="submit">Salvează verificarea</button></div>
+      </form>
+      <h3 style="margin-top:18px">După verificare</h3>
+      <p class="lead">În Search Console → „Sitemaps”, trimite harta site-ului. Se actualizează singură când adaugi produse, campanii sau pagini.</p>
+      <p><code style="word-break:break-all"><?= e($gsc['sitemap']) ?></code></p>
+      <p style="margin-top:10px"><button class="btn btn--sm" type="button" data-copy="<?= e($gsc['sitemap']) ?>">Copiază adresa</button> <a class="btn btn--sm" href="<?= e($gsc['sitemap']) ?>" target="_blank" rel="noopener">Deschide sitemap-ul</a></p>
+      <p class="hint">A treia metodă, „Furnizor de nume de domeniu” (înregistrare TXT în DNS), se face din cPanel → Zone Editor și nu are nevoie de nimic aici.</p>
+    </section>
     <section class="card">
       <h2>Feed de produse</h2>
       <p class="lead">Pentru Google Merchant Center (anunțuri cu produse) și cataloagele Meta. Se actualizează singur.</p>

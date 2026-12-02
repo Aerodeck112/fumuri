@@ -1,12 +1,12 @@
-# Raport de testare FUMURI v1.4.1
+# Raport de testare FUMURI v1.5.0
 
-Data rulării: 01.12.2026 22:00  
+Data rulării: 02.12.2026 08:04  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 11.9 s)
+Comandă: `php tests/run.php` (durată: 15.3 s)
 
 ## Rezultat
 
-**483 verificări reușite, 0 eșuate.**
+**514 verificări reușite, 0 eșuate.**
 
 Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
 
@@ -31,6 +31,8 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 17. Meat Atlas și pagini de brand | 11 | 0 |
 | 18. FUMURI Club: puncte, niveluri, portofel, recompense, carduri cadou | 89 | 0 |
 | 19. Mentenanță: mod de mentenanță, verificări, unelte, jurnale | 27 | 0 |
+| 20. Conformitate: subsol, date de identificare, ANPC (SAL), comandă cu obligație de plată | 16 | 0 |
+| 21. Search Console, sitemap și selectorul de limbă | 15 | 0 |
 
 ## 1. Pagini publice și protecția fișierelor
 
@@ -292,7 +294,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 
 ## 12. Actualizări prin ZIP
 
-- ✅ Pachetul de actualizare 1.4.2 a fost construit și semnat
+- ✅ Pachetul de actualizare 1.5.1 a fost construit și semnat
 - ✅ Pachetul conține doar fișierele modificate (3)
 - ✅ Fișier modificat după semnare → respins (integritate SHA-256)
 - ✅ Manifest modificat → semnătură invalidă → respins
@@ -307,7 +309,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Pachetul modificat încărcat prin Control Center este respins și șters
 - ✅ Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare
 - ✅ Fără parola administratorului, actualizarea nu pornește
-- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.4.2
+- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.5.1
 - ✅ Migrația din pachet a fost rulată
 - ✅ Fișierele eliminate din noua versiune sunt șterse
 - ✅ Comenzile, prețurile, fotografiile și configurația NU au fost modificate de actualizare
@@ -571,6 +573,43 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Verificările semnalează erorile recente din jurnale
 - ✅ Vizualizatorul de jurnale nu poate citi alte fișiere (config.php, căi cu ../)
 - ✅ Jurnalul poate fi descărcat
+
+## 20. Conformitate: subsol, date de identificare, ANPC (SAL), comandă cu obligație de plată
+
+- ✅ Prima pagină are în subsol linkul către platforma SAL a ANPC (pictograma, în varianta text până la încărcarea celei oficiale)
+- ✅ Nu mai apare nicio trimitere la platforma europeană SOL (desființată în 2025)
+- ✅ Subsolul are link către ANPC și mențiunea că prețurile includ TVA
+- ✅ Subsolul are link către toate paginile de informare (termeni, confidențialitate, cookies, anulare, livrare, alergeni, informații pentru consumatori)
+- ✅ Fără datele firmei, subsolul nu afișează câmpuri goale sau texte de umplutură
+- ✅ Lista „Înainte de lansare” cere încărcarea pictogramei oficiale
+- ✅ Datele de identificare ale firmei (denumire, CUI, Registrul Comerțului, sediu, capital) apar în subsolul fiecărei pagini, escapate
+- ✅ Un fișier care nu este imagine este refuzat ca pictogramă
+- ✅ Personalul nu poate schimba pictograma
+- ✅ Pictograma oficială încărcată apare în subsol la 250 px lățime, cu proporția ei reală (1134×397 → 250×88), cu link către platforma SAL
+- ✅ Lista de lansare ține cont de pictograma încărcată
+- ✅ Pictograma poate fi eliminată; subsolul revine la varianta text, cu același link
+- ✅ Butonul de trimitere a comenzii este etichetat „Comandă cu obligație de plată” și arată suma
+- ✅ Înainte de comandă, clientul este informat că produsele perisabile nu au drept de retragere, cu link către condițiile de anulare
+- ✅ Pagina de comandă cere acordul cu termenii, trimite la politica de confidențialitate și precizează că prețurile includ TVA
+- ✅ Fotografiile din Control Center sunt afișate într-o grilă cu aceeași proporție (fără imagini întinse)
+
+## 21. Search Console, sitemap și selectorul de limbă
+
+- ✅ Pagina Marketing are secțiunea Google Search Console, cu ambele metode de verificare și adresa sitemap-ului
+- ✅ Coduri de verificare invalide (script, cale către alt fișier, alt nume) sunt refuzate
+- ✅ Un fișier de verificare neconfigurat nu există (404)
+- ✅ Eticheta de verificare Google apare în paginile site-ului (din eticheta lipită se păstrează doar codul)
+- ✅ Fișierul de verificare răspunde la adresa lui, cu exact conținutul cerut de Google
+- ✅ Alt nume de fișier de verificare → 404
+- ✅ Același cod apare și în modulul SEO (o singură setare)
+- ✅ Personalul nu are acces la Marketing
+- ✅ Sitemap-ul XML conține paginile, campaniile și produsele
+- ✅ Sitemap-ul nu conține administrarea, coșul sau paginile de comandă
+- ✅ robots.txt indică sitemap-ul și exclude administrarea
+- ✅ Selectorul de limbă din antet duce la aceeași pagină în maghiară și engleză
+- ✅ Selectorul de limbă apare și în subsol, cu numele limbilor
+- ✅ Pagina în maghiară are link înapoi la română, iar sitemap-ul include versiunile pe limbi cu hreflang
+- ✅ La instalare, maghiara și engleza sunt active (selector vizibil); alegerea făcută de administrator nu este suprascrisă la actualizări
 
 ## Ce NU acoperă testele automate
 

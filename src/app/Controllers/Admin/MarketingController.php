@@ -26,8 +26,16 @@ final class MarketingController extends AdminController
         foreach (self::FIELDS as $field => [$key]) {
             $s[$field] = (string)Settings::get($key, '');
         }
+        $gscFile = (string)Settings::get('tracking.gsc_file', '');
         return $this->view('marketing', [
             'title' => 'Marketing',
+            'gsc' => [
+                'meta' => (string)Settings::get('tracking.gsc_verification', ''),
+                'file' => $gscFile,
+                'fileUrl' => $gscFile !== '' ? abs_url('/' . $gscFile, [], 'ro') : '',
+                'sitemap' => abs_url('/sitemap.xml', [], 'ro'),
+                'site' => rtrim(abs_url('/', [], 'ro'), '/') . '/',
+            ],
             's' => array_filter($this->old(), 'is_string') + $s,
             'saved' => $s,
             'feedUrl' => abs_url('/feed/google-merchant.xml', [], 'ro'),
@@ -35,6 +43,34 @@ final class MarketingController extends AdminController
             'customers' => (int)$db->val('SELECT COUNT(*) FROM customers'),
             'optIn30' => (int)$db->val('SELECT COUNT(*) FROM customers WHERE marketing_opt_in = 1 AND marketing_opt_in_at >= ?', [date('Y-m-d H:i:s', time() - 30 * 86400)]),
         ]);
+    }
+
+    /**
+     * Google Search Console: verificarea proprietatii prin eticheta HTML (meta) si / sau prin fisier HTML.
+     * Fisierul nu se incarca pe server: site-ul raspunde singur la adresa lui, cu continutul cerut de Google.
+     */
+    public function gsc(Request $req): never
+    {
+        $meta = $req->str('gsc_verification', 600);
+        if (preg_match('/content\s*=\s*["\']\s*([^"\']+?)\s*["\']/i', $meta, $m)) {
+            $meta = $m[1];
+        }
+        $meta = trim($meta);
+        if ($meta !== '' && !preg_match('/^[A-Za-z0-9_-]{20,120}$/', $meta)) {
+            $this->fail('marketing#search-console', 'Codul de verificare nu pare corect. Lipește eticheta <meta> primită de la Google sau doar valoarea din content="…".', $_POST);
+        }
+        $file = strtolower(trim($req->str('gsc_file', 80)));
+        $file = basename(str_replace('\\', '/', $file));
+        if ($file !== '' && !str_ends_with($file, '.html')) {
+            $file .= '.html';
+        }
+        if ($file !== '' && !preg_match('/^google[a-z0-9]{8,40}\.html$/', $file)) {
+            $this->fail('marketing#search-console', 'Numele fișierului de verificare arată ca google1234567890abcdef.html. Scrie numele fișierului primit de la Google.', $_POST);
+        }
+        Settings::set('tracking.gsc_verification', $meta);
+        Settings::set('tracking.gsc_file', $file);
+        $this->audit('marketing.gsc_saved', 'setting', 'tracking', ['meta' => $meta !== '', 'file' => $file]);
+        $this->to('marketing#search-console', $meta === '' && $file === '' ? 'Verificarea Search Console a fost eliminată.' : 'Am salvat verificarea. Acum apasă „Verifică” în Google Search Console.');
     }
 
     public function save(Request $req): never

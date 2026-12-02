@@ -157,7 +157,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElem
 <?= $content ?>
 </main>
 
-<?= View::partial('public/partials/footer') ?>
+<?= View::partial('public/partials/footer', ['path' => $path ?? '/']) ?>
 
 <?php if (empty($hideCartButton)): ?>
 <div class="order-bar<?= $cartCount > 0 ? ' is-visible' : '' ?><?= !empty($stickyOrder) ? ' order-bar--campaign' : '' ?>" data-order-bar role="region" aria-label="<?= e(t('cart.title')) ?>">

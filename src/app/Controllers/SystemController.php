@@ -18,6 +18,16 @@ final class SystemController extends Controller
         Response::text(Seo::sitemapXml(), 'application/xml');
     }
 
+    /** Fisierul de verificare Google Search Console (numele lui se salveaza in Marketing). */
+    public function gscFile(Request $req): never
+    {
+        $file = (string)Settings::get('tracking.gsc_file', '');
+        if ($file === '' || !hash_equals($file, (string)$req->params['gsc'])) {
+            Response::notFound();
+        }
+        Response::text('google-site-verification: ' . $file, 'text/html');
+    }
+
     public function robots(Request $req): never
     {
         $base = base_path();

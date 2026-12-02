@@ -149,6 +149,26 @@ O comandă cu cardul devine „Achitată” numai după confirmarea Stripe. Dac�
 ### Pagini de brand (din v1.3.0)
 Site-ul are patru pagini noi: **Meat Atlas** (`/meat-atlas`, ilustrație interactivă a bucăților de vită), **Smoke Lab** (`/smoke-lab`, cum funcționează afumarea lentă), **Restaurant** (`/restaurant`) și **On Wheels** (`/on-wheels`). Sunt active implicit și apar în meniu și în subsol. Le poți ascunde din **Texte prima pagină → Pagini de brand**. Pagina Restaurant preia adresa, telefonul și programul din Setări generale; On Wheels afișează linkurile de social media dacă sunt completate.
 
+### Conformitate: subsol, ANPC, comanda cu obligație de plată (din v1.5.0)
+
+- **Datele firmei** (denumire, CUI, nr. Registrul Comerțului, sediu, opțional capital social) se completează în **Setări generale → Datele firmei** și apar singure în subsolul fiecărei pagini și în paginile juridice.
+- **Pictograma ANPC – SAL**: în **Setări generale → ANPC – pictograma SAL** încarci pictograma oficială. Apare în subsol la 250 px lățime, cu link către platforma `reclamatiisal.anpc.ro`. Până o încarci, în același loc apare o variantă text cu același link. Platforma europeană SOL a fost desființată în 2025, deci nu mai are pictogramă.
+- **Butonul de comandă** este etichetat „Comandă cu obligație de plată”, iar sub el clientul este informat că preparatele, fiind perisabile, nu au drept de retragere de 14 zile, cu link către pagina **Anulare și rambursare**.
+- Paginile juridice rămân **modele**: verifică-le cu un consilier juridic.
+
+### Google Search Console și sitemap (din v1.5.0)
+
+În **Marketing → Google Search Console** verifici proprietatea site-ului prin una dintre metode:
+
+- **Etichetă HTML** – lipești eticheta `<meta>` primită de la Google; site-ul o pune în toate paginile;
+- **Fișier HTML** – scrii doar numele fișierului (`google….html`); nu îl încarci pe server, site-ul răspunde singur la adresa lui.
+
+După verificare, trimite în Search Console → *Sitemaps* adresa afișată acolo (`…/sitemap.xml`). Sitemap-ul se actualizează singur și include versiunile pe limbi.
+
+### Limbile site-ului
+
+Selectorul de limbă (RO · HU · EN) apare în meniu și în subsol când sunt active cel puțin două limbi. Din v1.5.0 maghiara și engleza sunt active implicit; le oprești sau le pornești din **Traduceri → Limbile site-ului**. Textele interfeței sunt traduse; numele și descrierile produselor rămân în română până le traduci în formularul fiecărui produs.
+
 ## 9. Setări, securitate, backup, actualizări
 
 - **Setări generale**: datele restaurantului și ale firmei, rețele sociale, prefixul numărului de comandă, comenzi din meniul zilnic (implicit oprite – se comandă doar din campanii), comanda de cron.

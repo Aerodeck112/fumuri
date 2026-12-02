@@ -67,13 +67,17 @@ function nav() {
   // Meniul sta mereu pe un singur rand: daca la latimea curenta nu incape, se foloseste forma compacta.
   const root = document.documentElement;
   const inner = document.querySelector('.site-header__inner');
+  const overflows = () => inner.scrollWidth > inner.clientWidth + 1 || menu.getBoundingClientRect().height > inner.clientHeight;
   const fit = () => {
-    if (!inner || window.innerWidth < 1100) { root.classList.remove('nav-compact'); return; }
+    root.classList.remove('nav-compact', 'nav-tight');
+    if (!inner || window.innerWidth < 1100) return;
     const wasOpen = menu.classList.contains('is-open');
-    root.classList.remove('nav-compact');
-    const overflows = inner.scrollWidth > inner.clientWidth + 1 || menu.getBoundingClientRect().height > inner.clientHeight;
-    root.classList.toggle('nav-compact', overflows);
-    if (wasOpen && !overflows) set(false);
+    // 1) totul incape? 2) fara textul telefonului si al cosului (raman pictogramele) 3) meniul compact
+    if (!overflows()) { if (wasOpen) set(false); return; }
+    root.classList.add('nav-tight');
+    if (!overflows()) { if (wasOpen) set(false); return; }
+    root.classList.remove('nav-tight');
+    root.classList.add('nav-compact');
   };
   fit();
   let raf = 0;
@@ -243,4 +247,26 @@ export function initUi() {
   catNav();
   countdown();
   forms();
+}
+
+// Cateva scantei care sar din locul atins (de exemplu la adaugarea in cos). Fara efect pentru prefers-reduced-motion.
+export function sparks(el) {
+  if (!el || !el.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = el.getBoundingClientRect();
+  const x = r.left + r.width / 2;
+  const y = r.top + r.height / 2;
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('span');
+    s.className = 'spark';
+    s.style.left = `${x + (Math.random() - 0.5) * r.width * 0.7}px`;
+    s.style.top = `${y}px`;
+    document.body.appendChild(s);
+    const dx = (Math.random() - 0.5) * 150;
+    const dy = -(50 + Math.random() * 110);
+    s.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: `translate(${dx * 0.6}px, ${dy}px) scale(0.9)`, opacity: 0.9, offset: 0.6 },
+      { transform: `translate(${dx}px, ${dy + 40}px) scale(0.2)`, opacity: 0 },
+    ], { duration: 650 + Math.random() * 500, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' }).onfinish = () => s.remove();
+  }
 }

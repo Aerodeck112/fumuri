@@ -13,7 +13,8 @@ Platforma nu conține date inventate. Următoarele lipsesc din materialele primi
 - [ ] Capacitatea de producție pe zi (opțional) și stocul maxim pe platou (opțional). → *Capacitate*, *Campanii*.
 - [ ] **[obligatoriu]** **Adresa restaurantului**, coordonatele și linkul Google Maps. → *Setări generale*.
 - [ ] **Programul restaurantului**. → *Program restaurant*.
-- [ ] **[obligatoriu]** **Datele firmei** care operează restaurantul: denumire, CUI, nr. Registrul Comerțului, sediu. → *Setări generale*.
+- [ ] **[obligatoriu]** **Datele firmei** care operează restaurantul: denumire, CUI, nr. Registrul Comerțului, sediu (opțional capital social). Apar în subsolul site-ului. → *Setări generale*.
+- [ ] **[obligatoriu]** **Pictograma ANPC – SAL** oficială încărcată; linkul către `reclamatiisal.anpc.ro` este deja în subsol. → *Setări generale → ANPC – pictograma SAL*.
 - [ ] **Alergenii fiecărui preparat**. Până la confirmare, site-ul afișează ingredientele și îndeamnă clientul să sune. → *Produse* → filtrul „Alergeni neconfirmați”.
 - [ ] Livrare: se oferă sau nu? Zonă, taxă, comandă minimă. Implicit este **dezactivată** (doar ridicare personală). → *Plăți*.
 - [ ] Condițiile de anulare (până când se poate anula gratuit, ce se reține din avans). → *Pagini* → „Anulare și rambursare”.
@@ -68,7 +69,8 @@ Pe telefon, pe date mobile:
 
 ## F. Vizibilitate și marketing
 
-- [ ] Google Search Console: proprietate verificată (codul în *SEO*), `sitemap.xml` trimis.
+- [ ] Google Search Console: proprietate verificată (etichetă HTML sau fișier HTML) și `sitemap.xml` trimis. → *Marketing → Google Search Console*.
+- [ ] Limbile site-ului: maghiara și engleza sunt active implicit; verifică traducerile sau dezactivează-le. → *Traduceri*.
 - [ ] Google Business Profile: site-ul actualizat la `https://restaurantfumuri.ro`, link „Comandă” către `/platouri-craciun/`, program de sărbători.
 - [ ] Google Tag Manager / Analytics 4 configurate; conversia „purchase” marcată ca eveniment-cheie. → *Marketing*.
 - [ ] Meta Pixel (dacă se fac reclame pe Facebook/Instagram).
