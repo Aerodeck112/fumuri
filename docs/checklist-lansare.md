@@ -6,8 +6,10 @@ Bifează în ordine. Punctele marcate **[obligatoriu]** blochează lansarea; ace
 
 Platforma nu conține date inventate. Următoarele lipsesc din materialele primite și trebuie completate:
 
-- [ ] **[obligatoriu]** **Platourile de Crăciun și de Revelion**: denumire, compoziție, gramaj, număr de persoane, preț, fotografie. În acest moment campaniile conțin produsele din meniul existent (Southern Combo, Smoked BBQ Ribs, Buffalo Chicken Wings, Kentucky Combo). → *Produse* → „Produs nou”, apoi *Campanii* → „Produse în campanie”.
-- [ ] **Ciolan afumat**: există fotografie, lipsesc prețul, gramajul și ingredientele (produs ascuns până la completare). → *Produse* → filtrul „De completat”.
+- [x] **Preparatele de Crăciun**: cele 13 preparate din oferta restaurantului (denumiri, prețuri la bucată / la kilogram, descrieri, fotografii) sunt în campanie din v1.9.0.
+- [ ] **[obligatoriu]** **Alergenii preparatelor de Crăciun**: oferta nu îi preciza. → *Produse* → filtrul „Alergeni neconfirmați” → bifează și confirmă.
+- [ ] **Cantitatea minimă la kilogram** (acum 0,5 kg, în pași de 0,5 kg) – de confirmat sau schimbat. → *Produse* → produsul → „Cantități”.
+- [ ] **[obligatoriu]** **Platourile de Revelion**: denumire, compoziție, gramaj, număr de persoane, preț, fotografie. În acest moment campania de Revelion conține produsele din meniul existent (Southern Combo, Smoked BBQ Ribs, Buffalo Chicken Wings, Kentucky Combo). → *Produse* → „Produs nou”, apoi *Campanii* → „Produse în campanie”.
 - [ ] **[obligatoriu]** **Termenul-limită al precomenzilor și zilele de ridicare** pentru fiecare campanie. Valorile propuse (de confirmat): Crăciun – precomenzi până pe 21 decembrie ora 20:00, ridicare 23–24 decembrie; Revelion – până pe 28 decembrie ora 20:00, ridicare 30–31 decembrie. → *Campanii*.
 - [ ] **[obligatoriu]** **Intervalele orare de ridicare și numărul maxim de comenzi pe interval**. Valori propuse: 12–14, 14–16, 16–18, 18–20, câte 8 comenzi. → *Program restaurant*, apoi *Capacitate și intervale* pentru zilele de vârf.
 - [ ] Capacitatea de producție pe zi (opțional) și stocul maxim pe platou (opțional). → *Capacitate*, *Campanii*.
@@ -57,7 +59,7 @@ Lansarea se poate face doar cu **plată la ridicare** (activă implicit). Pentru
 
 Pe telefon, pe date mobile:
 
-- [ ] Prima pagină → „Platouri de Crăciun” → alege un platou → adaugă în coș → adaugă un sos.
+- [ ] Prima pagină → „Preparate de Crăciun” → alege un preparat la bucată și unul la kilogram (de exemplu 1,5 kg) → adaugă în coș → adaugă un sos.
 - [ ] Coș → Finalizează comanda → alege ziua și ora → completează datele → trimite.
 - [ ] Sosește emailul de confirmare la client și notificarea la restaurant.
 - [ ] Comanda apare în *Comenzi* și în *Comenzile zilei*; se poate trece prin „În pregătire” → „Gata” → „Predată”.

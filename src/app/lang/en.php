@@ -21,12 +21,12 @@ return [
     'nav.home' => 'Home',
     'nav.menu' => 'Menu',
     'nav.contact' => 'Contact',
-    'nav.campaign.christmas' => 'Christmas platters',
+    'nav.campaign.christmas' => 'Christmas dishes',
     'nav.campaign.newyear' => 'New Year’s Eve platters',
 
     // Home page
     'home.kicker' => 'BBQ & Smokehouse, Târgu Mureș',
-    'home.cta_campaign.christmas' => 'Order Christmas platters',
+    'home.cta_campaign.christmas' => 'Order Christmas dishes',
     'home.cta_campaign.newyear' => 'Order New Year’s Eve platters',
     'home.cta_menu' => 'See the menu',
     'home.cta_contact' => 'How to find us',
@@ -611,4 +611,8 @@ return [
     'allergen.sulfiti' => 'Sulphur dioxide and sulphites',
     'allergen.lupin' => 'Lupin',
     'allergen.moluste' => 'Molluscs',
+    'campaign.cta_see_dishes' => 'See the dishes',
+    'campaign.dishes_title' => 'Choose your dishes',
+    'campaign.step1_title_dishes' => 'Choose your dishes',
+    'campaign.step1_text_dishes' => 'Add the dishes you want to your basket, by the piece or by the kilogram.',
 ];

@@ -94,6 +94,22 @@ return array (
     array (
       'name' => 'dfab16ce9c0a',
     ),
+    'craciun-vita' => 
+    array (
+      'name' => 'cb5632c0fa44',
+    ),
+    'craciun-porc' => 
+    array (
+      'name' => 'ac5fe09c9aa7',
+    ),
+    'craciun-pasare' => 
+    array (
+      'name' => '320d6861ce60',
+    ),
+    'craciun-peste' => 
+    array (
+      'name' => 'b5d8d8f7ca76',
+    ),
   ),
   'product' => 
   array (
@@ -667,9 +683,70 @@ return array (
     array (
       'name' => '350c8f1532a5',
     ),
-    'ciolan-afumat' => 
+    'antricot-de-vita-cu-os' => 
     array (
-      'name' => 'a96653746262',
+      'name' => 'b3ea65771512',
+      'short_description' => '56df99482afe',
+    ),
+    'brisket' => 
+    array (
+      'name' => 'd36bba42ec07',
+      'short_description' => '6972be629d7b',
+    ),
+    'obrajori-de-vita' => 
+    array (
+      'name' => '88f944ef34b6',
+      'short_description' => '91ecf7298eb1',
+    ),
+    'thors-hammer' => 
+    array (
+      'name' => '6dc597c57d8f',
+      'short_description' => '9e5619c0ada8',
+    ),
+    'ciolan-de-porc' => 
+    array (
+      'name' => '4215ddf8fe54',
+      'short_description' => '37ae35719f38',
+    ),
+    'coaste-de-porc-bbq' => 
+    array (
+      'name' => 'cba61db135fd',
+      'short_description' => '82cd00c2df36',
+    ),
+    'porchetta' => 
+    array (
+      'name' => '890b0511df23',
+      'short_description' => 'cd7a213dae3a',
+    ),
+    'ceafa-de-porc' => 
+    array (
+      'name' => '8b45309c4f94',
+      'short_description' => '375a568986fa',
+    ),
+    'pulpa-de-curcan' => 
+    array (
+      'name' => '0660bf70a0d2',
+      'short_description' => '06582dd83a4f',
+    ),
+    'pui-intreg' => 
+    array (
+      'name' => '6e7ac77fa5f1',
+      'short_description' => 'c646c9d6ebf2',
+    ),
+    'dorada' => 
+    array (
+      'name' => '8ef5bb56f2dc',
+      'short_description' => '7a951fa36217',
+    ),
+    'pastrav' => 
+    array (
+      'name' => '18d62ef2a700',
+      'short_description' => '4efa050ba8a8',
+    ),
+    'somon' => 
+    array (
+      'name' => 'aebded0181e7',
+      'short_description' => 'd067fd9be774',
     ),
   ),
   'option_group' => 
@@ -693,12 +770,12 @@ return array (
       'name' => 'fd8e03efc78e',
       'hero_kicker' => 'fd8e03efc78e',
       'hero_title' => '90d9bb0bbafa',
-      'hero_subtitle' => '96f109057350',
+      'hero_subtitle' => 'b6453617bce7',
       'intro_title' => '198835697200',
-      'intro_text' => '78bcdca4e62f',
+      'intro_text' => 'bf3ed3180202',
       'faq' => '88f8af239bd6',
-      'seo_title' => '05f26cbbe900',
-      'seo_description' => '8ab09b4757de',
+      'seo_title' => 'cc2c19dcb3af',
+      'seo_description' => 'dbfa0492eb00',
     ),
     'platouri-revelion' => 
     array (
@@ -933,6 +1010,58 @@ return array (
     'site/food-truck.jpg' => 
     array (
       'alt' => '23ca11d208dc',
+    ),
+    'catalog/craciun-antricot-de-vita-cu-os.jpg' => 
+    array (
+      'alt' => 'd3e5c5ea7610',
+    ),
+    'catalog/craciun-brisket.jpg' => 
+    array (
+      'alt' => '91e7ef92e942',
+    ),
+    'catalog/craciun-obrajori-de-vita.jpg' => 
+    array (
+      'alt' => '11d9b6f11d93',
+    ),
+    'catalog/craciun-thors-hammer.jpg' => 
+    array (
+      'alt' => '926031091bca',
+    ),
+    'catalog/craciun-ciolan-de-porc.jpg' => 
+    array (
+      'alt' => '95184958d9b8',
+    ),
+    'catalog/craciun-coaste-de-porc-bbq.jpg' => 
+    array (
+      'alt' => 'f6f16db4d856',
+    ),
+    'catalog/craciun-porchetta.jpg' => 
+    array (
+      'alt' => 'a135661fe64b',
+    ),
+    'catalog/craciun-ceafa-de-porc.jpg' => 
+    array (
+      'alt' => '6a2f365eac82',
+    ),
+    'catalog/craciun-pulpa-de-curcan.jpg' => 
+    array (
+      'alt' => '0ead259aadaa',
+    ),
+    'catalog/craciun-pui-intreg.jpg' => 
+    array (
+      'alt' => '357ccf7c4b6b',
+    ),
+    'catalog/craciun-dorada.jpg' => 
+    array (
+      'alt' => '70ee93a4a0e6',
+    ),
+    'catalog/craciun-pastrav.jpg' => 
+    array (
+      'alt' => 'bda3f97b218c',
+    ),
+    'catalog/craciun-somon.jpg' => 
+    array (
+      'alt' => 'c3b5179a1623',
     ),
   ),
 );

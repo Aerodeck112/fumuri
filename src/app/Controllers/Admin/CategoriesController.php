@@ -13,7 +13,7 @@ final class CategoriesController extends AdminController
 
     /** Campuri traduse (aceleasi pe care le localizeaza Catalog::category) => lungime maxima. */
     public const TR_FIELDS = ['name' => 150, 'description' => 5000, 'note' => 255];
-    public const KINDS = ['food' => 'Mâncare', 'bar' => 'Bar (băuturi)'];
+    public const KINDS = ['food' => 'Mâncare', 'bar' => 'Bar (băuturi)', 'seasonal' => 'Sezonier (doar în campanii)'];
 
     public function index(Request $req): string
     {

@@ -1,4 +1,4 @@
-# FUMURI – documentație tehnică (v1.8.0)
+# FUMURI – documentație tehnică (v1.9.0)
 
 Platforma oficială de comenzi și precomenzi a restaurantului FUMURI, Târgu Mureș. Dezvoltator: VITIM SRL.
 
@@ -154,6 +154,9 @@ Dependențe: `phpmailer/phpmailer` (PHP), `gsap`, `qrcode-generator`, fonturi `@
 - Imagini: JPG optimizat + variante WebP (480/960/1600) în `<picture>` cu `srcset`, `width`/`height` (fără salturi de layout), `loading="lazy"`; imaginea principală are `fetchpriority="high"`.
 - Performanță: CSS unic (~45 KB), JS principal ~16 KB, animațiile într-un fișier separat încărcat după conținut; fonturi preîncărcate; cache de un an pentru fișierele statice (cu versiune în URL).
 - Consent Mode v2: stare implicită „denied”; GTM/GA4/Ads/Meta Pixel se încarcă doar după acord. Evenimente: `view_item`, `add_to_cart`, `begin_checkout`, `purchase` (cu `transaction_id` = numărul comenzii). Achiziția se raportează o singură dată (marcaj pe server + `localStorage` + `eventID` pentru Pixel).
+- Produse sezoniere (din v1.9.0): categoriile cu `kind = 'seasonal'` (`Catalog::SEASONAL`) nu apar în `/meniu`; produsele lor intră în coș doar cu o campanie deschisă (`Cart::add`), au pagină doar cât fac parte dintr-o campanie vizibilă (`MenuController::product`, altfel 404) și apar în sitemap doar atunci. Pagina campaniei (`views/public/campaign.php`) le afișează grupate pe categorie (`.dishes` / `.dish`), înaintea platourilor obișnuite. `Catalog::nameParts()` desparte precizarea din paranteză de denumire.
+- Vânzare la kilogram: `unit_type = 'kg'` cu `min_qty` / `qty_step` zecimale; `qty_label()` adaugă „kg” în coș, la finalizare, în emailuri și în listele din administrare; în numărul de produse din coș o linie la kilogram contează o dată.
+- Oferta de Crăciun: datele sunt în `app/content/craciun/oferta.php`, fotografiile lângă ele; migrarea `0013_craciun` creează categoriile și produsele (fără să suprascrie un slug existent), importă fotografiile în `uploads/catalog/craciun-*.jpg` prin `Media::import()`, leagă produsele de campania `platouri-craciun` și reinstalează traducerile implicite. Actualizările nu livrează fișiere în `uploads/`, de aceea fotografiile noi vin în `app/content/` și sunt importate de migrare.
 - Limbi: română (implicit), maghiară și engleză, traduse complet din v1.8.0. Surse, în ordinea în care sunt căutate:
   - interfață: `ui_translations` (texte scrise de administrator) → `app/lang/<limbă>.php` → română;
   - conținut (produse, categorii, opțiuni, campanii, pagini, fotografii, recompense): `content_translations`, citit prin `I18n::content()`; traducerile implicite sunt în `app/content/i18n/catalog.<limbă>.php` și `pages.<limbă>.php` și sunt instalate de migrarea `0012_translations` prin `Services/Translations::installDefaults()`. O traducere implicită se aplică doar dacă textul în română are amprenta din `app/content/i18n/source.php` (nu a fost modificat) și câmpul nu are deja o traducere;

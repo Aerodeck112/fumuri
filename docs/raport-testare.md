@@ -1,12 +1,12 @@
-# Raport de testare FUMURI v1.8.0
+# Raport de testare FUMURI v1.9.0
 
-Data rulării: 02.12.2026 18:30  
+Data rulării: 04.12.2026 08:49  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 21.1 s)
+Comandă: `php tests/run.php` (durată: 15.2 s)
 
 ## Rezultat
 
-**647 verificări reușite, 0 eșuate.**
+**696 verificări reușite, 0 eșuate.**
 
 Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
 
@@ -40,6 +40,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 26. Campanii de email către clienți | 21 | 0 |
 | 27. Traduceri complete: conținut, pagini și emailuri în maghiară și engleză | 20 | 0 |
 | 28. Comenzi și emailuri în limba clientului; restaurantul lucrează în română | 13 | 0 |
+| 29. Oferta „Preparate de Crăciun”: 13 preparate, la bucată și la kilogram | 49 | 0 |
 
 ## 1. Pagini publice și protecția fișierelor
 
@@ -296,7 +297,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 
 ## 11. Backup și restaurare
 
-- ✅ Backup creat (bază de date + fotografii): 23.8 MB
+- ✅ Backup creat (bază de date + fotografii): 27 MB
 - ✅ Arhiva conține baza de date și fotografiile, dar NU fișierul de configurare cu parole
 - ✅ Arhiva de backup nu poate fi descărcată direct din browser
 - ✅ Restaurarea readuce comenzile și prețurile din backup
@@ -304,7 +305,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 
 ## 12. Actualizări prin ZIP
 
-- ✅ Pachetul de actualizare 1.8.1 a fost construit și semnat
+- ✅ Pachetul de actualizare 1.9.1 a fost construit și semnat
 - ✅ Pachetul conține doar fișierele modificate (3)
 - ✅ Fișier modificat după semnare → respins (integritate SHA-256)
 - ✅ Manifest modificat → semnătură invalidă → respins
@@ -319,7 +320,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Pachetul modificat încărcat prin Control Center este respins și șters
 - ✅ Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare
 - ✅ Fără parola administratorului, actualizarea nu pornește
-- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.8.1
+- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.9.1
 - ✅ Migrația din pachet a fost rulată
 - ✅ Fișierele eliminate din noua versiune sunt șterse
 - ✅ Comenzile, prețurile, fotografiile și configurația NU au fost modificate de actualizare
@@ -771,6 +772,58 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Linkul de intrare în FUMURI Club este trimis în engleză celui care îl cere de pe site-ul în engleză
 - ✅ Traducerea unui email se poate ajusta din Control Center (codul nepermis este eliminat); un câmp gol păstrează traducerea implicită
 - ✅ Șabloanele trimise restaurantului rămân în română
+
+## 29. Oferta „Preparate de Crăciun”: 13 preparate, la bucată și la kilogram
+
+- ✅ Oferta are 13 preparate
+- ✅ După instalare, campania de Crăciun conține exact cele 13 preparate, în ordinea din ofertă
+- ✅ Produsul provizoriu „Ciolan afumat” (fără preț) a fost înlocuit de „Ciolan de porc”
+- ✅ Actualizarea nu activează singură campania (o pornește administratorul)
+- ✅ Fiecare preparat are denumirea, prețul, unitatea și descrierea din ofertă; alergenii rămân de confirmat
+- ✅ Vită: antricot 199 lei/kg, brisket 219 lei/kg, obrăjori 239 lei/kg, Thor's Hammer 399 lei/buc.
+- ✅ Porc: ciolan 89 lei/buc., coaste 129 lei/kg, porchetta 150 lei/kg, ceafă 129 lei/kg
+- ✅ Pasăre și pește: curcan 75, pui 69, doradă 54, păstrăv 34 lei/buc., somon 219 lei/kg
+- ✅ Fiecare preparat are fotografia în biblioteca media, cu variante WebP și text alternativ
+- ✅ La doradă, păstrăv și somon alergenul „pește” este bifat din start
+- ✅ Pagina campaniei grupează preparatele: Vită, Porc, Pasăre, Pește
+- ✅ Pe pagina campaniei apar toate cele 13 preparate, cu fotografie
+- ✅ Pagina preia textul ofertei și vorbește despre preparate, nu despre platouri
+- ✅ Brisket: denumire, precizare, 219 lei / kg
+- ✅ Doradă: gramajul din ofertă și 54 lei / buc.
+- ✅ La kilogram se comandă din 0,5 în 0,5 kg; la bucată, din 1 în 1
+- ✅ Preparatele de sărbători nu apar în meniul zilnic
+- ✅ În meniu și pe prima pagină campania se numește „Preparate de Crăciun”
+- ✅ 1,5 kg de brisket = 328,50 lei
+- ✅ În coș, un produs la kilogram se numără o dată (1 + 2 bucăți = 3)
+- ✅ O cantitate intermediară (0,7 kg) este adusă la pasul de 0,5 kg
+- ✅ Sub minimul de 0,5 kg nu se poate comanda
+- ✅ La finalizare, cantitatea la kilogram apare cu unitate (1,5 kg ×)
+- ✅ Comanda cu preparate de Crăciun se plasează
+- ✅ Linia de brisket: 1,5 kg, 328,50 lei
+- ✅ Subtotalul comenzii: 328,50 + 399 + 2 × 34 = 795,50 lei
+- ✅ Emailul de confirmare arată kilogramele și bucățile
+- ✅ Restaurantul primește comanda cu „1,5 kg”, nu doar „1,5”
+- ✅ În Control Center comanda arată cantitatea în kilograme
+- ✅ Lista de comenzi arată „kg” lângă cantitate
+- ✅ Clientul își vede comanda cu „1,5 kg”
+- ✅ Oferta apare tradusă în maghiară (categorii, preparate, descrieri)
+- ✅ Oferta apare tradusă în engleză
+- ✅ Pagina campaniei nu are texte rămase în română (hu)
+- ✅ Pagina campaniei nu are texte rămase în română (en)
+- ✅ Raportul de traduceri nu semnalează nimic netradus după adăugarea ofertei
+- ✅ Pagina preparatului: denumire, precizare, fotografie pătrată, buton de comandă
+- ✅ Preparatele campaniei afișate apar în harta site-ului, o singură dată
+- ✅ După termenul-limită, preparatul de sărbători nu mai intră în coș nici cu meniul zilnic pornit
+- ✅ Pagina lui rămâne vizibilă cât campania e afișată, dar fără buton de comandă
+- ✅ Produsele din meniul zilnic se comandă în continuare normal
+- ✅ Cu campania oprită, pagina preparatului de sărbători nu mai există (404)
+- ✅ … și dispare din harta site-ului
+- ✅ Categoriile ofertei apar în administrare ca „Sezonier (doar în campanii)”
+- ✅ Preparatele se gestionează din pagina campaniei (ordine, stoc)
+- ✅ Prețul, descrierea și cantitățile se modifică din pagina produsului
+- ✅ Rulată din nou, instalarea ofertei nu suprascrie prețul și descrierea schimbate de administrator
+- ✅ … nici textele campaniei modificate
+- ✅ … nu dublează preparatele și nu scoate produsele adăugate de administrator în campanie
 
 ## Ce NU acoperă testele automate
 

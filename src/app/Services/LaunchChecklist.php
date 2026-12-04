@@ -34,7 +34,7 @@ final class LaunchChecklist
         $add($activeCampaigns > 0, 'Campanie activă', $activeCampaigns > 0 ? "$activeCampaigns campanii active." : 'Verifică datele (termen-limită, zile de ridicare) și activează campania de Crăciun / Revelion.', 'campanii', true);
         $noPrice = (int)$db->val('SELECT COUNT(*) FROM products WHERE needs_review = 1');
         $add($noPrice === 0, 'Produse de completat', $noPrice === 0 ? 'Toate produsele au datele complete.' : "$noPrice produse au informații lipsă (preț, gramaj sau ingrediente) și sunt ascunse.", 'produse?filtru=review');
-        $allergens = (int)$db->val("SELECT COUNT(*) FROM products p JOIN categories c ON c.id = p.category_id WHERE p.is_active = 1 AND c.kind = 'food' AND p.allergens_confirmed = 0");
+        $allergens = (int)$db->val("SELECT COUNT(*) FROM products p JOIN categories c ON c.id = p.category_id WHERE p.is_active = 1 AND c.kind IN ('food', 'seasonal') AND p.allergens_confirmed = 0");
         $add($allergens === 0, 'Alergeni confirmați', $allergens === 0 ? 'Toate produsele au alergenii confirmați.' : "$allergens preparate nu au alergenii confirmați. Până la confirmare, site-ul afișează doar ingredientele și îndeamnă clientul să sune.", 'produse?filtru=alergeni');
 
         $templates = (int)$db->val('SELECT COUNT(*) FROM slot_templates WHERE is_active = 1');

@@ -119,6 +119,12 @@ function qty_fmt(float|int|string $q): string
     return $s === '' ? '0' : $s;
 }
 
+/** Cantitatea cu unitate acolo unde conteaza: "1,5 kg" pentru produsele vandute la kilogram, altfel doar numarul. */
+function qty_label(float|int|string $q, ?string $unitType = null): string
+{
+    return qty_fmt($q) . ($unitType === 'kg' ? ' kg' : '');
+}
+
 function setting(string $key, mixed $default = null): mixed
 {
     return Settings::get($key, $default);

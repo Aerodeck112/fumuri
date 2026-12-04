@@ -12,7 +12,7 @@ $chk = static fn(string $k, int $default = 0): bool => $has($k) ? $scalar($old[$
 
 $catOptions = ['' => '— alege categoria —'];
 foreach ($categories as $c) {
-    $catOptions[(int)$c['id']] = $c['name'] . ($c['kind'] === 'bar' ? ' (bar)' : '') . ((int)$c['is_orderable'] === 1 ? '' : ' – nu se comandă online');
+    $catOptions[(int)$c['id']] = $c['name'] . ($c['kind'] === 'bar' ? ' (bar)' : ($c['kind'] === 'seasonal' ? ' (sezonier)' : '')) . ((int)$c['is_orderable'] === 1 ? '' : ' – nu se comandă online');
 }
 $unitOptions = [];
 foreach (Catalog::UNITS as $key => [$short, $long]) {

@@ -1,6 +1,6 @@
 title: Ghid de utilizare
 subtitle: De la prima comandă a clientului până la backup: cum se folosește platforma FUMURI, pas cu pas.
-meta: restaurantfumuri.ro · FUMURI Control Center · versiunea 1.8.0 · decembrie 2026
+meta: restaurantfumuri.ro · FUMURI Control Center · versiunea 1.9.0 · decembrie 2026
 
 # 1. Cum este organizată platforma
 
@@ -26,11 +26,13 @@ Ghidul urmează ordinea firească: întâi ce vede clientul (capitolele 2–3), 
 
 # 2. Traseul clientului: de la pagină la comandă
 
-## Pasul 1 – Alege platourile
+## Pasul 1 – Alege preparatele
 
-Clientul ajunge pe prima pagină sau direct pe pagina campaniei (`/platouri-craciun/`, `/platouri-revelion/`). Fiecare platou are fotografie, compoziție, gramaj, număr de persoane și preț. Alege cantitatea și apasă **Adaugă în coș**.
+Clientul ajunge pe prima pagină sau direct pe pagina campaniei (`/platouri-craciun/`, `/platouri-revelion/`). De Crăciun, oferta are 13 preparate gătite la fum, grupate pe Vită, Porc, Pasăre și Pește. Fiecare are fotografie, descriere și preț – la bucată sau la kilogram. Clientul alege cantitatea (la kilogram, din 0,5 în 0,5 kg) și apasă **Adaugă în coș**.
 
-![Pagina campaniei de Crăciun, cu platourile și butonul de adăugare în coș](img/craciun-platouri.jpg)
+![Pagina campaniei de Crăciun, cu preparatele grupate pe categorii, prețul la bucată sau la kilogram și butonul de adăugare în coș](img/craciun-preparate.jpg)
+
+Platourile (campania de Revelion, de exemplu) apar cu fotografie mare, compoziție, gramaj și număr de persoane.
 
 Coșul se deschide în dreapta, fără să schimbe pagina. De aici clientul schimbă cantitățile, scrie un cod de reducere sau merge mai departe cu **Finalizează comanda**.
 
@@ -167,7 +169,9 @@ Filtrele **De completat** și **Alergeni neconfirmați** arată ce produse mai a
 - **Termen-limită pentru comenzi** – după această dată campania nu mai primește comenzi.
 - **Prima zi / Ultima zi de ridicare** – doar aceste zile pot fi alese de client.
 - **Titlul, textele și întrebările frecvente** ale paginii.
-- **Produse în campanie** – bifează platourile, stabilește ordinea și, opțional, **stocul maxim** pe platou.
+- **Produse în campanie** – bifează produsele, stabilește ordinea și, opțional, **stocul maxim**.
+
+Campania de Crăciun are deja cele 13 preparate din ofertă, cu prețuri și fotografii. Înainte de a o activa, verifică datele de mai sus și confirmă alergenii fiecărui preparat (**Produse → Alergeni neconfirmați**). Preparatele la kilogram se comandă din 0,5 în 0,5 kg; regula se schimbă la fiecare produs, la **Cantități**.
 
 Când totul este gata, bifează **Campanie activă** și **Apare în meniul site-ului**. Campania devine primul link din meniu și primul buton de pe prima pagină.
 

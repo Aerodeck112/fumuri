@@ -42,7 +42,7 @@ final class ProductsController extends AdminController
         }
         $w[] = match ($f['filtru']) {
             'review' => 'p.needs_review = 1',
-            'alergeni' => "p.allergens_confirmed = 0 AND c.kind = 'food'",
+            'alergeni' => "p.allergens_confirmed = 0 AND c.kind IN ('food', 'seasonal')",
             'inactive' => 'p.is_active = 0',
             'campanie' => 'EXISTS (SELECT 1 FROM campaign_products cp WHERE cp.product_id = p.id)',
             default => '1=1',
@@ -58,7 +58,7 @@ final class ProductsController extends AdminController
         $counts = $db->one(
             "SELECT COUNT(*) AS total,
                     COALESCE(SUM(p.needs_review = 1), 0) AS review,
-                    COALESCE(SUM(p.allergens_confirmed = 0 AND c.kind = 'food'), 0) AS alergeni,
+                    COALESCE(SUM(p.allergens_confirmed = 0 AND c.kind IN ('food', 'seasonal')), 0) AS alergeni,
                     COALESCE(SUM(p.is_active = 0), 0) AS inactive,
                     COALESCE(SUM(EXISTS (SELECT 1 FROM campaign_products cp WHERE cp.product_id = p.id)), 0) AS campanie
              FROM products p LEFT JOIN categories c ON c.id = p.category_id"

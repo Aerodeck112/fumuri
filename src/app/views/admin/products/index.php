@@ -23,7 +23,7 @@ $lastCat = false;
   <div class="field"><label for="categorie">Categorie</label>
     <select id="categorie" name="categorie">
       <option value="">Toate</option>
-      <?php foreach ($categories as $c): ?><option value="<?= (int)$c['id'] ?>"<?= $f['categorie'] === (int)$c['id'] ? ' selected' : '' ?>><?= e($c['name']) ?><?= $c['kind'] === 'bar' ? ' (bar)' : '' ?></option><?php endforeach; ?>
+      <?php foreach ($categories as $c): ?><option value="<?= (int)$c['id'] ?>"<?= $f['categorie'] === (int)$c['id'] ? ' selected' : '' ?>><?= e($c['name']) ?><?= $c['kind'] === 'bar' ? ' (bar)' : ($c['kind'] === 'seasonal' ? ' (sezonier)' : '') ?></option><?php endforeach; ?>
     </select></div>
   <?php if ($f['filtru'] !== ''): ?><input type="hidden" name="filtru" value="<?= e($f['filtru']) ?>"><?php endif; ?>
   <button class="btn btn--dark" type="submit">Filtrează</button>

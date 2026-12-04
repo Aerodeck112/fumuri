@@ -306,6 +306,19 @@ $config = [
 \Fumuri\Services\Setup::createAdmin(\Fumuri\Core\App::db(), 'Bucătar Test', 'staff@fumuri.test', 'Test-Staff-2026-Pass', 'staff');
 setv('mail.driver', 'log');
 setv('orders.rate_per_hour', 100000);
+// Starea de dupa instalare, pentru testele ofertei de Craciun (sectiunea 29).
+$afterInstall = [
+    'xmas' => array_column(q("SELECT p.slug FROM campaign_products cp JOIN products p ON p.id = cp.product_id JOIN campaigns c ON c.id = cp.campaign_id WHERE c.slug = 'platouri-craciun' ORDER BY cp.sort"), 'slug'),
+    'placeholder' => (int)val("SELECT COUNT(*) FROM products WHERE slug = 'ciolan-afumat'"),
+    'active' => (int)val("SELECT is_active FROM campaigns WHERE slug = 'platouri-craciun'"),
+];
+// Scenariile existente comanda platourile din meniu prin campania de Craciun si folosesc un produs "de completat":
+// le punem la loc, langa oferta de sarbatori.
+foreach (['southern-combo' => [10, 1], 'smoked-bbq-ribs-memphis' => [20, 1], 'buffalo-chicken-wings' => [30, 0], 'kentucky-combo' => [40, 0]] as $slug => [$sort, $hl]) {
+    q("INSERT IGNORE INTO campaign_products (campaign_id, product_id, sort, is_highlight) SELECT c.id, p.id, ?, ? FROM campaigns c, products p WHERE c.slug = 'platouri-craciun' AND p.slug = ?", [$sort, $hl, $slug]);
+}
+q("INSERT INTO products (category_id, slug, name, unit_type, price_cents, is_active, is_orderable, needs_review, sort, created_at) SELECT id, 'ciolan-afumat', 'Ciolan afumat', 'bucata', 0, 0, 1, 1, 1230, NOW() FROM categories WHERE slug = 'platouri'");
+q("INSERT IGNORE INTO campaign_products (campaign_id, product_id, sort) SELECT c.id, p.id, 50 FROM campaigns c, products p WHERE p.slug = 'ciolan-afumat'");
 q('UPDATE campaigns SET is_active = 1');
 $year = (int)date('Y');
 // campania de test are zile de ridicare in viitor, indiferent de data rularii
@@ -1276,6 +1289,7 @@ require __DIR__ . '/legal.php';
 require __DIR__ . '/reports.php';
 require __DIR__ . '/giftnews.php';
 require __DIR__ . '/i18n.php';
+require __DIR__ . '/craciun.php';
 
 // ------------------------------------------------------------------ rulare
 $start = microtime(true);

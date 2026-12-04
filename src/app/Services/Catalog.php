@@ -12,6 +12,9 @@ use Fumuri\Core\Settings;
  */
 final class Catalog
 {
+    /** Tipul categoriilor cu preparate vandute doar in campanii (Craciun, Revelion, Paste). */
+    public const SEASONAL = 'seasonal';
+
     public const UNITS = [
         'bucata' => ['buc.', 'bucată'],
         'platou' => ['platou', 'platou'],
@@ -202,6 +205,21 @@ final class Catalog
     }
 
     /** Produsul poate fi vandut in principiu (activ, cu pret, categorie comandabila). */
+    /** Produs dintr-o categorie sezoniera: se vinde doar intr-o campanie, nu apare in meniul zilnic. */
+    public static function isSeasonal(array $p): bool
+    {
+        return ($p['category_kind'] ?? '') === self::SEASONAL;
+    }
+
+    /**
+     * Desparte denumirea de precizarea din paranteza: "Doradă (400–600 g)" => ["Doradă", "400–600 g"].
+     * @return array{0:string,1:string}
+     */
+    public static function nameParts(string $name): array
+    {
+        return preg_match('/^(.+?)\s*\(([^()]+)\)\s*$/u', $name, $m) ? [$m[1], $m[2]] : [$name, ''];
+    }
+
     public static function sellable(array $p): bool
     {
         return (int)$p['is_active'] === 1 && (int)$p['is_orderable'] === 1 && (int)$p['price_cents'] > 0

@@ -202,6 +202,15 @@ final class Seo
                            WHERE p.is_active = 1 AND c.is_active = 1 AND c.kind = 'food' ORDER BY p.sort") as $p) {
             $e[] = ['/produs/' . $p['slug'], substr((string)$p['m'], 0, 10), '0.7'];
         }
+        $seen = [];
+        foreach (Campaigns::visible() as $c) {
+            foreach (Campaigns::products((int)$c['id']) as $p) {
+                if (Catalog::isSeasonal($p) && !isset($seen[$p['id']])) {
+                    $seen[$p['id']] = true;
+                    $e[] = ['/produs/' . $p['slug'], substr((string)($p['updated_at'] ?: $p['created_at']), 0, 10), '0.7'];
+                }
+            }
+        }
         foreach ($db->all('SELECT slug, COALESCE(updated_at, created_at) AS m FROM pages WHERE is_published = 1 ORDER BY sort') as $p) {
             $e[] = ['/' . $p['slug'], substr((string)$p['m'], 0, 10), '0.3'];
         }

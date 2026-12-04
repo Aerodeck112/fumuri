@@ -87,6 +87,9 @@ foreach ($packages as $pkg) {
     $check($val("SELECT status FROM update_log ORDER BY id DESC LIMIT 1") === 'success' && !is_file($site . '/storage/maintenance.flag'), 'Actualizare consemnată ca reușită; mentenanța este oprită la final');
     $pendingMig = trim($sh('cd ' . $site . ' && php -r ' . escapeshellarg('define("FUMURI_ROOT", "' . $site . '"); require "vendor/autoload.php"; \Fumuri\Core\App::boot(require "storage/config.php"); echo count((new \Fumuri\Core\Migrator(\Fumuri\Core\App::db()))->pending());')));
     $check($pendingMig === '0', 'Toate migrațiile au fost aplicate', 'restante: ' . $pendingMig);
+    if ($to === '1.9.0') {
+        $products += 12; // 13 preparate de Craciun adaugate, produsul provizoriu "Ciolan afumat" inlocuit
+    }
     $check((int)$val("SELECT price_cents FROM products WHERE slug = 'southern-combo'") === 18900 && (int)$val('SELECT COUNT(*) FROM products') === $products
         && $val("SELECT name FROM customers WHERE email = 'client.vechi@example.com'") === 'Client Vechi' && $val("SELECT `value` FROM settings WHERE `key` = 'business.address'") === '"Adresa de test 1"'
         && (int)$val("SELECT is_active FROM campaigns WHERE slug = 'platouri-craciun'") === 1 && (int)$val("SELECT is_active FROM campaigns WHERE slug = 'platouri-revelion'") === 0
@@ -114,6 +117,17 @@ foreach (['/club' => 404, '/rezervari' => 404, '/catering' => 404, '/meat-atlas'
     $r = $http('GET', $u);
     $check($r['code'] === $code, "$u → $code" . ($code === 404 ? ' (modul oprit implicit)' : ''), 'cod ' . $r['code']);
 }
+
+// v1.9.0: oferta de Craciun ajunge si pe un site instalat la 1.0.0 (produse, preturi, fotografii, campanie).
+$xmasRows = $pdo->query("SELECT p.slug, p.price_cents, p.unit_type, p.image, p.is_active FROM fumuri_upgrade.campaign_products cp JOIN fumuri_upgrade.products p ON p.id = cp.product_id JOIN fumuri_upgrade.campaigns c ON c.id = cp.campaign_id JOIN fumuri_upgrade.categories cat ON cat.id = p.category_id WHERE c.slug = 'platouri-craciun' AND cat.kind = 'seasonal' ORDER BY cp.sort")->fetchAll(PDO::FETCH_ASSOC);
+$bySlug = array_column($xmasRows, null, 'slug');
+$check(count($xmasRows) === 13 && (int)($bySlug['brisket']['price_cents'] ?? 0) === 21900 && ($bySlug['brisket']['unit_type'] ?? '') === 'kg' && (int)($bySlug['thors-hammer']['price_cents'] ?? 0) === 39900 && (int)($bySlug['pastrav']['price_cents'] ?? 0) === 3400,
+    'Actualizarea 1.9.0 a pus cele 13 preparate de Crăciun în campanie, cu prețurile din ofertă (' . count($xmasRows) . ')');
+$missing = array_filter($xmasRows, static fn($r) => (string)$r['image'] === '' || !is_file($site . '/uploads/' . $r['image']));
+$check(!$missing, 'Fotografiile preparatelor au fost instalate în uploads/ de actualizare (pachetul de actualizare nu scrie direct în uploads/)', implode(',', array_column($missing, 'slug')));
+$check((int)$pdo->query("SELECT COUNT(*) FROM fumuri_upgrade.content_translations t JOIN fumuri_upgrade.products p ON p.id = t.entity_id AND t.entity = 'product' WHERE p.slug = 'obrajori-de-vita' AND t.field = 'name'")->fetchColumn() === 2,
+    'Preparatele noi au primit traducerile în maghiară și engleză');
+$check((int)$pdo->query("SELECT is_active FROM fumuri_upgrade.campaigns WHERE slug = 'platouri-craciun'")->fetchColumn() === 1, 'Campania de Crăciun activată de administrator a rămas activă');
 
 // v1.8.0: un site instalat la 1.0.0 primeste, prin actualizari, toate traducerile implicite.
 $trCount = $pdo->query("SELECT locale, COUNT(*) FROM fumuri_upgrade.content_translations GROUP BY locale")->fetchAll(PDO::FETCH_KEY_PAIR);

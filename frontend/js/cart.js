@@ -11,7 +11,7 @@ const parseQty = (v) => parseFloat(String(v).replace(',', '.')) || 0;
 
 function lineHtml(l) {
   const opts = l.options.map((o) => `<span class="cart-line__meta">+ ${esc(o.name)} ${esc(o.price)}</span>`).join('');
-  const meta = [l.size, l.category].filter(Boolean).join(', ');
+  const meta = [l.size, l.category, l.by_weight ? `${l.unit_price} / ${l.unit}` : ''].filter(Boolean).join(', ');
   return `<div class="cart-line" data-line="${esc(l.key)}">
     ${l.image ? `<img class="cart-line__img" src="${esc(l.image)}" alt="" width="96" height="96" loading="lazy">` : '<span class="cart-line__img"></span>'}
     <div class="cart-line__top">
@@ -23,6 +23,7 @@ function lineHtml(l) {
         <button type="button" data-dec aria-label="${esc(t('less'))}">−</button>
         <input type="text" inputmode="decimal" value="${esc(l.qty_label)}" aria-label="${esc(t('qty'))} – ${esc(l.name)}" autocomplete="off">
         <button type="button" data-inc aria-label="${esc(t('more'))}">+</button>
+        ${l.by_weight ? `<span class="stepper__unit">${esc(l.unit)}</span>` : ''}
       </div>
       <button type="button" class="cart-line__remove" data-remove>${esc(t('remove'))}</button>
     </div>

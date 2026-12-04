@@ -15,7 +15,7 @@ final class MenuController extends Controller
 {
     public function index(Request $req): string
     {
-        $cats = Catalog::categories();
+        $cats = array_values(array_filter(Catalog::categories(), static fn($c) => $c['kind'] !== Catalog::SEASONAL));
         if (!Settings::bool('shop.show_bar_menu', true)) {
             $cats = array_values(array_filter($cats, static fn($c) => $c['kind'] !== 'bar'));
         }
@@ -85,11 +85,24 @@ final class MenuController extends Controller
             }
         }
         $campaign ??= $open[0] ?? null;
-        $canOrder = Catalog::sellable($p) && ($campaign || Catalog::menuOrderingEnabled());
+        $seasonal = Catalog::isSeasonal($p);
+        if ($seasonal && !$campaign) {
+            // Preparat sezonier: are pagina doar cat timp face parte dintr-o campanie afisata pe site.
+            foreach (Campaigns::visible() as $c) {
+                if (Campaigns::hasProduct((int)$c['id'], (int)$p['id'])) {
+                    $shown = $c;
+                    break;
+                }
+            }
+            if (empty($shown)) {
+                Response::notFound();
+            }
+        }
+        $canOrder = Catalog::sellable($p) && ($campaign || (!$seasonal && Catalog::menuOrderingEnabled()));
         $available = $canOrder ? Cart::available($p, $campaign && !Catalog::menuOrderingEnabled() ? (int)$campaign['id'] : ($campaign ? (int)$campaign['id'] : null)) : null;
         $inStock = $canOrder && ($available === null || $available > 0);
         $url = abs_url('/produs/' . $p['slug']);
-        if (($p['category_kind'] ?? 'food') === 'food' && (int)$p['price_cents'] > 0) {
+        if (in_array($p['category_kind'] ?? 'food', ['food', Catalog::SEASONAL], true) && (int)$p['price_cents'] > 0) {
             Seo::addSchema(Seo::productSchema($p, $url, $inStock));
         }
         Seo::addSchema(Seo::breadcrumbs([[t('nav.home'), '/'], [t('nav.menu'), '/meniu'], [$p['name'], '/produs/' . $p['slug']]]));
@@ -98,7 +111,7 @@ final class MenuController extends Controller
             'p' => $p,
             'groups' => Catalog::optionGroups((int)$p['id']),
             'allergens' => (int)$p['allergens_confirmed'] === 1 ? Catalog::allergens((int)$p['id']) : [],
-            'campaign' => $campaign,
+            'campaign' => $campaign ?? ($shown ?? null),
             'canOrder' => $canOrder,
             'inStock' => $inStock,
             'available' => $available,

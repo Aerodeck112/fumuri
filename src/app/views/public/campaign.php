@@ -9,9 +9,23 @@ use Fumuri\Services\Orders;
 $phone = (string)Settings::get('business.phone', '');
 $email = (string)Settings::get('business.email', '');
 $cid = (int)$c['id'];
-$highlights = array_values(array_filter($products, static fn($p) => (int)$p['is_highlight'] === 1 && (int)$p['price_cents'] > 0));
-$others = array_values(array_filter($products, static fn($p) => (int)$p['is_highlight'] !== 1 && (int)$p['price_cents'] > 0));
-if (!$highlights) {
+// Preparatele sezoniere (vandute doar in campanie) se afiseaza grupate pe categorie, cu fotografie;
+// restul produselor raman ca platouri recomandate + lista.
+$sections = [];
+foreach ($products as $p) {
+    if (Catalog::isSeasonal($p) && (int)$p['price_cents'] > 0) {
+        $k = sprintf('%09d-%d', (int)$p['category_sort'], (int)$p['category_id']);
+        $sections[$k]['name'] = (string)$p['category_name'];
+        $sections[$k]['slug'] = (string)$p['category_slug'];
+        $sections[$k]['items'][] = $p;
+    }
+}
+ksort($sections);
+$dishes = (bool)$sections;
+$plain = array_values(array_filter($products, static fn($p) => !Catalog::isSeasonal($p)));
+$highlights = array_values(array_filter($plain, static fn($p) => (int)$p['is_highlight'] === 1 && (int)$p['price_cents'] > 0));
+$others = array_values(array_filter($plain, static fn($p) => (int)$p['is_highlight'] !== 1 && (int)$p['price_cents'] > 0));
+if (!$highlights && !$dishes) {
     [$highlights, $others] = [$others, []];
 }
 $pickupPromo = null;
@@ -30,8 +44,8 @@ if ($pickupDays) {
         : date_ro($first, false, false) . ' – ' . date_ro($last, false, false));
 }
 
-$actions = $open && ($highlights || $others)
-    ? '<a class="btn btn--primary btn--lg" href="#platouri">' . e(t('campaign.cta_see')) . '</a>'
+$actions = $open && ($highlights || $others || $dishes)
+    ? '<a class="btn btn--primary btn--lg" href="#platouri">' . e(t($dishes ? 'campaign.cta_see_dishes' : 'campaign.cta_see')) . '</a>'
     : '';
 if ($phone !== '') {
     $actions .= '<a class="btn btn--ghost btn--lg" href="' . e(tel_href($phone)) . '">' . e(t('campaign.cta_call')) . '</a>';
@@ -88,10 +102,53 @@ if ($pickupPromo) {
 
 <section class="band band--platters" id="platouri" aria-labelledby="h-platters">
   <div class="wrap">
-    <h2 id="h-platters" class="h-display"><?= e(t('campaign.products_title')) ?></h2>
-    <?php if (!$highlights && !$others): ?>
+    <h2 id="h-platters" class="h-display"><?= e(t($dishes ? 'campaign.dishes_title' : 'campaign.products_title')) ?></h2>
+    <?php if (!$highlights && !$others && !$dishes): ?>
       <p class="notice"><?= e(t('campaign.no_products')) ?></p>
     <?php endif; ?>
+
+    <?php foreach ($sections as $sec): ?>
+    <section class="dishes" aria-labelledby="h-sec-<?= e($sec['slug']) ?>">
+      <h3 class="dishes__title" id="h-sec-<?= e($sec['slug']) ?>"><?= e($sec['name']) ?></h3>
+      <ul class="dishes__grid">
+        <?php foreach ($sec['items'] as $p):
+            $soldOut = $p['remaining'] !== null && $p['remaining'] <= 0;
+            [$base, $note] = Catalog::nameParts((string)$p['name']);
+            $href = url('/produs/' . $p['slug'], ['c' => $cid]);
+            $allergens = (int)$p['allergens_confirmed'] === 1 ? Catalog::allergens((int)$p['id']) : [];
+        ?>
+        <li class="dish" id="p-<?= e($p['slug']) ?>">
+          <a class="dish__media" href="<?= e($href) ?>" tabindex="-1" aria-hidden="true">
+            <?php if ($p['image']): ?><?= picture($p['image'], '', '(min-width: 1100px) 25vw, (min-width: 640px) 46vw, 100vw') ?><?php else: ?><span class="dish__nophoto"></span><?php endif; ?>
+          </a>
+          <div class="dish__body">
+            <h4 class="dish__name"><a href="<?= e($href) ?>"><?= e($base) ?></a></h4>
+            <?php if ($note !== ''): ?><p class="dish__note"><?= e($note) ?></p><?php endif; ?>
+            <?php if ($p['short_description']): ?><p class="dish__desc"><?= e($p['short_description']) ?></p><?php endif; ?>
+            <p class="dish__allergens">
+              <?php if ($allergens): ?>
+                <strong><?= e(t('product.allergens')) ?>:</strong> <?= e(implode(', ', array_column($allergens, 'name'))) ?><?= $p['allergens_note'] ? '. ' . e($p['allergens_note']) : '' ?>
+              <?php else: ?>
+                <a href="<?= e(url('/alergeni')) ?>"><?= e(t('product.allergens_ask')) ?></a>
+              <?php endif; ?>
+            </p>
+            <div class="dish__buy">
+              <p class="price"><strong><?= e(money((int)$p['price_cents'])) ?></strong><span>/ <?= e(Catalog::unitLabel($p)) ?></span></p>
+              <?php if (!$open): ?>
+                <p class="stock stock--out"><?= e(t('campaign.closed_short')) ?></p>
+              <?php elseif ($soldOut): ?>
+                <p class="stock stock--out"><?= e(t('product.sold_out')) ?></p>
+              <?php else: ?>
+                <?php if ($p['remaining'] !== null && $p['remaining'] <= 10): ?><p class="stock"><?= e(t('product.left', ['n' => qty_fmt($p['remaining'])])) ?></p><?php endif; ?>
+                <?= View::partial('public/partials/add', ['p' => $p, 'campaignId' => $cid, 'remaining' => $p['remaining']]) ?>
+              <?php endif; ?>
+            </div>
+          </div>
+        </li>
+        <?php endforeach; ?>
+      </ul>
+    </section>
+    <?php endforeach; ?>
 
     <?php foreach ($highlights as $i => $p):
         $soldOut = $p['remaining'] !== null && $p['remaining'] <= 0;
@@ -172,7 +229,7 @@ if ($pickupPromo) {
   <div class="wrap">
     <h2 id="h-steps" class="h-display h-display--sm"><?= e(t('campaign.steps_title')) ?></h2>
     <ol class="steps">
-      <li><h3><?= e(t('campaign.step1_title')) ?></h3><p><?= e(t('campaign.step1_text')) ?></p></li>
+      <li><h3><?= e(t($dishes ? 'campaign.step1_title_dishes' : 'campaign.step1_title')) ?></h3><p><?= e(t($dishes ? 'campaign.step1_text_dishes' : 'campaign.step1_text')) ?></p></li>
       <li><h3><?= e(t('campaign.step2_title')) ?></h3><p><?= e($range !== '' ? t('campaign.step2_text_range', ['range' => $range]) : t('campaign.step2_text')) ?></p></li>
       <li><h3><?= e(t('campaign.step3_title')) ?></h3><p><?= e(t('campaign.step3_text')) ?><?= $pickupPromo ? ' ' . e(t('campaign.step3_discount', ['n' => (int)$pickupPromo['value']])) : '' ?></p></li>
     </ol>

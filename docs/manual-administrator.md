@@ -82,6 +82,35 @@ Clientul alege tipul evenimentului, data, numărul de persoane și cantitățile
 
 Adresele paginilor: `/platouri-craciun/` și `/platouri-revelion/`.
 
+### Oferta „Preparate de Crăciun” (din v1.9.0)
+
+Actualizarea 1.9.0 pune în campania de Crăciun cele 13 preparate din oferta restaurantului, cu prețurile, descrierile și fotografiile lor, grupate pe **Vită, Porc, Pasăre, Pește**. Pe pagina campaniei fiecare preparat apare ca o fișă cu fotografie, descriere, preț și buton de comandă.
+
+**Ce ai de făcut după actualizare** (în această ordine):
+
+1. **Campanii → Christmas Smokery 2026**: verifică **termenul-limită** al precomenzilor și **zilele de ridicare**. Sunt cele puse la instalare (21 decembrie, ora 20:00; ridicare 23–24 decembrie) – schimbă-le dacă oferta are alte date.
+2. **Produse → filtrul „Alergeni neconfirmați”**: bifează alergenii fiecărui preparat și marchează „alergeni confirmați”. La doradă, păstrăv și somon „pește” este deja bifat. Până confirmi, clientul vede doar trimiterea către pagina „Alergeni”.
+3. Verifică preparatele vândute **la kilogram** (vezi mai jos) și stocul, dacă vrei limită.
+4. Bifează **Activă** în pagina campaniei. Din acel moment campania apare în meniu ca „Preparate de Crăciun” și primește comenzi.
+
+**Preparate la kilogram.** Antricotul, brisketul, obrăjorii, coastele, porchetta, ceafa și somonul se vând la kilogram. Clientul alege cantitatea din **0,5 în 0,5 kg, minimum 0,5 kg**, iar prețul se calculează pe loc (1,5 kg de brisket = 328,50 lei). Oferta nu preciza cantitatea minimă, așa că am pornit de la această regulă; o schimbi la fiecare produs, în **Produse → produsul → Cantități** („cantitate minimă” și „pas”). De exemplu, pentru vânzare doar la kilogram întreg pui minim 1 și pas 1. În comenzi, emailuri și listele pentru bucătărie cantitatea apare cu unitate („1,5 kg × Brisket”).
+
+Clientul plătește pentru cantitatea comandată. Dacă bucata reală iese mai grea sau mai ușoară, diferența se rezolvă la predare, cum stabiliți voi; site-ul nu recalculează singur.
+
+**Categorii de tip „Sezonier (doar în campanii)”.** Cele patru categorii ale ofertei au acest tip (**Categorii → Tip**). Un produs dintr-o categorie sezonieră:
+
+- nu apare în meniul zilnic (`/meniu`);
+- se poate comanda doar prin campania în care este bifat, cât timp campania primește comenzi;
+- are pagină proprie doar cât campania este activă; după ce oprești campania, pagina dispare de pe site și din sitemap.
+
+Pentru Revelion sau Paște procedezi la fel: creezi produsele într-o categorie sezonieră și le bifezi în campania respectivă. Preparatele de Crăciun pot fi bifate și în campania de Revelion, dacă oferta rămâne valabilă.
+
+**Denumiri cu precizare în paranteză.** La „Doradă (400–600 g)” sau „Thor's Hammer (ciolan de vită, aprox. 1,8 kg)”, site-ul afișează denumirea mare și precizarea dedesubt, cu altă culoare. În comenzi rămâne denumirea întreagă.
+
+**Fotografiile** sunt în **Fotografii**, cu numele `craciun-…`. Le înlocuiești din pagina produsului. Sunt decupate pătrat; fotografiile de brisket, coaste, doradă și somon au rezoluție mică (sub 600 px) – dacă aveți variantele originale, mai mari, merită încărcate.
+
+**Ce nu face actualizarea:** nu activează campania, nu schimbă datele ei și nu suprascrie nimic din ce ai modificat tu. Dacă lista de produse a campaniei era încă cea pusă la instalare (platourile din meniu), ea este înlocuită cu cele 13 preparate; dacă o modificaseși sau campania avea deja comenzi, preparatele se adaugă lângă ce exista.
+
 ## 5. Program, intervale și capacitate
 
 - **Program restaurant**: orarul afișat pe site și **șablonul săptămânal** al intervalelor (de exemplu 12–14, 14–16…), cu numărul maxim de comenzi pe interval. Tot aici: cu câte ore înainte se poate comanda și câte minute se păstrează o rezervare neplătită.

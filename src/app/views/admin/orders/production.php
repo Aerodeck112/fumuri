@@ -38,7 +38,7 @@
   <?php foreach ($slots as $label => $rows): ?>
   <h3 class="slot-head"><span><?= e($label) ?></span></h3>
   <ul class="ticket__items">
-    <?php foreach ($rows as $r): ?><li><b><?= e(qty_fmt($r['qty'])) ?> ×</b> <?= e($r['name']) ?></li><?php endforeach; ?>
+    <?php foreach ($rows as $r): ?><li><b><?= e(qty_label($r['qty'], $r['unit_type'] ?? null)) ?> ×</b> <?= e($r['name']) ?></li><?php endforeach; ?>
   </ul>
   <?php endforeach; ?>
 </section>

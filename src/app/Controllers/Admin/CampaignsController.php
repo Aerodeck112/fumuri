@@ -112,8 +112,8 @@ final class CampaignsController extends AdminController
                  FROM products p
                  LEFT JOIN categories cat ON cat.id = p.category_id
                  LEFT JOIN campaign_products cp ON cp.product_id = p.id AND cp.campaign_id = ?
-                 WHERE cp.product_id IS NOT NULL OR (p.is_active = 1 AND cat.kind = 'food')
-                 ORDER BY (cp.product_id IS NULL), cp.sort, cat.sort, p.sort, p.id",
+                 WHERE cp.product_id IS NOT NULL OR (p.is_active = 1 AND cat.kind IN ('food', 'seasonal'))
+                 ORDER BY (cp.product_id IS NULL), cp.sort, (cat.kind <> 'seasonal'), cat.sort, p.sort, p.id",
                 [$id]
             );
         }

@@ -27,6 +27,11 @@ return [
         'limonade' => ['name' => 'Limonádék'],
         'bere' => ['name' => 'Sör'],
         'bere-draft' => ['name' => 'Csapolt sör'],
+        // Preparate de Crăciun (categorii sezoniere)
+        'craciun-vita' => ['name' => 'Marha'],
+        'craciun-porc' => ['name' => 'Sertés'],
+        'craciun-pasare' => ['name' => 'Szárnyas'],
+        'craciun-peste' => ['name' => 'Hal'],
     ],
 
     'product' => [
@@ -156,6 +161,20 @@ return [
         'rom' => ['name' => 'Rum'],
         // Campanii
         'ciolan-afumat' => ['name' => 'Füstölt csülök'],
+        // Preparate de Crăciun
+        'antricot-de-vita-cu-os' => ['name' => 'Csontos marharostélyos', 'short_description' => 'Csonton sült marhahús, szaftos szeletekkel és enyhe füstös aromával.'],
+        'brisket' => ['name' => 'Brisket (füstölt marhaszegy)', 'short_description' => 'Órákon át füstölt marhaszegy, kívül fűszeres kéreggel, belül omlós hússal.'],
+        'obrajori-de-vita' => ['name' => 'Marhapofa', 'short_description' => 'Lassan készül, amíg a hús annyira omlós nem lesz, hogy villával szétszedhető.'],
+        'thors-hammer' => ['name' => 'Thor\'s Hammer (marhalábszár, kb. 1,8 kg)', 'short_description' => 'Hosszú csontos marhalábszár, füstön készítve, amíg a hús könnyen le nem válik. Egészben, az asztal közepére tálaljuk, hogy mindenki vehessen belőle.'],
+        'ciolan-de-porc' => ['name' => 'Sertéscsülök', 'short_description' => 'Egészben, füstön készült csülök, a csontig omlós hússal.'],
+        'coaste-de-porc-bbq' => ['name' => 'BBQ sertésoldalas', 'short_description' => 'Húsos oldalas, amerikai módra lassan füstölve, kívül pirult, belül szaftos.'],
+        'porchetta' => ['name' => 'Porchetta (sertéstekercs)', 'short_description' => 'Olasz módra készült sertéstekercs, a rétegek között fűszerekkel és enyhe füstös aromával.'],
+        'ceafa-de-porc' => ['name' => 'Sertéstarja', 'short_description' => 'Lassan készült tarja, pirult szélekkel és szaftos hússal. Vastag szeletekben tálaljuk, ünnepi sültként.'],
+        'pulpa-de-curcan' => ['name' => 'Pulykacomb', 'short_description' => 'Csonton, füstön készült pulykacomb, omlós és szaftos hússal.'],
+        'pui-intreg' => ['name' => 'Egész csirke (kb. 1 kg)', 'short_description' => 'Csirke pirult bőrrel, szaftos mellel és omlós combokkal, a családi asztalnál szeletelve.'],
+        'dorada' => ['name' => 'Aranydurbincs (400–600 g)', 'short_description' => 'Egészben, füstön készült aranydurbincs, finom fehér hússal és lágy ízzel.'],
+        'pastrav' => ['name' => 'Pisztráng (300–400 g)', 'short_description' => 'Egész pisztráng, a szálkáról könnyen leváló hússal és diszkrét füstös aromával.'],
+        'somon' => ['name' => 'Lazac', 'short_description' => 'Füstön készült lazac, szaftos hússal, amely könnyen nagy darabokra válik.'],
     ],
 
     'option_group' => [
@@ -169,12 +188,12 @@ return [
     'campaign' => [
         'platouri-craciun' => [
             'hero_title' => 'Karácsonykor mi rakjuk a tüzet. Te az asztal köré gyűjtöd a családot.',
-            'hero_subtitle' => 'FUMURI tálak és füstölt húsok, smokerben elkészítve, készen arra, hogy az asztal közepére kerüljenek. Rendeld meg előre online, és vedd át az általad választott időpontban.',
+            'hero_subtitle' => 'Marha, sertés, szárnyas és hal, a FUMURI füstölőjében, füstön készítve, készen arra, hogy az asztal közepére kerüljenek. Rendeld meg előre online, és vedd át az általad választott időpontban.',
             'intro_title' => 'Karácsonyi asztal, konyhában elvesztegetett órák nélkül',
-            'intro_text' => 'A hús sok órán át áll a füstben, mielőtt hozzád kerül. Neked csak a tálakat, a napot és az átvétel időpontját kell kiválasztanod.',
+            'intro_text' => 'Minden étel füstön készül, a FUMURI füstölőjében. Neked csak azt kell kiválasztanod, mi kerüljön az asztalra, valamint a napot és az átvétel időpontját.',
             'faq' => $faq,
-            'seo_title' => 'Karácsonyi tálak Marosvásárhelyen – előrendelés online',
-            'seo_description' => 'Karácsonyi tálak FUMURI füstölt húsokkal: oldalas, pulled pork, csirkeszárny és köretek. Rendeld meg előre online, és vedd át Marosvásárhely központjában.',
+            'seo_title' => 'Karácsonyi ételek Marosvásárhelyen – előrendelés online',
+            'seo_description' => 'Füstön készült karácsonyi ételek a FUMURI füstölőjéből: brisket, csontos marharostélyos, sertésoldalas, porchetta, pulyka, csirke, aranydurbincs, pisztráng és lazac. Rendeld meg előre online, és vedd át Marosvásárhely központjában.',
         ],
         'platouri-revelion' => [
             'name' => 'Szilveszter lassú tűzön 2026',
@@ -216,6 +235,19 @@ return [
         'catalog/kentucky-crispy.jpg' => ['alt' => 'Kentucky Crispy szendvics'],
         'catalog/brownie.jpg' => ['alt' => 'Brownie vaníliafagylalttal'],
         'catalog/ciolan-afumat.jpg' => ['alt' => 'Füstölt csülök babágyon'],
+        'catalog/craciun-antricot-de-vita-cu-os.jpg' => ['alt' => 'Csontos marharostélyos, szeletelve'],
+        'catalog/craciun-brisket.jpg' => ['alt' => 'Brisket: füstölt marhaszegy, szeletelve'],
+        'catalog/craciun-obrajori-de-vita.jpg' => ['alt' => 'Füstölt marhapofa, szeletelve'],
+        'catalog/craciun-thors-hammer.jpg' => ['alt' => 'Thor\'s Hammer: hosszú csontos marhalábszár, füstön készítve'],
+        'catalog/craciun-ciolan-de-porc.jpg' => ['alt' => 'Egészben, füstön készült sertéscsülök'],
+        'catalog/craciun-coaste-de-porc-bbq.jpg' => ['alt' => 'Füstölt BBQ sertésoldalas'],
+        'catalog/craciun-porchetta.jpg' => ['alt' => 'Porchetta: füstön készült sertéstekercs'],
+        'catalog/craciun-ceafa-de-porc.jpg' => ['alt' => 'Füstön készült sertéstarja, szeletelve'],
+        'catalog/craciun-pulpa-de-curcan.jpg' => ['alt' => 'Füstön készült pulykacomb'],
+        'catalog/craciun-pui-intreg.jpg' => ['alt' => 'Füstön készült egész csirke'],
+        'catalog/craciun-dorada.jpg' => ['alt' => 'Egészben, füstön készült aranydurbincs'],
+        'catalog/craciun-pastrav.jpg' => ['alt' => 'Füstön készült egész pisztráng'],
+        'catalog/craciun-somon.jpg' => ['alt' => 'Füstön készült lazac'],
         'site/smoker-pulpa.jpg' => ['alt' => 'Lassan füstölt hús a FUMURI smokerében'],
         'site/smoker-coaste.jpg' => ['alt' => 'Sertésoldalas a smoker rácsán'],
         'site/pitmaster.jpg' => ['alt' => 'A FUMURI pitmastere megfordítja az oldalast a smokerben'],

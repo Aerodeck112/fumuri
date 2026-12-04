@@ -80,7 +80,7 @@ final class OrdersController extends AdminController
         $page = max(1, (int)$req->get('pagina', 1));
         $total = (int)$db->val("SELECT COUNT(*) FROM orders o WHERE $where", $params);
         $rows = $db->all(
-            "SELECT o.*, (SELECT GROUP_CONCAT(CONCAT(TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM i.qty)), ' × ', i.name) ORDER BY i.id SEPARATOR ', ') FROM order_items i WHERE i.order_id = o.id) AS items_text
+            "SELECT o.*, (SELECT GROUP_CONCAT(CONCAT(TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM i.qty)), IF(i.unit_type = 'kg', ' kg', ''), ' × ', i.name) ORDER BY i.id SEPARATOR ', ') FROM order_items i WHERE i.order_id = o.id) AS items_text
              FROM orders o WHERE $where ORDER BY o.id DESC LIMIT " . self::PER_PAGE . ' OFFSET ' . (($page - 1) * self::PER_PAGE),
             $params
         );
@@ -192,9 +192,9 @@ final class OrdersController extends AdminController
         $items = [];
         if ($rows) {
             $ids = array_map(static fn($r) => (int)$r['id'], $rows);
-            foreach (App::db()->all('SELECT order_id, name, qty, options FROM order_items WHERE order_id IN (' . implode(',', $ids) . ') ORDER BY id') as $it) {
+            foreach (App::db()->all('SELECT order_id, name, qty, unit_type, options FROM order_items WHERE order_id IN (' . implode(',', $ids) . ') ORDER BY id') as $it) {
                 $opts = array_column((json_decode((string)$it['options'], true) ?: [])['items'] ?? [], 'name');
-                $items[(int)$it['order_id']][] = qty_fmt($it['qty']) . ' x ' . $it['name'] . ($opts ? ' (+ ' . implode(', ', $opts) . ')' : '');
+                $items[(int)$it['order_id']][] = qty_label($it['qty'], $it['unit_type'] ?? null) . ' x ' . $it['name'] . ($opts ? ' (+ ' . implode(', ', $opts) . ')' : '');
             }
         }
         $out = fopen('php://temp', 'w+');
@@ -243,7 +243,7 @@ final class OrdersController extends AdminController
         }
         unset($t);
         $bySlot = $db->all(
-            "SELECT o.slot_start, o.slot_end, i.name, SUM(i.qty) AS qty
+            "SELECT o.slot_start, o.slot_end, i.name, MAX(i.unit_type) AS unit_type, SUM(i.qty) AS qty
              FROM order_items i JOIN orders o ON o.id = i.order_id
              WHERE o.pickup_day = ? AND o.status IN $statuses
              GROUP BY o.slot_start, o.slot_end, i.product_id, i.name ORDER BY o.slot_start, qty DESC",

@@ -27,7 +27,7 @@
           <?php if ($o['fulfillment'] === 'delivery'): ?><span class="sub"><?= e($o['delivery_address']) ?>, <?= e($o['delivery_city']) ?></span><?php endif; ?></td>
         <td>
           <?php foreach ($items[(int)$o['id']] as $it): ?>
-            <div><strong><?= e(qty_fmt($it['qty'])) ?> ×</strong> <?= e($it['name']) ?><?php foreach ($it['option_items'] as $op): ?> <span class="muted small">+ <?= e($op['name']) ?></span><?php endforeach; ?></div>
+            <div><strong><?= e(qty_label($it['qty'], $it['unit_type'] ?? null)) ?> ×</strong> <?= e($it['name']) ?><?php foreach ($it['option_items'] as $op): ?> <span class="muted small">+ <?= e($op['name']) ?></span><?php endforeach; ?></div>
           <?php endforeach; ?>
           <?php if ($o['notes']): ?><div class="ticket__note small" style="margin-top:4px"><?= e($o['notes']) ?></div><?php endif; ?>
         </td>

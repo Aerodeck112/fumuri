@@ -37,7 +37,7 @@ $isToday = $day === date('Y-m-d');
     </div>
     <ul class="ticket__items">
       <?php foreach ($o['items'] as $it): ?>
-      <li><b><?= e(qty_fmt($it['qty'])) ?> ×</b> <?= e($it['name']) ?>
+      <li><b><?= e(qty_label($it['qty'], $it['unit_type'] ?? null)) ?> ×</b> <?= e($it['name']) ?>
         <?php foreach ($it['option_items'] as $op): ?><small>+ <?= e($op['name']) ?></small><?php endforeach; ?></li>
       <?php endforeach; ?>
     </ul>

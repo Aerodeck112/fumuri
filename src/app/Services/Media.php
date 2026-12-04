@@ -184,6 +184,13 @@ final class Media
         return self::$dims[$path] ?? null;
     }
 
+    /** Fotografie patrata sau pe inalt (se afiseaza intr-un cadru patrat, nu in cel lat de 4:3). */
+    public static function isSquare(string $path): bool
+    {
+        $d = self::dims($path);
+        return $d !== null && $d[0] > 0 && $d[1] > 0 && $d[0] / $d[1] < 1.15;
+    }
+
     /** @return array<int,string> latime => cale relativa a variantei WebP existente */
     public static function variants(string $path): array
     {

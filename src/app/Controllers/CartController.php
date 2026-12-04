@@ -35,6 +35,7 @@ final class CartController extends Controller
                 'step' => (float)$p['qty_step'],
                 'min' => (float)$p['min_qty'],
                 'unit' => Catalog::unitLabel($p),
+                'by_weight' => $p['unit_type'] === 'kg',
                 'size' => Catalog::sizeLabel($p),
                 'options' => array_map(static fn($o) => ['name' => $o['name'], 'price' => $o['price_cents'] ? '+' . money($o['price_cents']) : ''], $l['options']),
                 'unit_price' => money($l['unit_cents'] + $l['options_cents']),

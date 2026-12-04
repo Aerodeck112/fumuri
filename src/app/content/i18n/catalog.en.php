@@ -27,6 +27,11 @@ return [
         'limonade' => ['name' => 'Lemonades'],
         'bere' => ['name' => 'Beer'],
         'bere-draft' => ['name' => 'Draught beer'],
+        // Preparate de Crăciun (categorii sezoniere)
+        'craciun-vita' => ['name' => 'Beef'],
+        'craciun-porc' => ['name' => 'Pork'],
+        'craciun-pasare' => ['name' => 'Poultry'],
+        'craciun-peste' => ['name' => 'Fish'],
     ],
 
     'product' => [
@@ -156,6 +161,20 @@ return [
         'rom' => ['name' => 'Rum'],
         // Campanii
         'ciolan-afumat' => ['name' => 'Smoked pork knuckle'],
+        // Preparate de Crăciun
+        'antricot-de-vita-cu-os' => ['name' => 'Bone-in beef rib-eye', 'short_description' => 'Beef roast cooked on the bone, with juicy slices and a light smoky aroma.'],
+        'brisket' => ['name' => 'Brisket (smoked beef brisket)', 'short_description' => 'Beef brisket smoked for hours, with a spice crust on the outside and tender meat inside.'],
+        'obrajori-de-vita' => ['name' => 'Beef cheeks', 'short_description' => 'Cooked slowly, until the meat is so tender it falls apart with a fork.'],
+        'thors-hammer' => ['name' => 'Thor\'s Hammer (beef shank, approx. 1.8 kg)', 'short_description' => 'Beef shank on a long bone, smoked until the meat comes away easily. Served whole, in the middle of the table, to be shared.'],
+        'ciolan-de-porc' => ['name' => 'Pork knuckle', 'short_description' => 'Knuckle smoked whole, with meat that is tender right down to the bone.'],
+        'coaste-de-porc-bbq' => ['name' => 'BBQ pork ribs', 'short_description' => 'Meaty ribs, slow-smoked American style, browned on the outside and juicy inside.'],
+        'porchetta' => ['name' => 'Porchetta (pork roll)', 'short_description' => 'Italian-style pork roll, with spices between the layers and a light smoky aroma.'],
+        'ceafa-de-porc' => ['name' => 'Pork neck', 'short_description' => 'Slow-cooked pork neck, with browned edges and juicy meat. Served in thick slices, like a festive roast.'],
+        'pulpa-de-curcan' => ['name' => 'Turkey leg', 'short_description' => 'Turkey leg cooked on the bone, over smoke, with tender and juicy meat.'],
+        'pui-intreg' => ['name' => 'Whole chicken (approx. 1 kg)', 'short_description' => 'Chicken with browned skin, juicy breast and tender legs, to carve at the family table.'],
+        'dorada' => ['name' => 'Sea bream (400–600 g)', 'short_description' => 'Sea bream cooked whole over smoke, with fine white flesh and a delicate taste.'],
+        'pastrav' => ['name' => 'Trout (300–400 g)', 'short_description' => 'Whole trout, with flesh that comes easily off the bone and a subtle smoky aroma.'],
+        'somon' => ['name' => 'Salmon', 'short_description' => 'Salmon cooked over smoke, with juicy flesh that flakes easily into large pieces.'],
     ],
 
     'option_group' => [
@@ -169,12 +188,12 @@ return [
     'campaign' => [
         'platouri-craciun' => [
             'hero_title' => 'This Christmas, we tend the fire. You gather the family around the table.',
-            'hero_subtitle' => 'FUMURI platters and smoked meats, prepared in the smoker and ready to set in the middle of the table. Pre-order online and pick up at the time you choose.',
+            'hero_subtitle' => 'Beef, pork, poultry and fish, cooked over smoke in the FUMURI smoker and ready to set in the middle of the table. Pre-order online and pick up at the time you choose.',
             'intro_title' => 'Christmas dinner, without hours lost in the kitchen',
-            'intro_text' => 'The meat sits in the smoke for many hours before it reaches you. You just choose the platters, the day and the pickup time.',
+            'intro_text' => 'Every dish is cooked over smoke, in the FUMURI smoker. You just choose what goes on the table, the day and the pickup time.',
             'faq' => $faq,
-            'seo_title' => 'Christmas platters in Târgu Mureș – pre-order online',
-            'seo_description' => 'Christmas platters with FUMURI smoked meats: ribs, pulled pork, wings and sides. Pre-order online and pick up in the centre of Târgu Mureș.',
+            'seo_title' => 'Christmas dishes in Târgu Mureș – pre-order online',
+            'seo_description' => 'Christmas dishes cooked over smoke in the FUMURI smoker: brisket, bone-in rib-eye, pork ribs, porchetta, turkey, chicken, sea bream, trout and salmon. Pre-order online and pick up in the centre of Târgu Mureș.',
         ],
         'platouri-revelion' => [
             'name' => 'Slow-Fire New Year\'s Eve 2026',
@@ -216,6 +235,19 @@ return [
         'catalog/kentucky-crispy.jpg' => ['alt' => 'Kentucky Crispy sandwich'],
         'catalog/brownie.jpg' => ['alt' => 'Brownie with vanilla ice cream'],
         'catalog/ciolan-afumat.jpg' => ['alt' => 'Smoked pork knuckle on a bed of beans'],
+        'catalog/craciun-antricot-de-vita-cu-os.jpg' => ['alt' => 'Bone-in beef rib-eye, sliced'],
+        'catalog/craciun-brisket.jpg' => ['alt' => 'Brisket: smoked beef brisket, sliced'],
+        'catalog/craciun-obrajori-de-vita.jpg' => ['alt' => 'Smoked beef cheeks, sliced'],
+        'catalog/craciun-thors-hammer.jpg' => ['alt' => 'Thor\'s Hammer: beef shank on a long bone, cooked over smoke'],
+        'catalog/craciun-ciolan-de-porc.jpg' => ['alt' => 'Pork knuckle smoked whole'],
+        'catalog/craciun-coaste-de-porc-bbq.jpg' => ['alt' => 'Smoked BBQ pork ribs'],
+        'catalog/craciun-porchetta.jpg' => ['alt' => 'Porchetta: pork roll cooked over smoke'],
+        'catalog/craciun-ceafa-de-porc.jpg' => ['alt' => 'Pork neck cooked over smoke, sliced'],
+        'catalog/craciun-pulpa-de-curcan.jpg' => ['alt' => 'Turkey leg cooked over smoke'],
+        'catalog/craciun-pui-intreg.jpg' => ['alt' => 'Whole chicken cooked over smoke'],
+        'catalog/craciun-dorada.jpg' => ['alt' => 'Whole sea bream cooked over smoke'],
+        'catalog/craciun-pastrav.jpg' => ['alt' => 'Whole trout cooked over smoke'],
+        'catalog/craciun-somon.jpg' => ['alt' => 'Salmon cooked over smoke'],
         'site/smoker-pulpa.jpg' => ['alt' => 'Slow-smoked meat in the FUMURI smoker'],
         'site/smoker-coaste.jpg' => ['alt' => 'Pork ribs on the smoker grate'],
         'site/pitmaster.jpg' => ['alt' => 'The FUMURI pitmaster turning ribs in the smoker'],

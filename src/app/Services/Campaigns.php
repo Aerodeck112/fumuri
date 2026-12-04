@@ -102,7 +102,7 @@ final class Campaigns
     public static function products(int $campaignId): array
     {
         $rows = App::db()->all(
-            'SELECT p.*, c.name AS category_name, c.slug AS category_slug, c.is_orderable AS category_orderable,
+            'SELECT p.*, c.name AS category_name, c.slug AS category_slug, c.is_orderable AS category_orderable, c.kind AS category_kind, c.sort AS category_sort,
                     cp.stock_limit, cp.stock_sold, cp.is_highlight, cp.sort AS campaign_sort
              FROM campaign_products cp
              JOIN products p ON p.id = cp.product_id

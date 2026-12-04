@@ -26,7 +26,7 @@ if ($available !== null) {
 </nav>
 
 <article class="product wrap">
-  <div class="product__media">
+  <div class="product__media<?= $p['image'] && \Fumuri\Services\Media::isSquare((string)$p['image']) ? ' product__media--square' : '' ?>">
     <?php if ($p['image']): ?>
       <?= picture($p['image'], $p['name'], '(min-width: 900px) 55vw, 100vw', [], false) ?>
     <?php else: ?>
@@ -36,7 +36,9 @@ if ($available !== null) {
 
   <div class="product__body">
     <p class="product__cat"><?= e($p['category_name'] ?? '') ?></p>
-    <h1 class="h-display"><?= e($p['name']) ?></h1>
+    <?php [$nameBase, $nameNote] = Catalog::nameParts((string)$p['name']); ?>
+    <h1 class="h-display"><?= e($nameBase) ?></h1>
+    <?php if ($nameNote !== ''): ?><p class="product__note"><?= e($nameNote) ?></p><?php endif; ?>
     <p class="product__meta">
       <?php if ($serves !== ''): ?><span><?= e($serves) ?></span><?php endif; ?>
       <?php if ($size !== ''): ?><span><?= e($size) ?></span><?php endif; ?>

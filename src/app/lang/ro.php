@@ -21,12 +21,12 @@ return [
     'nav.home' => 'Acasă',
     'nav.menu' => 'Meniu',
     'nav.contact' => 'Contact',
-    'nav.campaign.christmas' => 'Platouri de Crăciun',
+    'nav.campaign.christmas' => 'Preparate de Crăciun',
     'nav.campaign.newyear' => 'Platouri de Revelion',
 
     // Prima pagina
     'home.kicker' => 'BBQ & Smokehouse, Târgu Mureș',
-    'home.cta_campaign.christmas' => 'Comandă platouri de Crăciun',
+    'home.cta_campaign.christmas' => 'Comandă preparate de Crăciun',
     'home.cta_campaign.newyear' => 'Comandă platouri de Revelion',
     'home.cta_menu' => 'Vezi meniul',
     'home.cta_contact' => 'Cum ne găsești',
@@ -611,4 +611,8 @@ return [
     'allergen.sulfiti' => 'Dioxid de sulf și sulfiți',
     'allergen.lupin' => 'Lupin',
     'allergen.moluste' => 'Moluște',
+    'campaign.cta_see_dishes' => 'Vezi preparatele',
+    'campaign.dishes_title' => 'Alege preparatele',
+    'campaign.step1_title_dishes' => 'Alegi preparatele',
+    'campaign.step1_text_dishes' => 'Pui în coș preparatele pe care le vrei, la bucată sau la kilogram.',
 ];

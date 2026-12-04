@@ -23,7 +23,7 @@ final class Notifications
                 $opts .= '<br><span style="color:#8a8079;font-size:13px">+ ' . e($op['name']) . '</span>';
             }
             $size = $it['weight_grams'] ? ' <span style="color:#8a8079">(' . (int)$it['weight_grams'] . ' g)</span>' : '';
-            $rows .= '<tr><td style="padding:10px 0;border-bottom:1px solid #e7ded1">' . e(qty_fmt($it['qty'])) . ' × <strong>' . e($it['name']) . '</strong>' . $size
+            $rows .= '<tr><td style="padding:10px 0;border-bottom:1px solid #e7ded1">' . e(qty_label($it['qty'], $it['unit_type'] ?? null)) . ' × <strong>' . e($it['name']) . '</strong>' . $size
                 . ($it['category'] !== '' ? '<br><span style="color:#8a8079;font-size:13px">' . e($it['category']) . '</span>' : '') . $opts . '</td>'
                 . '<td style="padding:10px 0;border-bottom:1px solid #e7ded1;text-align:right;white-space:nowrap">' . e(money((int)$it['line_total_cents'])) . '</td></tr>';
         }

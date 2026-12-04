@@ -390,6 +390,39 @@ mark.todo { background: #5a4200; color: #ffe7a3; padding: 0 0.25em; border-radiu
 .platter__contents li::before, .ingredients li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 5px; height: 5px; background: var(--ember-hot); border-radius: 50%; }
 .platter__allergens { margin-top: 1rem; font-size: var(--step--1); color: var(--smoke); }
 .platter__buy { margin-top: 1.5rem; padding-top: 1.3rem; border-top: 1px solid var(--ash); display: grid; gap: 1rem; }
+/* Campanie: preparate la bucata / la kilogram, grupate pe categorii */
+.dishes { margin-top: clamp(2.4rem, 5vw, 4rem); }
+.dishes__title { display: flex; align-items: center; gap: 1rem; font-family: var(--font-display); font-weight: 800; font-size: var(--step-3); line-height: 1; text-transform: uppercase; letter-spacing: 0.02em; }
+.dishes__title::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, var(--ember), transparent); }
+.dishes__grid { margin-top: 1.4rem; display: grid; gap: clamp(1.2rem, 2.4vw, 2rem); grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+.dish { display: flex; flex-direction: column; background: var(--anthracite); border: 1px solid var(--ash); border-radius: var(--radius); overflow: hidden; transition: border-color 0.4s ease, box-shadow 0.5s ease; }
+.dish:hover { border-color: rgba(255, 106, 42, 0.45); box-shadow: 0 22px 46px -26px rgba(255, 80, 30, 0.6); }
+.dish__media { display: block; overflow: hidden; background: var(--coal); }
+.dish__media img, .dish__nophoto { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; transition: transform 0.8s var(--ease); }
+.dish__nophoto { background: radial-gradient(60% 60% at 50% 60%, rgba(196, 31, 16, 0.25), transparent), var(--coal); }
+.dish:hover .dish__media img { transform: scale(1.04); }
+.dish__body { display: flex; flex-direction: column; flex: 1; padding: 1.1rem 1.15rem 1.25rem; }
+.dish__name { font-family: var(--font-display); font-weight: 800; font-size: var(--step-2); line-height: 1.05; text-transform: uppercase; }
+.dish__name a { text-decoration: none; }
+.dish__note { margin-top: 0.3rem; color: var(--glow); font-size: var(--step--1); font-weight: 600; }
+.dish__desc { margin-top: 0.7rem; color: var(--bone-dim); line-height: 1.45; }
+.dish__allergens { margin-top: 0.7rem; font-size: var(--step--1); color: var(--smoke); }
+.dish__buy { margin-top: auto; padding-top: 1rem; display: grid; gap: 0.8rem; }
+.dish__buy .price { padding-top: 0.9rem; border-top: 1px solid var(--ash); }
+.dish__buy .add .btn { flex: 1 1 130px; white-space: nowrap; padding-inline: 1rem; }
+@media (max-width: 559px) {
+  /* Pe telefon: fotografie mica in stanga, text in dreapta, cumpararea pe toata latimea. */
+  .dish { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 0.9rem; padding: 0.9rem; }
+  .dish__media { grid-column: 1; grid-row: 1 / span 4; align-self: start; border-radius: var(--radius); }
+  .dish__body { display: contents; }
+  .dish__name, .dish__note, .dish__desc, .dish__allergens { grid-column: 2; }
+  .dish__name { font-size: var(--step-1); }
+  .dish__desc { margin-top: 0.4rem; font-size: var(--step--1); }
+  .dish__allergens { margin-top: 0.4rem; }
+  .dish__buy { grid-column: 1 / -1; margin-top: 0.9rem; padding-top: 0; }
+}
+.product__media.product__media--square img { aspect-ratio: 1 / 1; }
+.product__note { margin-top: 0.5rem; color: var(--glow); font-weight: 600; }
 .price { display: flex; align-items: baseline; gap: 0.5rem; }
 .price strong { font-family: var(--font-display); font-weight: 800; font-size: var(--step-3); line-height: 1; }
 .price--lg { margin-top: 1.4rem; }
@@ -573,7 +606,7 @@ label { font-weight: 500; }
 .cart-line__name { font-weight: 600; line-height: 1.25; text-decoration: none; }
 .cart-line__meta { display: block; color: var(--smoke); font-size: var(--step--1); font-weight: 400; }
 .cart-line__total { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.cart-line__bottom { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-top: 0.5rem; }
+.cart-line__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.2rem 0.8rem; margin-top: 0.5rem; }
 .cart-line__remove { white-space: nowrap; background: none; border: 0; padding: 0.4rem 0; color: var(--smoke); font-size: var(--step--1); text-decoration: underline; text-underline-offset: 0.2em; }
 .cart-line__remove:hover { color: var(--bone); }
 .cart-page .cart-line { grid-template-columns: 96px minmax(0, 1fr); padding: 1.3rem 0; }

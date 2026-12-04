@@ -21,12 +21,12 @@ return [
     'nav.home' => 'Főoldal',
     'nav.menu' => 'Étlap',
     'nav.contact' => 'Kapcsolat',
-    'nav.campaign.christmas' => 'Karácsonyi tálak',
+    'nav.campaign.christmas' => 'Karácsonyi ételek',
     'nav.campaign.newyear' => 'Szilveszteri tálak',
 
     // Főoldal
     'home.kicker' => 'BBQ & Smokehouse, Marosvásárhely',
-    'home.cta_campaign.christmas' => 'Rendelj karácsonyi tálakat',
+    'home.cta_campaign.christmas' => 'Rendelj karácsonyi ételeket',
     'home.cta_campaign.newyear' => 'Rendelj szilveszteri tálakat',
     'home.cta_menu' => 'Nézd meg az étlapot',
     'home.cta_contact' => 'Így találsz meg minket',
@@ -611,4 +611,8 @@ return [
     'allergen.sulfiti' => 'Kén-dioxid és szulfitok',
     'allergen.lupin' => 'Csillagfürt',
     'allergen.moluste' => 'Puhatestűek',
+    'campaign.cta_see_dishes' => 'Nézd meg az ételeket',
+    'campaign.dishes_title' => 'Válaszd ki az ételeket',
+    'campaign.step1_title_dishes' => 'Kiválasztod az ételeket',
+    'campaign.step1_text_dishes' => 'Kosárba teszed a kívánt ételeket, darabra vagy kilóra.',
 ];

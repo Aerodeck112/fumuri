@@ -105,7 +105,7 @@ $campaign = $summary['campaign'];
       <ul class="mini-lines">
         <?php foreach ($summary['lines'] as $l): ?>
         <li>
-          <span><?= e(qty_fmt($l['qty'])) ?> × <?= e($l['product']['name']) ?>
+          <span><?= e(qty_label($l['qty'], $l['product']['unit_type'])) ?> × <?= e($l['product']['name']) ?>
             <?php foreach ($l['options'] as $o): ?><small>+ <?= e($o['name']) ?></small><?php endforeach; ?>
           </span>
           <strong><?= e(money($l['total_cents'])) ?></strong>

@@ -110,6 +110,10 @@ final class Cart
             }
         }
 
+        if ($target === null && Catalog::isSeasonal($p)) {
+            return ['ok' => false, 'error' => t('cart.err.not_orderable')];
+        }
+
         if ($cart['lines'] && (int)($cart['campaign_id'] ?? 0) !== (int)($target ?? 0)) {
             // Cosul are alt context: permitem trecerea doar daca tot ce contine este valid si in noul context.
             $compatible = true;
@@ -168,7 +172,7 @@ final class Cart
             }
             return ['ok' => false, 'error' => t('cart.err.stock', ['name' => $p['name'], 'n' => qty_fmt($avail)])];
         }
-        $cart['lines'][$key] = ['product_id' => $productId, 'qty' => $newQty, 'options' => $valid];
+        $cart['lines'][$key] = ['product_id' => $productId, 'qty' => $newQty, 'options' => $valid, 'kg' => $p['unit_type'] === 'kg'];
         self::save($cart);
         return ['ok' => true];
     }
@@ -289,7 +293,7 @@ final class Cart
             ];
             $subtotal += $total;
             $units += $lineUnits;
-            $count += $qty;
+            $count += $p['unit_type'] === 'kg' ? 1 : $qty; // un produs la kilogram se numara o data, indiferent de greutate
         }
         if ($changed) {
             self::finalize($cart);
@@ -312,6 +316,6 @@ final class Cart
         if (!Session::exists()) {
             return 0;
         }
-        return array_sum(array_map(static fn($l) => (float)$l['qty'], self::raw()['lines']));
+        return array_sum(array_map(static fn($l) => !empty($l['kg']) ? 1.0 : (float)$l['qty'], self::raw()['lines']));
     }
 }

@@ -69,7 +69,7 @@ $pos = array_search($status === 'confirmed' ? 'new' : $status, ['new', 'preparin
       <ul class="mini-lines mini-lines--lg">
         <?php foreach ($items as $it): ?>
         <li>
-          <span><?= e(qty_fmt($it['qty'])) ?> × <?= e($it['name']) ?><?= $it['weight_grams'] ? ' <small class="inline">' . (int)$it['weight_grams'] . ' g</small>' : '' ?>
+          <span><?= e(qty_label($it['qty'], $it['unit_type'] ?? null)) ?> × <?= e($it['name']) ?><?= $it['weight_grams'] ? ' <small class="inline">' . (int)$it['weight_grams'] . ' g</small>' : '' ?>
             <?php foreach ($it['option_items'] as $op): ?><small>+ <?= e($op['name']) ?></small><?php endforeach; ?>
           </span>
           <strong><?= e(money((int)$it['line_total_cents'])) ?></strong>
