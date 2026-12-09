@@ -14,6 +14,7 @@ administrare proprie (FUMURI Control Center) cu modul de mentenanță, instalare
 |---|---|
 | Arhiva de instalare | `dist/FUMURI-v1.9.1-install.zip` |
 | Pachete de actualizare | `dist/FUMURI-v1.1.0-update.zip` (1.0.0 → 1.1.0), `dist/FUMURI-v1.2.0-update.zip` (1.1.0 → 1.2.0), `dist/FUMURI-v1.3.0-update.zip` (1.2.0 → 1.3.0), `dist/FUMURI-v1.4.0-update.zip` (1.3.0 → 1.4.0), `dist/FUMURI-v1.4.1-update.zip` (1.4.0 → 1.4.1), `dist/FUMURI-v1.5.0-update.zip` (1.4.1 → 1.5.0), `dist/FUMURI-v1.6.0-update.zip` (1.5.0 → 1.6.0), `dist/FUMURI-v1.7.0-update.zip` (1.6.0 → 1.7.0), `dist/FUMURI-v1.8.0-update.zip` (1.7.0 → 1.8.0), `dist/FUMURI-v1.9.0-update.zip` (1.8.0 → 1.9.0), `dist/FUMURI-v1.9.1-update.zip` (1.9.0 → 1.9.1) (se încarcă în Control Center → Actualizări) |
+| Prezentare video | `docs/video/FUMURI-prezentare-video.mp4` (9 min 38 s, 1080p, explicații pe ecran în română, fără sunet): turul site-ului public, o comandă de test cap-coadă, Control Center, folosirea de pe telefon și pașii de făcut înainte de lansare. Filmată pe versiunea 1.9.1, în mediul de test, cu date demonstrative. |
 | Cod sursă | `src/` (aplicația), `frontend/` (surse CSS/JS), `tools/`, `tests/` |
 | Prezentarea platformei (PDF) | [`docs/FUMURI-prezentare.pdf`](docs/FUMURI-prezentare.pdf) |
 | Ghid de utilizare cap-coadă (PDF) | [`docs/FUMURI-ghid-de-utilizare.pdf`](docs/FUMURI-ghid-de-utilizare.pdf) · sursă: [`docs/ghid-utilizare.md`](docs/ghid-utilizare.md) |
