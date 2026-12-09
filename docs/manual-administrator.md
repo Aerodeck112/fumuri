@@ -2,6 +2,8 @@
 
 Adresă: `https://restaurantfumuri.ro/control`. Intri cu emailul și parola alese la instalare.
 
+**Pe ce ecran lucrezi.** Control Center se folosește la fel pe calculator, tabletă și telefon. Pe ecranele late meniul stă în stânga; sub 1280 px lățime (tabletă, telefon, fereastră îngustă) meniul se deschide din butonul cu trei linii din stânga sus. Tabelele cu multe coloane se pot derula lateral pe telefon.
+
 ## 1. Primii pași
 
 1. **Panou principal → „Înainte de lansare”**: lista arată ce mai ai de completat. Punctele marcate „obligatoriu” trebuie rezolvate înainte să primești comenzi.

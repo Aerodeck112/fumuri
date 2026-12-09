@@ -1,12 +1,12 @@
-# Raport de testare FUMURI v1.9.0
+# Raport de testare FUMURI v1.9.1
 
-Data rulării: 04.12.2026 08:49  
+Data rulării: 09.12.2026 08:01  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 15.2 s)
+Comandă: `php tests/run.php` (durată: 18.1 s)
 
 ## Rezultat
 
-**696 verificări reușite, 0 eșuate.**
+**721 verificări reușite, 0 eșuate.**
 
 Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
 
@@ -41,6 +41,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 27. Traduceri complete: conținut, pagini și emailuri în maghiară și engleză | 20 | 0 |
 | 28. Comenzi și emailuri în limba clientului; restaurantul lucrează în română | 13 | 0 |
 | 29. Oferta „Preparate de Crăciun”: 13 preparate, la bucată și la kilogram | 49 | 0 |
+| 30. Robustețe: parametri neașteptați și proporțiile din Control Center | 25 | 0 |
 
 ## 1. Pagini publice și protecția fișierelor
 
@@ -305,7 +306,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 
 ## 12. Actualizări prin ZIP
 
-- ✅ Pachetul de actualizare 1.9.1 a fost construit și semnat
+- ✅ Pachetul de actualizare 1.9.2 a fost construit și semnat
 - ✅ Pachetul conține doar fișierele modificate (3)
 - ✅ Fișier modificat după semnare → respins (integritate SHA-256)
 - ✅ Manifest modificat → semnătură invalidă → respins
@@ -320,7 +321,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Pachetul modificat încărcat prin Control Center este respins și șters
 - ✅ Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare
 - ✅ Fără parola administratorului, actualizarea nu pornește
-- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.9.1
+- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.9.2
 - ✅ Migrația din pachet a fost rulată
 - ✅ Fișierele eliminate din noua versiune sunt șterse
 - ✅ Comenzile, prețurile, fotografiile și configurația NU au fost modificate de actualizare
@@ -824,6 +825,34 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Rulată din nou, instalarea ofertei nu suprascrie prețul și descrierea schimbate de administrator
 - ✅ … nici textele campaniei modificate
 - ✅ … nu dublează preparatele și nu scoate produsele adăugate de administrator în campanie
+
+## 30. Robustețe: parametri neașteptați și proporțiile din Control Center
+
+- ✅ Pagina de autentificare folosește aspectul fără meniu (formular centrat pe tot ecranul)
+- ✅ Pe paginile fără meniu, conținutul nu mai are margini și lățime maximă (fără chenar deschis în jurul formularului)
+- ✅ Formularul de autentificare este centrat pe înălțimea reală a ecranului (inclusiv pe telefon)
+- ✅ Butonul „Ieșire” are o zonă de atingere de 40 px
+- ✅ Perechile de câmpuri (ore de început și de sfârșit) au coloane proprii și nu se suprapun
+- ✅ Butoanele de pe rândurile tabelelor pot trece unul sub altul (nu mai rămân ascunse în dreapta)
+- ✅ Sub 1280 px meniul lateral devine sertar, iar tabelele folosesc toată lățimea
+- ✅ Autentificare cu email și parolă trimise ca tablou: fără eroare de server
+- ✅ Parola trimisă ca tablou nu autentifică și nu produce eroare
+- ✅ Paginile publice primesc parametri de tip tablou fără eroare de server
+- ✅ Coșul și finalizarea comenzii primesc valori de tip tablou sau numere uriașe fără eroare de server
+- ✅ După cererile greșite, coșul clientului este neschimbat
+- ✅ Paginile din Control Center primesc filtre de tip tablou, pagini uriașe și stări necunoscute fără eroare de server
+- ✅ Un filtru de stare necunoscut la rezervări este ignorat (se afișează lista obișnuită)
+- ✅ Schimbarea parolei cu câmpuri trimise ca tablou: fără eroare de server
+- ✅ Parola administratorului a rămas neschimbată
+- ✅ În casetele de sinteză, suma și moneda sunt despărțite de un spațiu obișnuit (moneda poate trece întreagă pe rândul următor)
+- ✅ În restul site-ului, suma și moneda rămân pe același rând
+- ✅ Panoul principal afișează sumele din casete cu spațiu obișnuit
+- ✅ Setările de rezervări: cele 7 zile au câte o pereche de ore aliniată
+- ✅ Pe laptop, panoul lateral coboară sub tabel: /control/backup
+- ✅ Pe laptop, panoul lateral coboară sub tabel: /control/club/carduri
+- ✅ Request::get() tratează un parametru trimis ca tablou drept absent
+- ✅ Request::postStr() păstrează textul nemodificat și ignoră tablourile
+- ✅ Nicio eroare nouă în jurnalul serverului după toate aceste cereri
 
 ## Ce NU acoperă testele automate
 

@@ -32,7 +32,7 @@ final class ClubController extends AdminController
     {
         $db = App::db();
         [$where, $params] = $this->filter($req);
-        $page = max(1, (int)$req->get('p', 1));
+        $page = max(1, min(100000, (int)$req->get('p', 1)));
         $per = 50;
         $total = (int)$db->val("SELECT COUNT(*) FROM loyalty_accounts a JOIN customers c ON c.id = a.customer_id WHERE $where", $params);
         $rows = $db->all(
@@ -98,7 +98,7 @@ final class ClubController extends AdminController
         $back = 'club/membru/' . $id;
         $points = (int)$req->post('points', 0);
         $wallet = to_cents($req->str('wallet', 20));
-        if (str_starts_with(trim((string)$req->post('wallet', '')), '-')) {
+        if (str_starts_with(trim($req->postStr('wallet')), '-')) {
             $wallet = -abs($wallet);
         }
         $note = $req->str('note', 200);

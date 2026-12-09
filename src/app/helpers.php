@@ -98,6 +98,15 @@ function money(int|float|null $cents, bool $withCurrency = true): string
     return $neg . $s . ($withCurrency ? "\u{00A0}" . (I18n::locale() === 'hu' ? 'lej' : 'lei') : '');
 }
 
+/**
+ * Suma pentru casetele de sinteza din Control Center: cu spatiu obisnuit, ca pe ecranele
+ * inguste moneda sa treaca intreaga pe randul urmator, nu sa se rupa in mijlocul cuvantului.
+ */
+function money_card(int|float|null $cents): string
+{
+    return str_replace("\u{00A0}", ' ', money($cents));
+}
+
 /** Converteste text introdus ("41,5" / "41.50") in bani. */
 function to_cents(mixed $v): int
 {

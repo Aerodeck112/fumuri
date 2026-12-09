@@ -57,7 +57,7 @@ async function crawl() {
 }
 
 (async () => {
-  const report = { crawl: await crawl(), overflow: [], console: [], failed: [], axe: {} };
+  const report = { crawl: await crawl(), overflow: [], layout: [], console: [], failed: [], axe: {} };
   const browser = await chromium.launch();
   const axeRun = async (page, label) => {
     await page.evaluate(axeSource);
@@ -113,7 +113,45 @@ async function crawl() {
   }
 
   // --- Control Center
-  for (const [w, h] of [[390, 800], [1280, 800]]) {
+  // Proportii: controale suprapuse sau iesite din caseta lor; pe laptop si desktop, tabele taiate in dreapta.
+  const layoutCheck = (minTable) => {
+    const res = [];
+    const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 2 && r.height > 2 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+    const name = (el) => el.tagName.toLowerCase() + (el.name ? `[${el.name}]` : '') + ' "' + (el.textContent || '').trim().slice(0, 20) + '"';
+    const clipped = (el) => { for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) if (/(auto|scroll|hidden)/.test(getComputedStyle(a).overflowX)) return true; return false; };
+    const ctrls = [...document.querySelectorAll('main input:not([type=hidden]):not([type=checkbox]):not([type=radio]), main select, main textarea, main button, main a.btn')]
+      .filter(vis).filter((el) => !el.closest('details:not([open]) > :not(summary)'));
+    for (const el of ctrls) {
+      const box = el.closest('.card, fieldset, form, main');
+      if (!box || clipped(el)) continue;
+      const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (a.right > b.right + 1.5 || a.left < b.left - 1.5) res.push('iese din caseta: ' + name(el));
+    }
+    // barele fixe (de exemplu „Salveaza” lipita de marginea de jos) stau intentionat peste continut
+    const pinned = (el) => { for (let a = el; a && a !== document.body; a = a.parentElement) if (/fixed|sticky/.test(getComputedStyle(a).position)) return true; return false; };
+    const rs = ctrls.filter((el) => !pinned(el)).map((el) => [el, el.getBoundingClientRect()]);
+    for (let i = 0; i < rs.length && res.length < 6; i++) for (let j = i + 1; j < rs.length; j++) {
+      const [e1, a] = rs[i], [e2, c] = rs[j];
+      if (e1.contains(e2) || e2.contains(e1)) continue;
+      if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 3 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 3) res.push('suprapuse: ' + name(e1) + ' / ' + name(e2));
+    }
+    if (innerWidth >= minTable) document.querySelectorAll('.table-wrap').forEach((t) => { if (t.scrollWidth > t.clientWidth + 2) res.push('tabel taiat in dreapta: +' + (t.scrollWidth - t.clientWidth) + 'px'); });
+    return [...new Set(res)].slice(0, 6);
+  };
+  // Pagina de autentificare: fundalul inchis pana in margini, formular centrat, fara derulare.
+  for (const [w, h] of [[360, 740], [768, 1024], [1280, 800], [1920, 1080], [2560, 1300]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+    const page = await ctx.newPage();
+    await page.goto(B + '/control/login', { waitUntil: 'load' });
+    const m = await page.evaluate(() => {
+      const a = document.querySelector('.auth').getBoundingClientRect(), f = document.querySelector('.auth form, .auth > *').getBoundingClientRect(), de = document.documentElement;
+      return { frame: Math.round(Math.max(a.left, a.top, innerWidth - a.right)), scroll: de.scrollHeight - innerHeight, off: Math.round(Math.abs((f.left + f.right) / 2 - innerWidth / 2)) };
+    });
+    if (m.frame > 0 || m.scroll > 1 || m.off > 2) report.layout.push(`login ${w}px: chenar ${m.frame}px, derulare ${m.scroll}px, decalaj ${m.off}px`);
+    pagesChecked++;
+    await ctx.close();
+  }
+  for (const [w, h] of [[390, 800], [1024, 768], [1280, 800], [1366, 768], [1920, 1080]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
     const page = await ctx.newPage();
     let current = 'login';
@@ -121,7 +159,7 @@ async function crawl() {
     page.on('pageerror', (e) => report.console.push(`admin ${w}px ${current}: PAGEERROR ${e.message}`));
     page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(B)) report.failed.push(`admin ${w}px ${current}: ${r.status()} ${r.url().replace(B, '')}`); });
     await page.goto(B + '/control/login', { waitUntil: 'load' });
-    axePasses += await axeRun(page, `admin ${w}px login`);
+    if (w === 390 || w === 1280) axePasses += await axeRun(page, `admin ${w}px login`);
     await page.fill('input[name=email]', process.env.ADMIN_EMAIL || 'admin@fumuri.test');
     await page.fill('input[name=password]', process.env.ADMIN_PASS || 'Fumuri-Dev-2026!');
     await page.locator('form button[type=submit]').first().click();
@@ -132,17 +170,18 @@ async function crawl() {
       await page.waitForTimeout(150);
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (over > 1) report.overflow.push(`admin ${w}px /${p}: +${over}px`);
+      for (const l of await page.evaluate(layoutCheck, 1024)) report.layout.push(`admin ${w}px /${p}: ${l}`);
       pagesChecked++;
-      axePasses += await axeRun(page, `admin ${w}px /${p}`);
+      if (w === 390 || w === 1280) axePasses += await axeRun(page, `admin ${w}px /${p}`);
     }
     await ctx.close();
   }
   await browser.close();
-  report.summary = { linksChecked: report.crawl.checked, brokenLinks: report.crawl.bad.length, pageViewsChecked: pagesChecked, overflow: report.overflow.length, consoleErrors: report.console.length,
+  report.summary = { linksChecked: report.crawl.checked, brokenLinks: report.crawl.bad.length, pageViewsChecked: pagesChecked, overflow: report.overflow.length, layoutProblems: report.layout.length, consoleErrors: report.console.length,
     failedRequests: report.failed.length, axeRulesViolated: Object.keys(report.axe).length, axeChecksPassed: axePasses };
   if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report.summary, null, 2));
-  for (const k of ['overflow', 'console', 'failed']) if (report[k].length) console.log('\n' + k.toUpperCase() + ':\n' + [...new Set(report[k])].slice(0, 40).join('\n'));
+  for (const k of ['overflow', 'layout', 'console', 'failed']) if (report[k].length) console.log('\n' + k.toUpperCase() + ':\n' + [...new Set(report[k])].slice(0, 40).join('\n'));
   if (report.crawl.bad.length) console.log('\nLINKURI RUPTE:\n' + report.crawl.bad.map((b) => b.join(' → ')).join('\n'));
   for (const [k, v] of Object.entries(report.axe)) console.log('\nAXE ' + k + ' (' + v.length + ' pagini)\n  ' + v.slice(0, 6).join('\n  '));
 })();

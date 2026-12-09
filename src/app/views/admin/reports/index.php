@@ -57,15 +57,15 @@ $maxProduct = max(1, ...array_map(static fn($p) => (int)$p['revenue'], $products
 <p class="muted small" style="margin:-4px 0 14px"><?= e($r['label']) ?> · <?= (int)$r['days'] ?> <?= $r['days'] === 1 ? 'zi' : 'zile' ?> · după <?= $r['basis'] === 'ridicare' ? 'data ridicării' : 'data comenzii' ?>. Se numără comenzile noi, confirmate, în pregătire, gata și finalizate. Pentru intervalul „De la – Până la” alege perioada „Interval ales”.</p>
 
 <div class="stats">
-  <div class="stat"><span class="stat__label">Vânzări</span><strong class="stat__value"><?= e(money($s['revenue'])) ?></strong><?= $trend($delta['revenue']) ?></div>
+  <div class="stat"><span class="stat__label">Vânzări</span><strong class="stat__value"><?= e(money_card($s['revenue'])) ?></strong><?= $trend($delta['revenue']) ?></div>
   <div class="stat"><span class="stat__label">Comenzi</span><strong class="stat__value"><?= e($nf($s['orders'])) ?></strong><?= $trend($delta['orders']) ?></div>
-  <div class="stat"><span class="stat__label">Valoarea medie a comenzii</span><strong class="stat__value"><?= e(money($s['average'])) ?></strong><?= $trend($delta['average']) ?></div>
+  <div class="stat"><span class="stat__label">Valoarea medie a comenzii</span><strong class="stat__value"><?= e(money_card($s['average'])) ?></strong><?= $trend($delta['average']) ?></div>
   <div class="stat"><span class="stat__label">Clienți</span><strong class="stat__value"><?= e($nf($s['customers'])) ?></strong><?= $trend($delta['customers']) ?></div>
 </div>
 <div class="stats stats--minor">
-  <div class="stat"><span class="stat__label">Încasat</span><strong class="stat__value"><?= e(money($s['paid'])) ?></strong></div>
-  <div class="stat"><span class="stat__label">De încasat la predare</span><strong class="stat__value"><?= e(money($s['to_collect'])) ?></strong></div>
-  <div class="stat"><span class="stat__label">Reduceri acordate</span><strong class="stat__value"><?= e(money($s['discounts'])) ?></strong></div>
+  <div class="stat"><span class="stat__label">Încasat</span><strong class="stat__value"><?= e(money_card($s['paid'])) ?></strong></div>
+  <div class="stat"><span class="stat__label">De încasat la predare</span><strong class="stat__value"><?= e(money_card($s['to_collect'])) ?></strong></div>
+  <div class="stat"><span class="stat__label">Reduceri acordate</span><strong class="stat__value"><?= e(money_card($s['discounts'])) ?></strong></div>
   <div class="stat"><span class="stat__label">Porții / produse vândute</span><strong class="stat__value"><?= e($qty($s['units'])) ?></strong></div>
   <div class="stat"><span class="stat__label">Anulate / expirate</span><strong class="stat__value"><?= (int)$s['cancelled'] ?> / <?= (int)$s['expired'] ?></strong></div>
 </div>

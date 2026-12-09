@@ -107,7 +107,7 @@ final class NewsletterController extends AdminController
     {
         $id = (int)$req->params['id'];
         $me = Auth::user();
-        if (!password_verify((string)$req->post('current', ''), (string)$me['password_hash'])) {
+        if (!password_verify($req->postStr('current'), (string)$me['password_hash'])) {
             $this->fail('newsletter/' . $id, 'Parola nu este corectă. Trimiterea nu a pornit.');
         }
         try {

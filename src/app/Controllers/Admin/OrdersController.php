@@ -77,7 +77,7 @@ final class OrdersController extends AdminController
         Orders::expireHolds(10);
         [$where, $params, $f] = $this->filter($req);
         $db = App::db();
-        $page = max(1, (int)$req->get('pagina', 1));
+        $page = max(1, min(100000, (int)$req->get('pagina', 1)));
         $total = (int)$db->val("SELECT COUNT(*) FROM orders o WHERE $where", $params);
         $rows = $db->all(
             "SELECT o.*, (SELECT GROUP_CONCAT(CONCAT(TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM i.qty)), IF(i.unit_type = 'kg', ' kg', ''), ' × ', i.name) ORDER BY i.id SEPARATOR ', ') FROM order_items i WHERE i.order_id = o.id) AS items_text

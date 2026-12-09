@@ -1,4 +1,4 @@
-# FUMURI – documentație tehnică (v1.9.0)
+# FUMURI – documentație tehnică (v1.9.1)
 
 Platforma oficială de comenzi și precomenzi a restaurantului FUMURI, Târgu Mureș. Dezvoltator: VITIM SRL.
 
@@ -154,6 +154,7 @@ Dependențe: `phpmailer/phpmailer` (PHP), `gsap`, `qrcode-generator`, fonturi `@
 - Imagini: JPG optimizat + variante WebP (480/960/1600) în `<picture>` cu `srcset`, `width`/`height` (fără salturi de layout), `loading="lazy"`; imaginea principală are `fetchpriority="high"`.
 - Performanță: CSS unic (~45 KB), JS principal ~16 KB, animațiile într-un fișier separat încărcat după conținut; fonturi preîncărcate; cache de un an pentru fișierele statice (cu versiune în URL).
 - Consent Mode v2: stare implicită „denied”; GTM/GA4/Ads/Meta Pixel se încarcă doar după acord. Evenimente: `view_item`, `add_to_cart`, `begin_checkout`, `purchase` (cu `transaction_id` = numărul comenzii). Achiziția se raportează o singură dată (marcaj pe server + `localStorage` + `eventID` pentru Pixel).
+- Parametri din cerere (din v1.9.1): `Request::get()` întoarce valoarea implicită pentru un parametru trimis ca tablou (`?q[]=1`), `Request::int()` ignoră numerele care nu încap exact într-un întreg, `Request::postStr()` citește text nemodificat din formular (parole, coduri) și tratează tablourile ca gol. Controllerele nu convertesc direct `$_GET`/`$_POST` în text.
 - Produse sezoniere (din v1.9.0): categoriile cu `kind = 'seasonal'` (`Catalog::SEASONAL`) nu apar în `/meniu`; produsele lor intră în coș doar cu o campanie deschisă (`Cart::add`), au pagină doar cât fac parte dintr-o campanie vizibilă (`MenuController::product`, altfel 404) și apar în sitemap doar atunci. Pagina campaniei (`views/public/campaign.php`) le afișează grupate pe categorie (`.dishes` / `.dish`), înaintea platourilor obișnuite. `Catalog::nameParts()` desparte precizarea din paranteză de denumire.
 - Vânzare la kilogram: `unit_type = 'kg'` cu `min_qty` / `qty_step` zecimale; `qty_label()` adaugă „kg” în coș, la finalizare, în emailuri și în listele din administrare; în numărul de produse din coș o linie la kilogram contează o dată.
 - Oferta de Crăciun: datele sunt în `app/content/craciun/oferta.php`, fotografiile lângă ele; migrarea `0013_craciun` creează categoriile și produsele (fără să suprascrie un slug existent), importă fotografiile în `uploads/catalog/craciun-*.jpg` prin `Media::import()`, leagă produsele de campania `platouri-craciun` și reinstalează traducerile implicite. Actualizările nu livrează fișiere în `uploads/`, de aceea fotografiile noi vin în `app/content/` și sunt importate de migrare.

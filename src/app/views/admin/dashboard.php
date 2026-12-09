@@ -17,10 +17,10 @@ $maxDaily = max(1, ...array_values(array_map(static fn($d) => $d["total"], $dail
   <a class="stat" href="<?= e(admin_url('comenzi', ['status' => 'pending_payment'])) ?>"><span class="stat__label">Plată în așteptare</span><strong class="stat__value"><?= $stats['pending'] ?></strong><small>rezervări temporare</small></a>
 </div>
 <div class="stats">
-  <div class="stat"><span class="stat__label">Vânzări astăzi</span><strong class="stat__value"><?= e(money($stats['sales_today'])) ?></strong><small><?= $stats['orders_today'] ?> comenzi</small></div>
-  <div class="stat"><span class="stat__label">Vânzări 30 de zile</span><strong class="stat__value"><?= e(money($stats['sales_30'])) ?></strong><small><?= $stats['orders_30'] ?> comenzi</small></div>
-  <div class="stat"><span class="stat__label">Încasat</span><strong class="stat__value"><?= e(money($stats['collected'])) ?></strong><small>plăți confirmate</small></div>
-  <div class="stat"><span class="stat__label">De încasat</span><strong class="stat__value"><?= e(money($stats['to_collect'])) ?></strong><small>la ridicare / livrare</small></div>
+  <div class="stat"><span class="stat__label">Vânzări astăzi</span><strong class="stat__value"><?= e(money_card($stats['sales_today'])) ?></strong><small><?= $stats['orders_today'] ?> comenzi</small></div>
+  <div class="stat"><span class="stat__label">Vânzări 30 de zile</span><strong class="stat__value"><?= e(money_card($stats['sales_30'])) ?></strong><small><?= $stats['orders_30'] ?> comenzi</small></div>
+  <div class="stat"><span class="stat__label">Încasat</span><strong class="stat__value"><?= e(money_card($stats['collected'])) ?></strong><small>plăți confirmate</small></div>
+  <div class="stat"><span class="stat__label">De încasat</span><strong class="stat__value"><?= e(money_card($stats['to_collect'])) ?></strong><small>la ridicare / livrare</small></div>
 </div>
 
 <div class="grid grid--2">

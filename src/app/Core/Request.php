@@ -29,14 +29,26 @@ final class Request
         $this->path = $uri;
     }
 
+    /**
+     * Parametru din adresa. Intoarce doar valori simple: un parametru trimis ca tablou (?q[]=1)
+     * este tratat ca absent, ca sa nu ajunga in conversii la text sau in interogari.
+     */
     public function get(string $key, mixed $default = null): mixed
     {
-        return $_GET[$key] ?? $default;
+        $v = $_GET[$key] ?? $default;
+        return is_array($v) ? $default : $v;
     }
 
     public function post(string $key, mixed $default = null): mixed
     {
         return $_POST[$key] ?? $default;
+    }
+
+    /** Text trimis prin formular, nemodificat (parole, coduri): un camp trimis ca tablou este tratat ca gol. */
+    public function postStr(string $key, string $default = ''): string
+    {
+        $v = $_POST[$key] ?? $default;
+        return is_scalar($v) ? (string)$v : $default;
     }
 
     /** Valoare text curatata (trim, fara caractere de control), din POST sau JSON. */
@@ -53,7 +65,8 @@ final class Request
     public function int(string $key, int $default = 0): int
     {
         $v = $_POST[$key] ?? ($this->json()[$key] ?? ($_GET[$key] ?? $default));
-        return is_numeric($v) ? (int)$v : $default;
+        // Numerele uriase (peste ce incape exact intr-un intreg) sunt tratate ca absente.
+        return is_numeric($v) && abs((float)$v) < 9.0e15 ? (int)$v : $default;
     }
 
     public function bool(string $key): bool

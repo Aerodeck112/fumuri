@@ -17,6 +17,9 @@ final class ReservationsController extends AdminController
         $db = App::db();
         $day = $this->date((string)$req->get('zi', ''));
         $status = (string)$req->get('status', '');
+        if (!isset(Reservations::STATUSES[$status])) {
+            $status = ''; // filtru necunoscut = fara filtru
+        }
         $w = [];
         $p = [];
         if ($day) {

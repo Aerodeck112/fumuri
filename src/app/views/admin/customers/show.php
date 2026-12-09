@@ -22,8 +22,8 @@ $qty = static fn(mixed $v): string => rtrim(rtrim(number_format((float)$v, 2, ',
 
 <div class="stats">
   <div class="stat"><span class="stat__label">Comenzi</span><strong class="stat__value"><?= $n ?></strong><span class="stat__trend muted"><?= (int)$stats['completed'] ?> finalizate<?= $cancelled ? ' · ' . $cancelled . ' anulate' : '' ?></span></div>
-  <div class="stat"><span class="stat__label">Total comandat</span><strong class="stat__value"><?= e(money((int)$stats['total'])) ?></strong></div>
-  <div class="stat"><span class="stat__label">Valoarea medie</span><strong class="stat__value"><?= e(money($avg)) ?></strong></div>
+  <div class="stat"><span class="stat__label">Total comandat</span><strong class="stat__value"><?= e(money_card((int)$stats['total'])) ?></strong></div>
+  <div class="stat"><span class="stat__label">Valoarea medie</span><strong class="stat__value"><?= e(money_card($avg)) ?></strong></div>
   <div class="stat"><span class="stat__label">Ultima comandă</span><strong class="stat__value"><?= $stats['last_at'] ? e(date('d.m.Y', strtotime($stats['last_at']))) : '—' ?></strong><span class="stat__trend muted"><?= $stats['first_at'] ? 'prima: ' . e(date('d.m.Y', strtotime($stats['first_at']))) : 'nicio comandă încă' ?></span></div>
 </div>
 

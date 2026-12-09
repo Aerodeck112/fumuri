@@ -68,7 +68,7 @@ final class UpdatesController extends AdminController
     public function apply(Request $req): never
     {
         $me = Auth::user();
-        if (!password_verify((string)$req->post('current', ''), $me['password_hash'])) {
+        if (!password_verify($req->postStr('current'), $me['password_hash'])) {
             $this->fail('actualizari', 'Parola nu este corectă. Actualizarea nu a fost pornită.');
         }
         if (!is_file(Updater::pendingPath())) {

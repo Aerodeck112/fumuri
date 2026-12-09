@@ -7,7 +7,7 @@ $labels = ['active' => 'Active', 'redeemed' => 'Folosite', 'void' => 'Anulate'];
 $by = array_column($totals, null, 'status');
 ?>
 <?= View::partial('admin/club/_tabs', ['tab' => 'cards']) ?>
-<div class="grid grid--side">
+<div class="grid grid--side grid--side-late">
   <div>
     <nav class="tabs" aria-label="Filtre">
       <a href="<?= e(admin_url('club/carduri')) ?>"<?= $status === '' ? ' aria-current="page"' : '' ?>>Toate</a>

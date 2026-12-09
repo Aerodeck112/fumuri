@@ -68,7 +68,7 @@ final class BackupController extends AdminController
         $id = (int)$req->params['id'];
         $me = Auth::user();
         // Restaurarea inlocuieste toate datele: cerem din nou parola.
-        if (!password_verify((string)$req->post('current', ''), $me['password_hash'])) {
+        if (!password_verify($req->postStr('current'), $me['password_hash'])) {
             $this->fail('backup', 'Parola nu este corectă. Restaurarea nu a fost pornită.');
         }
         $b = Backup::find($id);

@@ -95,8 +95,8 @@ final class CartController extends Controller
 
     public function update(Request $req): never
     {
-        $j = $req->json();
-        $res = Cart::setQty((string)($j['key'] ?? ''), (float)($j['qty'] ?? 0));
+        $qty = $req->json()['qty'] ?? 0;
+        $res = Cart::setQty($req->str('key', 64), is_numeric($qty) ? (float)$qty : 0.0);
         $payload = self::payload();
         if (!$res['ok']) {
             $payload['notice'] = $res['error'];
@@ -106,7 +106,7 @@ final class CartController extends Controller
 
     public function remove(Request $req): never
     {
-        Cart::remove((string)($req->json()['key'] ?? ''));
+        Cart::remove($req->str('key', 64));
         Response::json(self::payload());
     }
 
@@ -115,7 +115,7 @@ final class CartController extends Controller
         if (!RateLimiter::hit('coupon:' . $req->ip(), 12, 600)) {
             Response::json(['ok' => false, 'error' => t('err.too_many')], 429);
         }
-        $code = mb_substr(trim((string)($req->json()['code'] ?? '')), 0, 40);
+        $code = $req->str('code', 40);
         Cart::setCoupon($code !== '' ? $code : null);
         $payload = self::payload();
         if ($code !== '' && $payload['coupon_error']) {

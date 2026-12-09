@@ -76,8 +76,8 @@ final class CheckoutController extends Controller
             Response::json(['ok' => false, 'redirect' => url('/cos')], 409);
         }
         $j = $req->json();
-        $ctx = $this->context($summary, (string)($j['fulfillment'] ?? 'pickup'), (string)($j['payment_method'] ?? ''), isset($j['email']) ? (string)$j['email'] : null, !empty($j['use_wallet']));
-        $ctx['old'] = ['slot_id' => (int)($j['slot_id'] ?? 0)];
+        $ctx = $this->context($summary, $req->str('fulfillment', 20, 'pickup'), $req->str('payment_method', 30), isset($j['email']) ? $req->str('email', 190) : null, !empty($j['use_wallet']));
+        $ctx['old'] = ['slot_id' => $req->int('slot_id')];
         Response::json([
             'ok' => true,
             'fulfillment' => $ctx['fulfillment'],

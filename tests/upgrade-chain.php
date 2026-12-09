@@ -118,6 +118,12 @@ foreach (['/club' => 404, '/rezervari' => 404, '/catering' => 404, '/meat-atlas'
     $check($r['code'] === $code, "$u → $code" . ($code === 404 ? ' (modul oprit implicit)' : ''), 'cod ' . $r['code']);
 }
 
+// v1.9.1: corecturile de aspect si de robustete ajung prin actualizare.
+$cssChain = preg_replace('/\s+/', '', (string)file_get_contents($site . '/assets/admin.css'));
+$check(str_contains($cssChain, '.is-bare.main{padding:0;max-width:none') && is_file($site . '/assets/manifest.json'), 'Actualizarea 1.9.1 a instalat foaia de stil corectată a Control Center (pagina de autentificare pe tot ecranul)');
+$r = $http('GET', '/control/comenzi?p=99999999999999999999&status[]=1');
+$check($r['code'] === 200, 'După actualizare, lista de comenzi suportă parametri neașteptați fără eroare', 'cod ' . $r['code']);
+
 // v1.9.0: oferta de Craciun ajunge si pe un site instalat la 1.0.0 (produse, preturi, fotografii, campanie).
 $xmasRows = $pdo->query("SELECT p.slug, p.price_cents, p.unit_type, p.image, p.is_active FROM fumuri_upgrade.campaign_products cp JOIN fumuri_upgrade.products p ON p.id = cp.product_id JOIN fumuri_upgrade.campaigns c ON c.id = cp.campaign_id JOIN fumuri_upgrade.categories cat ON cat.id = p.category_id WHERE c.slug = 'platouri-craciun' AND cat.kind = 'seasonal' ORDER BY cp.sort")->fetchAll(PDO::FETCH_ASSOC);
 $bySlug = array_column($xmasRows, null, 'slug');

@@ -11,8 +11,8 @@ $nf = static fn(int $n): string => number_format($n, 0, ',', '.');
 <div class="stats">
   <div class="stat"><span class="stat__label">Membri</span><strong class="stat__value"><?= e($nf($stats['members'])) ?></strong></div>
   <div class="stat"><span class="stat__label">Puncte în conturi</span><strong class="stat__value"><?= e($nf($stats['points'])) ?></strong></div>
-  <div class="stat"><span class="stat__label">Sold total în portofele</span><strong class="stat__value"><?= e(money($stats['wallet'])) ?></strong></div>
-  <div class="stat"><span class="stat__label">Carduri cadou nefolosite</span><strong class="stat__value"><?= e(money($stats['cards'])) ?></strong></div>
+  <div class="stat"><span class="stat__label">Sold total în portofele</span><strong class="stat__value"><?= e(money_card($stats['wallet'])) ?></strong></div>
+  <div class="stat"><span class="stat__label">Carduri cadou nefolosite</span><strong class="stat__value"><?= e(money_card($stats['cards'])) ?></strong></div>
 </div>
 
 <form class="filters" method="get" action="<?= e(admin_url('club')) ?>">

@@ -1290,6 +1290,7 @@ require __DIR__ . '/reports.php';
 require __DIR__ . '/giftnews.php';
 require __DIR__ . '/i18n.php';
 require __DIR__ . '/craciun.php';
+require __DIR__ . '/robustete.php';
 
 // ------------------------------------------------------------------ rulare
 $start = microtime(true);

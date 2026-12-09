@@ -27,7 +27,7 @@ final class AuthController extends AdminController
     public function login(Request $req): never
     {
         $email = $req->str('email', 190);
-        $res = Auth::attempt($email, (string)$req->post('password', ''), $req);
+        $res = Auth::attempt($email, $req->postStr('password'), $req);
         if ($res === 'ok') {
             $ret = (string)Session::get('admin_return', '');
             Session::forget('admin_return');

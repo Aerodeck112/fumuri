@@ -34,12 +34,12 @@ final class ProfileController extends AdminController
     public function password(Request $req): never
     {
         $me = Auth::user();
-        $current = (string)$req->post('current', '');
-        $new = (string)$req->post('password', '');
+        $current = $req->postStr('current');
+        $new = $req->postStr('password');
         if (!password_verify($current, $me['password_hash'])) {
             $this->fail('profil', 'Parola actuală nu este corectă.');
         }
-        if ($new !== (string)$req->post('password_confirm', '')) {
+        if ($new !== $req->postStr('password_confirm')) {
             $this->fail('profil', 'Cele două parole noi nu coincid.');
         }
         if ($err = Auth::passwordError($new)) {
@@ -80,7 +80,7 @@ final class ProfileController extends AdminController
     public function twoFactorDisable(Request $req): never
     {
         $me = Auth::user();
-        if (!password_verify((string)$req->post('current', ''), $me['password_hash'])) {
+        if (!password_verify($req->postStr('current'), $me['password_hash'])) {
             $this->fail('profil#doi-pasi', 'Parola nu este corectă.');
         }
         if (Settings::bool('security.require_2fa')) {

@@ -68,10 +68,10 @@ $days = [1 => 'Luni', 2 => 'Marți', 3 => 'Miercuri', 4 => 'Joi', 5 => 'Vineri',
     </div>
     <fieldset class="group"><legend>Ore la care se poate rezerva</legend>
       <p class="hint" style="margin-bottom:8px">Prima și ultima oră de sosire, pentru fiecare zi. Lasă goale zilele fără rezervări.</p>
-      <div class="form-grid">
+      <div class="form-grid form-grid--pairs">
         <?php foreach ($days as $wd => $name): ?>
         <div class="field"><label><?= e($name) ?></label>
-          <div style="display:flex;gap:6px"><input type="time" name="hours[<?= $wd ?>][open]" value="<?= e($hours[$wd]['open'] ?? '') ?>" aria-label="<?= e($name) ?> – prima oră">
+          <div class="pair"><input type="time" name="hours[<?= $wd ?>][open]" value="<?= e($hours[$wd]['open'] ?? '') ?>" aria-label="<?= e($name) ?> – prima oră">
           <input type="time" name="hours[<?= $wd ?>][close]" value="<?= e($hours[$wd]['close'] ?? '') ?>" aria-label="<?= e($name) ?> – ultima oră"></div></div>
         <?php endforeach; ?>
       </div>

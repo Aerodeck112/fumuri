@@ -1,7 +1,7 @@
 <?php $mb = static fn($b) => number_format((int)$b / 1048576, 1, ',', '.') . ' MB'; ?>
 <p class="lead">Un backup conține baza de date (produse, comenzi, clienți, setări) și, opțional, fotografiile încărcate. Arhivele stau într-un director inaccesibil din browser. Descarcă periodic o copie și păstreaz-o în afara serverului.</p>
 
-<div class="grid grid--side">
+<div class="grid grid--side grid--side-late">
   <section class="card card--flush">
     <h2>Arhive pe server</h2>
     <?php if (!$rows): ?>

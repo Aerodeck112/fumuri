@@ -11,7 +11,7 @@ $nf = static fn(int $n): string => number_format($n, 0, ',', '.');
     <section class="card">
       <div class="stats">
         <div class="stat"><span class="stat__label">Puncte</span><strong class="stat__value"><?= e($nf((int)$m['points'])) ?></strong></div>
-        <div class="stat"><span class="stat__label">Portofel</span><strong class="stat__value"><?= e(money((int)$m['wallet_cents'])) ?></strong></div>
+        <div class="stat"><span class="stat__label">Portofel</span><strong class="stat__value"><?= e(money_card((int)$m['wallet_cents'])) ?></strong></div>
         <div class="stat"><span class="stat__label">Nivel</span><strong class="stat__value"><?= e($tier['current']['name']) ?></strong></div>
       </div>
       <p class="muted small"><?= e($nf((int)$m['lifetime_points'])) ?> puncte câștigate din comenzi<?= $tier['next'] ? ' · mai sunt ' . e($nf((int)$tier['missing'])) . ' până la nivelul „' . e($tier['next']['name']) . '”' : '' ?></p>

@@ -1,6 +1,6 @@
 title: Ghid de utilizare
 subtitle: De la prima comandă a clientului până la backup: cum se folosește platforma FUMURI, pas cu pas.
-meta: restaurantfumuri.ro · FUMURI Control Center · versiunea 1.9.0 · decembrie 2026
+meta: restaurantfumuri.ro · FUMURI Control Center · versiunea 1.9.1 · decembrie 2026
 
 # 1. Cum este organizată platforma
 
