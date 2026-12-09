@@ -17,6 +17,7 @@ administrare proprie (FUMURI Control Center) cu modul de mentenanță, instalare
 | Prezentare video | `docs/video/FUMURI-prezentare-video.mp4` (9 min 38 s, 1080p, explicații pe ecran în română, fără sunet): turul site-ului public, o comandă de test cap-coadă, Control Center, folosirea de pe telefon și pașii de făcut înainte de lansare. Filmată pe versiunea 1.9.1, în mediul de test, cu date demonstrative. |
 | Cod sursă | `src/` (aplicația), `frontend/` (surse CSS/JS), `tools/`, `tests/` |
 | Prezentarea platformei (PDF) | [`docs/FUMURI-prezentare.pdf`](docs/FUMURI-prezentare.pdf) |
+| Ghid ilustrat, cu capturi de ecran numerotate (PDF) | [`docs/FUMURI-ghid-ilustrat.pdf`](docs/FUMURI-ghid-ilustrat.pdf) – 56 de pagini: site-ul public și Control Center, pagină cu pagină, cu explicații la fiecare număr de pe captură. Capturi făcute pe versiunea 1.9.1, în mediul de test, cu date demonstrative. Se regenerează cu `node tools/guide/build.cjs` (textele sunt în `tools/guide/content.cjs`, imaginile în `docs/ghid-ilustrat/img/`). |
 | Ghid de utilizare cap-coadă (PDF) | [`docs/FUMURI-ghid-de-utilizare.pdf`](docs/FUMURI-ghid-de-utilizare.pdf) · sursă: [`docs/ghid-utilizare.md`](docs/ghid-utilizare.md) |
 | Instrucțiuni de instalare pe cPanel | [`docs/instalare-cpanel.md`](docs/instalare-cpanel.md) |
 | Manualul administratorului | [`docs/manual-administrator.md`](docs/manual-administrator.md) |
