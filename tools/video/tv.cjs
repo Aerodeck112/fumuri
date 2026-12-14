@@ -64,6 +64,12 @@ const TIMES = [
   ['Coaste de porc', '4–6 ore', 6], ['Pui', '1,5–3 ore', 3],
 ];
 
+// Denumirile lungi primesc literă mai mică, ca să nu intre peste fotografie.
+function dishSize(name) {
+  const word = Math.max(...name.split(' ').map((w) => w.length));
+  return word >= 13 ? ' xs' : (name.length > 16 || word >= 10 ? ' sm' : '');
+}
+
 const LOGO = `<img class="logo" src="${f('src/assets/img/logo-dark-bg.svg')}" alt="">`;
 
 function card(d, num, title, lead, kick = 'FUMURI') {
@@ -122,7 +128,7 @@ function sections(qr) {
   S.push({ id: 'preparate', scenes: [
     card(4.5, '02', 'Preparate', 'Carne afumată lent, loaded fries, burgeri și tot ce merge lângă ele.'),
     ...DISHES.map(([slug, name, cat], i) => ({ d: 3.6, h: `<div class="sc dish"><div class="ph"><img src="${up('catalog/' + slug)}"${i % 2 ? KB(1.07, 1.0, -1, 0, 0, 0) : KB(1.0, 1.07, 0, 0, -1, 0)}></div>
-      <div class="pn" data-o><div class="kick">${esc(cat)}</div><h2 class="disp${name.length > 16 ? ' sm' : ''}"${A('up', 0.25, 0.7)}>${esc(name)}</h2>
+      <div class="pn" data-o><div class="kick">${esc(cat)}</div><h2 class="disp${dishSize(name)}"${A('up', 0.25, 0.7)}>${esc(name)}</h2>
       <div class="rule"${A('growx', 0.45, 0.7)}></div><div class="idx">${String(i + 1).padStart(2, '0')} <i>/ ${DISHES.length}</i></div></div></div>` })),
     { d: 7.5, h: `<div class="sc mosaic">${['site/loaded-fries-selectie', 'site/mac-selectie', 'site/masa-burgeri', 'site/ciolan'].map((n, i) =>
       `<div class="col"${A('up', 0.15 + i * 0.2, 0.9)}><img src="${up(n)}"${KB(1.04, 1.12)}></div>`).join('')}
@@ -261,6 +267,7 @@ p{font-size:42px;line-height:1.38;color:#e9dfd0}
 .dish .kick{font-size:27px;letter-spacing:.16em;line-height:1.35}
 .dish h2{font-size:132px;margin-top:22px}
 .dish h2.sm{font-size:104px}
+.dish h2.xs{font-size:94px}
 .dish .idx{font:800 54px/1 "Big Shoulders Display";color:#f6efe4}
 .dish .idx i{font-style:normal;color:#7d7268}
 
@@ -512,6 +519,7 @@ async function cmdRender(only) {
   const all = S.map((_, i) => i);
   concat(all.filter((i) => S[i].id !== 'craciun').map(seg), path.join(OUT, 'FUMURI-tv-prezentare.mp4'));
   concat(all.map(seg), path.join(OUT, 'FUMURI-tv-prezentare-craciun.mp4'));
+  concat(all.filter((i) => S[i].id === 'craciun').map(seg), path.join(OUT, 'FUMURI-tv-craciun.mp4'));
 }
 
 (async () => {
