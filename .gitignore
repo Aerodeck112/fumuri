@@ -8,3 +8,4 @@ node_modules/
 *.log
 /tests/tmp/
 /docs/ghid-ilustrat/ghid.html
+/tools/video/.tv-work/
