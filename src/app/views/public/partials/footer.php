@@ -130,6 +130,6 @@ $brandOn = array_filter(\Fumuri\Controllers\BrandController::PAGES, static fn($k
       <?php foreach ($locs as $loc): ?><a href="<?= e(url($path ?? '/', [], $loc)) ?>" hreflang="<?= e($loc) ?>" lang="<?= e($loc) ?>"<?= $loc === I18n::locale() ? ' aria-current="true"' : '' ?>><?= e(I18n::SUPPORTED[$loc]) ?></a><?php endforeach; ?>
     </p>
     <?php endif; ?>
-    <p><?= e(t('footer.made_by')) ?> VITIM SRL</p>
+    <p><?= e(t('footer.made_by')) ?> <a href="https://vitim.ro/servicii/site-uri-web" rel="noopener" target="_blank">VITIM SRL</a></p>
   </div>
 </footer>
