@@ -1,8 +1,8 @@
 # Raport de testare FUMURI v1.10.0
 
-Data rulării: 26.12.2026 10:32  
+Data rulării: 26.12.2026 10:35  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 14.7 s)
+Comandă: `php tests/run.php` (durată: 13.9 s)
 
 ## Rezultat
 
