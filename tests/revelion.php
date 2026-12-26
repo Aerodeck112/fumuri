@@ -1,5 +1,5 @@
 <?php
-/** Teste pentru oferta de Revelion (v1.10.0): preparatele de Crăciun rămân, plus trei garnituri la porție. Inclus de tests/run.php. */
+/** Teste pentru oferta de Revelion (v1.10.0) și pentru încheierea campaniei de Crăciun (v1.10.1). Inclus de tests/run.php. */
 declare(strict_types=1);
 
 $section('31. Oferta de Revelion: preparatele de Crăciun (la bucată și la kilogram) plus trei garnituri', static function () use ($pid, $repo, $afterInstall, $nye) {
@@ -105,4 +105,49 @@ $section('31. Oferta de Revelion: preparatele de Crăciun (la bucată și la kil
     q("UPDATE products SET price_cents = 1900, name = 'Varză călită cu bacon' WHERE slug = 'varza-calita-cu-bacon'");
     q('DELETE FROM campaign_products WHERE campaign_id = ? AND product_id = ?', [$nye, $pid('southern-combo')]);
     q("UPDATE campaigns SET intro_title = 'Petrecerea ta, preparatele noastre', order_deadline = ? WHERE id = ?", [date('Y-m-d H:i:s', strtotime('+10 days')), $nye]);
+});
+
+$section('32. După Crăciun: campania de Crăciun iese de pe site, preparatele rămân la Revelion', static function () use ($pid, $xmas, $nye) {
+    resetOrders();
+    setv('shop.menu_ordering', false);
+    $migration = require SITE . '/app/migrations/0015_craciun_incheiat.php';
+    q('UPDATE campaigns SET is_active = 1, order_deadline = ? WHERE id = ?', [date('Y-m-d H:i:s', strtotime('+3 days')), $nye]);
+
+    // campanie reprogramata pentru o data viitoare: actualizarea nu o atinge
+    q('UPDATE campaigns SET is_active = 1, order_deadline = ? WHERE id = ?', [date('Y-m-d H:i:s', strtotime('+3 days')), $xmas]);
+    $migration(\Fumuri\Core\App::db());
+    T::eq((int)val('SELECT is_active FROM campaigns WHERE id = ?', [$xmas]), 1, 'O campanie de Crăciun cu termenul-limită în viitor nu este oprită de actualizare');
+
+    // campanie incheiata, cu o comanda primita
+    $res = place(prepare([[$pid('brisket'), 1]], $xmas), ['email' => 'client.craciun@example.com']);
+    $orderId = (int)($res['order']['id'] ?? 0);
+    T::ok($res['ok'] && $orderId > 0, 'Comandă de Crăciun plasată înainte de încheierea campaniei', $res['error']);
+    $before = q('SELECT name, hero_title, order_deadline, pickup_from, pickup_until FROM campaigns WHERE id = ?', [$xmas])[0];
+    $inCampaign = (int)val('SELECT COUNT(*) FROM campaign_products WHERE campaign_id = ?', [$xmas]);
+    q('UPDATE campaigns SET order_deadline = ? WHERE id = ?', [date('Y-m-d H:i:s', time() - 86400), $xmas]);
+    $before['order_deadline'] = val('SELECT order_deadline FROM campaigns WHERE id = ?', [$xmas]);
+    $migration(\Fumuri\Core\App::db());
+    T::eq((int)val('SELECT is_active FROM campaigns WHERE id = ?', [$xmas]), 0, 'După termenul-limită, actualizarea oprește campania de Crăciun');
+    T::ok(q('SELECT name, hero_title, order_deadline, pickup_from, pickup_until FROM campaigns WHERE id = ?', [$xmas])[0] === $before
+        && (int)val('SELECT COUNT(*) FROM campaign_products WHERE campaign_id = ?', [$xmas]) === $inCampaign, 'Textele, datele și lista de preparate ale campaniei rămân neatinse (se poate reactiva)');
+    T::ok((int)val('SELECT COUNT(*) FROM orders WHERE id = ? AND campaign_id = ?', [$orderId, $xmas]) === 1, 'Comenzile de Crăciun primite rămân în Control Center');
+    $a = new Client();
+    $a->login();
+    T::ok(str_contains($a->get('/control/comenzi/' . $orderId)['body'], 'Brisket'), '… și se pot deschide în continuare');
+    $home = (new Client())->get('/')['body'];
+    T::ok((new Client())->get('/platouri-craciun/')['code'] === 404 && !str_contains($home, '/platouri-craciun/') && !str_contains($home, 'Preparate de Crăciun')
+        && !str_contains((new Client())->get('/sitemap.xml')['body'], '/platouri-craciun/'), 'Crăciunul dispare de pe site: pagină, meniu, prima pagină și harta site-ului');
+    T::ok(str_contains($home, '/platouri-revelion/') && str_contains($home, 'Preparate de Revelion'), 'Campania de Revelion rămâne în meniu și pe prima pagină');
+    $page = (new Client())->get('/platouri-revelion/');
+    T::ok($page['code'] === 200 && preg_match_all('/<li class="dish( dish--nomedia)?"/', $page['body']) === 16, 'Pagina de Revelion are în continuare cele 13 preparate și cele 3 garnituri');
+    $prod = (new Client())->get('/produs/brisket');
+    T::ok($prod['code'] === 200 && str_contains($prod['body'], 'data-add'), 'Pagina unui preparat rămâne pe site și se poate comanda, prin campania de Revelion');
+    $r = (new Client())->json('/api/cart/add', ['product_id' => $pid('brisket'), 'qty' => 1, 'campaign_id' => $xmas])['json'];
+    T::ok((int)($r['campaign']['id'] ?? 0) !== $xmas, 'Campania de Crăciun oprită nu mai primește produse în coș');
+    $r = (new Client())->json('/api/cart/add', ['product_id' => $pid('brisket'), 'qty' => 1, 'campaign_id' => $nye])['json'];
+    T::ok(!empty($r['ok']) && (int)($r['campaign']['id'] ?? 0) === $nye, 'Același preparat intră în coș prin campania de Revelion');
+
+    resetOrders();
+    q('UPDATE campaigns SET is_active = 1, order_deadline = ? WHERE id = ?', [date('Y-m-d H:i:s', strtotime('+3 days')), $xmas]);
+    q('UPDATE campaigns SET order_deadline = ? WHERE id = ?', [date('Y-m-d H:i:s', strtotime('+10 days')), $nye]);
 });

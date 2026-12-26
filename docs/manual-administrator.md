@@ -96,6 +96,10 @@ Actualizarea 1.10.0 pune în campania de Revelion (`/platouri-revelion/`) **toat
 
 Actualizarea nu șterge nimic din ce ai aranjat deja: dacă ai pus singur produse în campania de Revelion sau i-ai schimbat textele, ele rămân, iar oferta se adaugă lângă ele.
 
+### Campania de Crăciun, după sărbătoare (din v1.10.1)
+
+Actualizarea 1.10.1 **oprește campania de Crăciun** (dacă termenul ei limită a trecut): dispare din meniu, de pe prima pagină și din harta site-ului, iar adresa `/platouri-craciun/` nu mai răspunde. Nu se șterge nimic: comenzile de Crăciun rămân în *Comenzi*, iar preparatele rămân în vânzare prin campania de Revelion. Pentru anul viitor: *Campanii* → „Christmas Smokery” → schimbi datele și bifezi din nou „Activă”.
+
 ### Oferta „Preparate de Crăciun” (din v1.9.0)
 
 Actualizarea 1.9.0 pune în campania de Crăciun cele 13 preparate din oferta restaurantului, cu prețurile, descrierile și fotografiile lor, grupate pe **Vită, Porc, Pasăre, Pește**. Pe pagina campaniei fiecare preparat apare ca o fișă cu fotografie, descriere, preț și buton de comandă.

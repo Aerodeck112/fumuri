@@ -62,7 +62,8 @@ $val = static fn(string $sql) => $pdo->query($sql)->fetchColumn();
 // date reale care trebuie sa supravietuiasca tuturor actualizarilor
 $pdo->exec("INSERT INTO customers (email, name, phone, created_at) VALUES ('client.vechi@example.com', 'Client Vechi', '0749841894', NOW())");
 $pdo->exec("UPDATE products SET price_cents = 18900 WHERE slug = 'southern-combo'");
-$pdo->exec("UPDATE campaigns SET is_active = 1 WHERE slug = 'platouri-craciun'"); // campania activata de administrator
+$pdo->exec("UPDATE campaigns SET is_active = 1, order_deadline = '2026-12-21 20:00:00' WHERE slug = 'platouri-craciun'"); // campania activata de administrator, cu termenul-limita trecut
+$xmasActive = 1;
 $pdo->exec("INSERT INTO settings (`key`, `value`, updated_at) VALUES ('business.address', '\"Adresa de test 1\"', NOW()) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)");
 file_put_contents($site . '/uploads/media/marker-client.txt', 'fisier incarcat de client');
 $cfg = md5_file($site . '/storage/config.php');
@@ -93,12 +94,15 @@ foreach ($packages as $pkg) {
     if ($to === '1.10.0') {
         $products += 3; // cele trei garnituri din oferta de Revelion
     }
+    if ($to === '1.10.1') {
+        $xmasActive = 0; // campania de Craciun, incheiata, este scoasa de pe site
+    }
     $check((int)$val("SELECT price_cents FROM products WHERE slug = 'southern-combo'") === 18900 && (int)$val('SELECT COUNT(*) FROM products') === $products
         && $val("SELECT name FROM customers WHERE email = 'client.vechi@example.com'") === 'Client Vechi' && $val("SELECT `value` FROM settings WHERE `key` = 'business.address'") === '"Adresa de test 1"'
-        && (int)$val("SELECT is_active FROM campaigns WHERE slug = 'platouri-craciun'") === 1 && (int)$val("SELECT is_active FROM campaigns WHERE slug = 'platouri-revelion'") === 0
+        && (int)$val("SELECT is_active FROM campaigns WHERE slug = 'platouri-craciun'") === $xmasActive && (int)$val("SELECT is_active FROM campaigns WHERE slug = 'platouri-revelion'") === 0
         && is_file($site . '/uploads/media/marker-client.txt') && md5_file($site . '/storage/config.php') === $cfg, 'Prețul modificat, clientul, setările, starea campaniilor, fișierele încărcate și configurația au rămas neatinse');
     $bad = [];
-    foreach (['/', '/meniu', '/platouri-craciun/', '/contact', '/cos', '/sitemap.xml', '/control', '/control/comenzi', '/control/produse', '/control/actualizari'] as $u) {
+    foreach (array_merge(['/', '/meniu', '/contact', '/cos', '/sitemap.xml', '/control', '/control/comenzi', '/control/produse', '/control/actualizari'], $xmasActive ? ['/platouri-craciun/'] : []) as $u) {
         $r = $http('GET', $u);
         if ($r['code'] !== 200 || preg_match('/Fatal error|Uncaught|Warning<\/b>/', $r['body'])) {
             $bad[] = $u . ' → ' . $r['code'];
@@ -148,7 +152,9 @@ $missing = array_filter($xmasRows, static fn($r) => (string)$r['image'] === '' |
 $check(!$missing, 'Fotografiile preparatelor au fost instalate în uploads/ de actualizare (pachetul de actualizare nu scrie direct în uploads/)', implode(',', array_column($missing, 'slug')));
 $check((int)$pdo->query("SELECT COUNT(*) FROM fumuri_upgrade.content_translations t JOIN fumuri_upgrade.products p ON p.id = t.entity_id AND t.entity = 'product' WHERE p.slug = 'obrajori-de-vita' AND t.field = 'name'")->fetchColumn() === 2,
     'Preparatele noi au primit traducerile în maghiară și engleză');
-$check((int)$pdo->query("SELECT is_active FROM fumuri_upgrade.campaigns WHERE slug = 'platouri-craciun'")->fetchColumn() === 1, 'Campania de Crăciun activată de administrator a rămas activă');
+$check((int)$pdo->query("SELECT is_active FROM fumuri_upgrade.campaigns WHERE slug = 'platouri-craciun'")->fetchColumn() === 0 && $http('GET', '/platouri-craciun/')['code'] === 404
+    && (int)$pdo->query("SELECT COUNT(*) FROM fumuri_upgrade.campaign_products cp JOIN fumuri_upgrade.campaigns c ON c.id = cp.campaign_id WHERE c.slug = 'platouri-craciun'")->fetchColumn() >= 13,
+    'Actualizarea 1.10.1 a scos de pe site campania de Crăciun încheiată (rămasă activă până atunci), fără să îi șteargă preparatele');
 
 // v1.8.0: un site instalat la 1.0.0 primeste, prin actualizari, toate traducerile implicite.
 $trCount = $pdo->query("SELECT locale, COUNT(*) FROM fumuri_upgrade.content_translations GROUP BY locale")->fetchAll(PDO::FETCH_KEY_PAIR);
