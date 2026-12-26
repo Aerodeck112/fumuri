@@ -30,22 +30,34 @@ final class SystemController extends Controller
 
     public function robots(Request $req): never
     {
-        $base = base_path();
-        $lines = [
-            'User-agent: *',
-            'Disallow: ' . $base . '/control',
-            'Disallow: ' . $base . '/cos',
-            'Disallow: ' . $base . '/comanda',
-            'Disallow: ' . $base . '/plata/',
-            'Disallow: ' . $base . '/api/',
-            'Disallow: ' . $base . '/cron/',
-            'Disallow: ' . $base . '/install/',
-            'Allow: ' . $base . '/',
-            '',
-            'Sitemap: ' . abs_url('/sitemap.xml', [], 'ro'),
-        ];
         header('Cache-Control: public, max-age=3600');
-        Response::text(implode("\n", $lines) . "\n");
+        Response::text(Seo::robotsTxt());
+    }
+
+    /** Rezumatul site-ului pentru asistentii AI (date de contact, program, pagini, intrebari frecvente). */
+    public function llms(Request $req): never
+    {
+        header('Cache-Control: public, max-age=3600');
+        header('X-Robots-Tag: noindex');
+        Response::text(Seo::llmsTxt(), 'text/markdown');
+    }
+
+    /** Acelasi rezumat, plus meniul complet cu preturi si gramaje. */
+    public function llmsFull(Request $req): never
+    {
+        header('Cache-Control: public, max-age=3600');
+        header('X-Robots-Tag: noindex');
+        Response::text(Seo::llmsTxt(true), 'text/markdown');
+    }
+
+    /** Fisierul-cheie IndexNow: dovedeste ca site-ul este cel care anunta adresele schimbate. */
+    public function indexNowKey(Request $req): never
+    {
+        $key = Seo::indexNowKey();
+        if ($key === '' || !hash_equals('indexnow-' . $key . '.txt', (string)$req->params['indexnow'])) {
+            Response::notFound();
+        }
+        Response::text($key);
     }
 
     public function merchantFeed(Request $req): never

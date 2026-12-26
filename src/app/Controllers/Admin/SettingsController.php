@@ -47,6 +47,8 @@ final class SettingsController extends AdminController
             'menu_ordering' => Settings::bool('shop.menu_ordering') ? '1' : '0',
             'show_bar_menu' => Settings::bool('shop.show_bar_menu', true) ? '1' : '0',
             'number_prefix' => (string)Settings::get('orders.number_prefix', 'FM'),
+            'winter' => Settings::bool('site.winter') ? '1' : '0',
+            'winter_until' => (string)Settings::get('site.winter_until', ''),
         ];
         $cronKey = (string)Settings::get('cron.key', '');
         $lastRun = Settings::get('cron.last_run');
@@ -147,6 +149,16 @@ final class SettingsController extends AdminController
         $values['orders.number_prefix'] = $prefix;
         $values['shop.menu_ordering'] = $req->bool('menu_ordering');
         $values['shop.show_bar_menu'] = $req->bool('show_bar_menu');
+        $winterUntil = $req->str('winter_until', 10);
+        $winterDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $winterUntil);
+        if ($winterUntil !== '' && (!$winterDate || $winterDate->format('Y-m-d') !== $winterUntil)) {
+            $this->fail('setari', 'Data până la care se afișează decorul de iarnă nu este validă.', $_POST);
+        }
+        if ($req->bool('winter') && $winterUntil === '') {
+            $this->fail('setari', 'Alege data până la care se afișează decorul de iarnă.', $_POST);
+        }
+        $values['site.winter'] = $req->bool('winter');
+        $values['site.winter_until'] = $winterUntil;
 
         $changed = [];
         foreach ($values as $key => $v) {

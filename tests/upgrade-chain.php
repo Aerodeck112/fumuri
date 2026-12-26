@@ -125,6 +125,25 @@ foreach (['/club' => 404, '/rezervari' => 404, '/catering' => 404, '/meat-atlas'
     $check($r['code'] === $code, "$u → $code" . ($code === 404 ? ' (modul oprit implicit)' : ''), 'cod ' . $r['code']);
 }
 
+// v1.11.0: SEO si asistenti AI ajung prin actualizare (cheie IndexNow, robots.txt, llms.txt, intrebari frecvente).
+$inKey = (string)json_decode((string)$pdo->query("SELECT value FROM fumuri_upgrade.settings WHERE `key` = 'seo.indexnow_key'")->fetchColumn(), true);
+$check((bool)preg_match('/^[a-f0-9]{32}$/', $inKey) && trim($http('GET', '/indexnow-' . $inKey . '.txt')['body']) === $inKey, 'Actualizarea 1.11.0 a generat cheia IndexNow și fișierul ei răspunde');
+$rb = $http('GET', '/robots.txt')['body'];
+$lt = $http('GET', '/llms.txt');
+$check(str_contains($rb, 'User-agent: OAI-SearchBot') && str_contains($rb, 'User-agent: GPTBot') && str_contains($rb, 'Disallow: /control') && !preg_match('/^Disallow: \/$/m', $rb), 'robots.txt permite explicit roboții asistenților AI pe paginile publice');
+$check($lt['code'] === 200 && str_starts_with($lt['body'], '# FUMURI') && str_contains($lt['body'], '/meniu') && str_contains($http('GET', '/llms-full.txt')['body'], ' lei'), 'Rezumatul pentru asistenții AI (llms.txt) și meniul complet răspund după actualizare');
+$hm = $http('GET', '/')['body'];
+$check(str_contains($hm, '"@type":"FAQPage"') && str_contains($hm, 'band--faq'), 'Prima pagină are întrebările frecvente și datele structurate după actualizare');
+
+$winterSeason = (int)date('n') === 12 || date('md') <= '0115';
+$check(str_contains($hm, 'is-winter') === $winterSeason && is_file($site . '/assets/app.js') && count(glob($site . '/assets/chunks/snow-*.js') ?: []) === 1 && count(glob($site . '/assets/chunks/motion-*.js') ?: []) >= 1,
+    'Decorul de iarnă a ajuns prin actualizare (activ doar în sezon), cu scripturile lui');
+foreach (glob($site . '/assets/chunks/*.js') ?: [] as $chunk) {
+    $chunks[] = basename($chunk);
+}
+preg_match_all('#chunks/([a-z]+-[A-Z0-9]+\.js)#', (string)file_get_contents($site . '/assets/app.js'), $refs);
+$check(!array_diff(array_unique($refs[1]), $chunks ?? []), 'Toate bucățile de script cerute de app.js există după actualizare', implode(',', array_diff(array_unique($refs[1]), $chunks ?? [])));
+
 // v1.10.0: oferta de Revelion ajunge si pe un site instalat la 1.0.0 (preparatele de Craciun + 3 garnituri in campanie).
 $nyeRows = $pdo->query("SELECT p.slug, p.price_cents, p.unit_type, p.weight_grams FROM fumuri_upgrade.campaign_products cp JOIN fumuri_upgrade.products p ON p.id = cp.product_id JOIN fumuri_upgrade.campaigns c ON c.id = cp.campaign_id WHERE c.slug = 'platouri-revelion' ORDER BY cp.sort")->fetchAll(PDO::FETCH_ASSOC);
 $nyeBySlug = array_column($nyeRows, null, 'slug');

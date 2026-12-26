@@ -278,6 +278,24 @@ Fiecare email se trimite o singură dată per comandă și are nevoie de sarcina
 - **Butonul de comandă** este etichetat „Comandă cu obligație de plată”, iar sub el clientul este informat că preparatele, fiind perisabile, nu au drept de retragere de 14 zile, cu link către pagina **Anulare și rambursare**.
 - Paginile juridice rămân **modele**: verifică-le cu un consilier juridic.
 
+### SEO și asistenții AI (din v1.11.0)
+
+Pagina **SEO** din Control Center are acum trei lucruri noi:
+
+- **Asistenții AI** (ChatGPT, Gemini, Perplexity, Claude, Copilot): alegi dacă roboții lor pot citi site-ul. Lasă „Permite tuturor” dacă vrei ca restaurantul să poată fi recomandat și citat de ei.
+- **Adrese utile**: `llms.txt` și `llms-full.txt` – rezumatul restaurantului și meniul cu prețuri, în text simplu, pentru asistenții AI. Se actualizează singure, în română, maghiară și engleză.
+- **Anunță motoarele de căutare**: după ce schimbi meniul, prețurile sau pornești o campanie, apasă „Trimite adresele acum”. Bing (și, prin el, Copilot și în parte ChatGPT) află imediat. Google citește în continuare harta site-ului din Search Console.
+
+Pe prima pagină și la Contact apare secțiunea **Întrebări frecvente**. Răspunsurile nu se scriu de mână: vin din *Setări generale* (adresă, telefon, link de hartă), *Program restaurant*, categoriile din meniu și campania deschisă. Dacă schimbi programul, se schimbă și răspunsul.
+
+Ce merită completat în *Setări generale* pentru rezultate mai bune: **coordonatele** (latitudine și longitudine, din Google Maps → clic dreapta pe locație), **linkul Google Maps** și linkurile de **Facebook / Instagram**.
+
+Adresa cu `www` trimite acum automat la adresa principală a site-ului, ca Google să vadă o singură variantă a fiecărei pagini.
+
+### Decor de iarnă (din v1.11.0)
+
+*Setări generale → Decor de sezon*: bifa „Decor de iarnă pe site (ninsoare)” și data până la care se afișează. Actualizarea îl pornește până la **15 ianuarie**; după această dată dispare singur. Vizitatorii îl pot opri din subsolul site-ului, iar pe paginile de coș și de plată nu ninge.
+
 ### Google Search Console și sitemap (din v1.5.0)
 
 În **Marketing → Google Search Console** verifici proprietatea site-ului prin una dintre metode:

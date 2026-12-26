@@ -94,7 +94,13 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElem
 <script type="application/ld+json" nonce="<?= e($nonce) ?>"><?= View::json($block) ?></script>
 <?php endforeach; ?>
 </head>
-<body class="<?= e($bodyClass ?? '') ?>">
+<?php
+// Decor de iarna: pe paginile de cos, comanda si plata ramane doar marginea de zapada, fara ninsoare.
+$winter = winter_on();
+$snow = $winter && !preg_match('#/(cos|comanda|plata)(/|\?|$)#', (string)($_SERVER['REQUEST_URI'] ?? ''));
+?>
+<body class="<?= e(trim(($bodyClass ?? '') . ($winter ? ' is-winter' : ''))) ?>">
+<?php if ($snow): ?><canvas class="snow" data-snow aria-hidden="true"></canvas><?php endif; ?>
 <a class="skip-link" href="#continut"><?= e(t('a11y.skip')) ?></a>
 
 <header class="site-header" data-header>

@@ -61,3 +61,5 @@ $old = Session::pullOld();
     <?php endif; ?>
   </section>
 </div>
+
+<?= \Fumuri\Core\View::partial('public/partials/faq', ['faq' => $faq ?? []]) ?>

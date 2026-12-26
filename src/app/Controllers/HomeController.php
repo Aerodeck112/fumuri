@@ -21,8 +21,14 @@ final class HomeController extends Controller
         Seo::addSchema([
             '@type' => 'WebSite', 'name' => 'FUMURI', 'url' => abs_url('/'),
             'inLanguage' => \Fumuri\Core\I18n::HREFLANG[\Fumuri\Core\I18n::locale()],
+            'publisher' => ['@id' => \Fumuri\Core\App::origin() . base_path() . '/#restaurant'],
         ]);
+        $faq = Seo::siteFaq();
+        if ($faq) {
+            Seo::addSchema(Seo::siteFaqSchema($faq));
+        }
         return $this->render('public/home', [
+            'faq' => $faq,
             'campaigns' => Campaigns::visible(),
             'featured' => Catalog::featured(6),
             'seo' => [
@@ -48,6 +54,7 @@ final class HomeController extends Controller
                 'path' => '/contact',
             ],
             'sent' => $req->get('trimis') === '1',
+            'faq' => Seo::siteFaq(),
         ]);
     }
 

@@ -60,7 +60,17 @@ if (preg_match('#^/_test/pay/(cs_test_[a-f0-9]+)$#', $path, $m) && isset($db[$m[
     $save();
     return $out($db[$m[1]]);
 }
+// IndexNow simulat: retine ultima trimitere, ca testele sa o poata citi.
+$indexNowStore = sys_get_temp_dir() . '/fumuri-mock-indexnow.json';
+if ($path === '/indexnow' && $method === 'POST') {
+    file_put_contents($indexNowStore, (string)file_get_contents('php://input'), LOCK_EX);
+    return $out(['ok' => true], 202);
+}
+if ($path === '/_test/indexnow') {
+    return $out(is_file($indexNowStore) ? (json_decode((string)file_get_contents($indexNowStore), true) ?: []) : []);
+}
 if ($path === '/_test/reset') {
+    @unlink($indexNowStore);
     $db = [];
     $save();
     return $out(['ok' => true]);

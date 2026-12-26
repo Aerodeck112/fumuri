@@ -106,7 +106,18 @@ final class MenuController extends Controller
             Seo::addSchema(Seo::productSchema($p, $url, $inStock));
         }
         Seo::addSchema(Seo::breadcrumbs([[t('nav.home'), '/'], [t('nav.menu'), '/meniu'], [$p['name'], '/produs/' . $p['slug']]]));
-        $desc = $p['seo_description'] ?: excerpt(trim(($p['short_description'] ? $p['short_description'] . ' ' : '') . (string)$p['ingredients']), 155);
+        $desc = (string)$p['seo_description'];
+        if ($desc === '') {
+            // Descriere automata: preparat + restaurant + oras, gramaj si pret, apoi descrierea sau ingredientele din fisa produsului.
+            $facts = implode(', ', array_filter([
+                Catalog::sizeLabel($p),
+                (int)$p['price_cents'] > 0 ? money((int)$p['price_cents']) . ($p['unit_type'] === 'kg' ? ' / ' . Catalog::unitLabel($p) : '') : '',
+            ]));
+            $lead = t('product.seo_lead', ['name' => $p['name']]) . ($facts !== '' ? ' – ' . $facts : '') . '.';
+            $text = trim(($p['short_description'] ? rtrim((string)$p['short_description'], '. ') . '. ' : '') . (string)$p['ingredients']);
+            $room = 160 - mb_strlen($lead);
+            $desc = $lead . ($text !== '' && $room >= 30 ? ' ' . excerpt($text, $room) : (!empty($p['category_name']) ? ' ' . $p['category_name'] . '.' : ''));
+        }
         return $this->render('public/product', [
             'p' => $p,
             'groups' => Catalog::optionGroups((int)$p['id']),

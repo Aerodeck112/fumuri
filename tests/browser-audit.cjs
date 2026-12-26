@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const B = process.env.BASE || 'http://127.0.0.1:8080';
 const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const PUBLIC = ['/', '/platouri-craciun/', '/platouri-revelion/', '/meniu', '/produs/southern-combo', '/cos', '/comanda', '/contact', '/rezervari', '/catering', '/club', '/card-cadou',
+const PUBLIC = ['/', '/platouri-revelion/', '/platouri-revelion/', '/meniu', '/produs/southern-combo', '/cos', '/comanda', '/contact', '/rezervari', '/catering', '/club', '/card-cadou',
   '/meat-atlas', '/smoke-lab', '/restaurant', '/on-wheels', '/termeni-si-conditii', '/alergeni', '/regulament-fumuri-club', '/hu', '/hu/meniu', '/hu/meat-atlas', '/hu/termeni-si-conditii', '/en', '/en/club', '/en/smoke-lab', '/en/alergeni', '/pagina-care-nu-exista'];
 const ADMIN = ['', 'comenzi', 'azi', 'comenzi/productie', 'capacitate', 'rezervari', 'catering', 'produse', 'produse/nou', 'categorii', 'optiuni', 'fotografii', 'campanii', 'promotii', 'club',
   'club/setari', 'club/carduri', 'rapoarte', 'newsletter', 'newsletter/nou', 'clienti', 'plati', 'pagini', 'continut', 'traduceri', 'emailuri', 'seo', 'marketing', 'program', 'setari', 'utilizatori', 'securitate', 'mentenanta', 'backup', 'actualizari', 'profil'];
@@ -79,7 +79,7 @@ async function crawl() {
     page.on('pageerror', (e) => report.console.push(`${w}px ${current}: PAGEERROR ${e.message}`));
     page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(B) && !(current === '/pagina-care-nu-exista' && r.status() === 404)) report.failed.push(`${w}px ${current}: ${r.status()} ${r.url().replace(B, '')}`); });
     // un produs in cos, ca pagina de comanda sa fie reala
-    await page.goto(B + '/platouri-craciun/', { waitUntil: 'load' });
+    await page.goto(B + '/platouri-revelion/', { waitUntil: 'load' });
     await page.evaluate(async () => {
       const f = document.querySelector('[data-add]');
       await fetch('/api/cart/add', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Requested-With': 'fetch' },

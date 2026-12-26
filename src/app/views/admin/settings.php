@@ -69,6 +69,18 @@ $cronOk = $info['lastRun'] !== null && strtotime($info['lastRun']) > time() - 36
     </div>
   </section>
 
+  <section class="card" id="decor">
+    <h2>Decor de sezon</h2>
+    <div class="grid grid--2">
+      <div>
+        <?= f_check('winter', 'Decor de iarnă pe site (ninsoare)', $s['winter'] === '1', 'Fulgi care cad discret peste paginile site-ului și o margine de zapadă sub meniu. Pe paginile de coș și de plată nu ninge. Vizitatorii o pot opri din subsolul site-ului; celor care au cerut „mișcare redusă” în telefon sau calculator nu li se afișează.') ?>
+      </div>
+      <div>
+        <?= f_input('winter_until', 'Afișat până la data de (inclusiv)', $s['winter_until'], ['type' => 'date', 'hint' => 'După această dată decorul dispare singur. ' . ($s['winter'] === '1' && $s['winter_until'] !== '' ? (winter_on() ? 'Acum este afișat pe site.' : 'Data a trecut: decorul nu mai este afișat.') : 'Acum este oprit.')]) ?>
+      </div>
+    </div>
+  </section>
+
   <div class="form-actions form-actions--sticky"><button class="btn btn--primary" type="submit">Salvează setările</button></div>
 </form>
 

@@ -39,7 +39,7 @@ $section('20. Conformitate: subsol, date de identificare, ANPC (SAL), comandă c
     preg_match_all('/name="([a-z_]+)"[^>]*value="([^"]*)"/', $set['body'], $m);
     $fields = array_combine($m[1], array_map('html_entity_decode', $m[2]));
     unset($fields['_csrf'], $fields['remove']);
-    $fields = ['legal_name' => 'Firma <b>Test</b> S.R.L.', 'cui' => 'RO12345678', 'reg_com' => 'J26/123/2020', 'legal_address' => 'Str. Exemplu nr. 1, Târgu Mureș', 'capital' => '200 lei'] + $fields
+    $fields = ['winter' => '0', 'legal_name' => 'Firma <b>Test</b> S.R.L.', 'cui' => 'RO12345678', 'reg_com' => 'J26/123/2020', 'legal_address' => 'Str. Exemplu nr. 1, Târgu Mureș', 'capital' => '200 lei'] + $fields
         + ['name' => 'FUMURI', 'city' => 'Târgu Mureș', 'phone' => '+40749841894', 'email' => 'office@restaurantfumuri.ro', 'number_prefix' => 'FM', 'menu_ordering' => '0', 'show_bar_menu' => '1'];
     $a->adminPost('/control/setari', $fields, '/control/setari');
     $footer = (new Client())->get('/meniu')['body'];

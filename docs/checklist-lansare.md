@@ -74,6 +74,10 @@ Pe telefon, pe date mobile:
 
 ## F. Vizibilitate și marketing
 
+- [ ] **Găzduire**: site-ul afișează uneori pagina „Un moment, vă rog…” (protecția anti-robot a găzduirii), cu răspuns 200. Cere furnizorului să excepteze motoarele de căutare și roboții AI verificați, apoi verifică în Search Console → „Inspectarea adresei URL” → „Testează adresa URL live” că Google vede pagina reală.
+- [ ] *Setări generale*: coordonatele restaurantului, linkul Google Maps, linkurile de Facebook și Instagram (fără parametri de tip `?fbclid=`).
+- [ ] Bing Webmaster Tools (import din Search Console) și Bing Places; Apple Business Connect; TripAdvisor – cu aceleași date ca pe site.
+- [ ] După schimbări de meniu sau campanii: *SEO* → „Trimite adresele acum” (IndexNow).
 - [ ] Google Search Console: proprietate verificată (etichetă HTML sau fișier HTML) și `sitemap.xml` trimis. → *Marketing → Google Search Console*.
 - [ ] Carduri cadou online (opțional, cere FUMURI Club și plata cu cardul): valorile și valabilitatea, apoi o cumpărare de probă. → *FUMURI Club → Carduri cadou → Vânzare online*.
 - [ ] Emailuri automate (opțional): reamintirea ridicării activată; pentru cererea de recenzie, linkul către pagina de recenzii. → *Emailuri și notificări → Emailuri automate*.

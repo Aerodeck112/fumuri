@@ -72,6 +72,19 @@ function asset(string $file): string
     return base_path() . '/assets/' . $file . '?v=' . rawurlencode((string)$v);
 }
 
+/**
+ * Decorul de iarna al site-ului public (ninsoare + margine de zapada sub antet) este afisat:
+ * pornit din Control Center -> Setari generale si pana la data de acolo, inclusiv.
+ */
+function winter_on(): bool
+{
+    if (!\Fumuri\Core\Settings::bool('site.winter')) {
+        return false;
+    }
+    $until = (string)\Fumuri\Core\Settings::get('site.winter_until', '');
+    return preg_match('/^\d{4}-\d{2}-\d{2}$/', $until) === 1 && date('Y-m-d') <= $until;
+}
+
 /** URL catre un fisier incarcat (uploads/). */
 function upload_url(?string $path): string
 {

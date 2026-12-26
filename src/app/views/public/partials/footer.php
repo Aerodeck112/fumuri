@@ -130,6 +130,12 @@ $brandOn = array_filter(\Fumuri\Controllers\BrandController::PAGES, static fn($k
       <?php foreach ($locs as $loc): ?><a href="<?= e(url($path ?? '/', [], $loc)) ?>" hreflang="<?= e($loc) ?>" lang="<?= e($loc) ?>"<?= $loc === I18n::locale() ? ' aria-current="true"' : '' ?>><?= e(I18n::SUPPORTED[$loc]) ?></a><?php endforeach; ?>
     </p>
     <?php endif; ?>
+    <?php if (winter_on()): ?>
+    <p><button type="button" class="snow-toggle" data-snow-toggle aria-pressed="true" hidden data-label-off="<?= e(t('winter.snow_off')) ?>" data-label-on="<?= e(t('winter.snow_on')) ?>">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M12 6l-2.2-2.2M12 6l2.2-2.2M12 18l-2.2 2.2M12 18l2.2 2.2M6.8 9 3.8 9.8M6.8 9 6 6M17.2 15l3 -.8M17.2 15l.8 3M17.2 9l3 .8M17.2 9 18 6M6.8 15l-3-.8M6.8 15 6 18"/></svg>
+      <span data-snow-label><?= e(t('winter.snow_off')) ?></span>
+    </button></p>
+    <?php endif; ?>
     <p><?= e(t('footer.made_by')) ?> <a href="https://vitim.ro/servicii/site-uri-web" rel="noopener" target="_blank">VITIM SRL</a></p>
   </div>
 </footer>

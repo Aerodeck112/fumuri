@@ -103,3 +103,5 @@ $actions .= '<a class="btn btn--ghost btn--lg" href="' . e(url('/meniu')) . '">'
     </div>
   </div>
 </section>
+
+<?= View::partial('public/partials/faq', ['faq' => $faq ?? []]) ?>

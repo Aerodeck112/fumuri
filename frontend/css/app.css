@@ -992,3 +992,25 @@ label { font-weight: 500; }
   .site-header, .site-footer, .order-bar, .drawer, .consent, .hero__smoke, .hero__coals { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+/* ------------------------------------------------------------------ Decor de iarna (activ pana la data din Control Center)
+   Ninsoare pe un canvas fix (fara interactiune, sub antet) si o margine de zapada sub antet. */
+.snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease); }
+.snow.is-on { opacity: 1; }
+.is-winter .site-header::after {
+  content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 15px; pointer-events: none;
+  /* Strat continuu de zapada: o dunga subtire + movile care se ating, de trei marimi, ca marginea sa nu para repetata. */
+  background:
+    linear-gradient(#f6efe4, #f6efe4) 0 0 / 100% 3px no-repeat,
+    radial-gradient(ellipse 50% 100% at 50% 0, #f6efe4 96%, transparent 100%) 0 0 / 46px 9px repeat-x,
+    radial-gradient(ellipse 50% 100% at 50% 0, #f6efe4 96%, transparent 100%) 17px 0 / 118px 15px repeat-x,
+    radial-gradient(ellipse 50% 100% at 50% 0, #ece3d5 96%, transparent 100%) 61px 0 / 73px 12px repeat-x;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.4));
+  opacity: 0; transition: opacity 0.5s var(--ease);
+}
+.is-winter .site-header.is-solid::after { opacity: 1; }
+.snow-toggle { display: inline-flex; align-items: center; gap: 0.5em; padding: 0.35em 0.9em; border: 1px solid var(--ash); border-radius: 99px; background: none; color: inherit; font: inherit; font-size: 0.9em; cursor: pointer; transition: border-color 0.25s var(--ease), color 0.25s var(--ease); }
+.snow-toggle:hover, .snow-toggle:focus-visible { border-color: var(--bone); color: var(--bone); }
+.snow-toggle svg { width: 1.1em; height: 1.1em; }
+.snow-toggle[aria-pressed='false'] svg { opacity: 0.45; }
+@media print { .snow, .snow-toggle { display: none; } }

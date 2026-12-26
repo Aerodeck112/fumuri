@@ -6,6 +6,7 @@ namespace Fumuri\Controllers\Admin;
 use Fumuri\Core\App;
 use Fumuri\Core\Request;
 use Fumuri\Core\Settings;
+use Fumuri\Services\Seo;
 
 /** Setari SEO: titluri, descrierea primei pagini, verificarea Google Search Console. */
 final class SeoController extends AdminController
@@ -23,6 +24,7 @@ final class SeoController extends AdminController
             'home_title' => (string)Settings::get('seo.home_title', ''),
             'home_description' => (string)Settings::get('seo.home_description', ''),
             'gsc_verification' => (string)Settings::get('tracking.gsc_verification', ''),
+            'ai_access' => Seo::aiAccess(),
         ];
         $food = "FROM products p JOIN categories c ON c.id = p.category_id WHERE p.is_active = 1 AND c.kind = 'food'";
         return $this->view('seo', [
@@ -32,7 +34,11 @@ final class SeoController extends AdminController
                 'Harta site-ului (sitemap)' => abs_url('/sitemap.xml', [], 'ro'),
                 'Reguli pentru roboți (robots.txt)' => abs_url('/robots.txt', [], 'ro'),
                 'Feed de produse pentru Google Merchant' => abs_url('/feed/google-merchant.xml', [], 'ro'),
+                'Rezumat pentru asistenții AI (llms.txt)' => abs_url('/llms.txt', [], 'ro'),
+                'Meniul complet pentru asistenții AI (llms-full.txt)' => abs_url('/llms-full.txt', [], 'ro'),
             ],
+            'indexNow' => ['ready' => Seo::indexNowKey() !== '', 'last' => is_array(Settings::get('seo.indexnow_last')) ? Settings::get('seo.indexnow_last') : null],
+            'social' => array_filter(['Facebook' => (string)Settings::get('business.facebook', ''), 'Instagram' => (string)Settings::get('business.instagram', ''), 'TikTok' => (string)Settings::get('business.tiktok', '')]),
             'checks' => [
                 'productsNoImage' => (int)$db->val("SELECT COUNT(*) $food AND (p.image IS NULL OR p.image = '')"),
                 'productsNoSeo' => (int)$db->val("SELECT COUNT(*) $food AND (p.seo_description IS NULL OR p.seo_description = '')"),
@@ -42,6 +48,8 @@ final class SeoController extends AdminController
                 'address' => $filled('business.address') && $filled('business.city'),
                 'geo' => is_numeric(Settings::get('business.geo_lat')) && is_numeric(Settings::get('business.geo_lng')),
                 'phone' => $filled('business.phone'),
+                'maps' => $filled('business.maps_url'),
+                'social' => $filled('business.facebook') || $filled('business.instagram') || $filled('business.tiktok'),
                 'hours' => is_array($hours) && count($hours) > 0,
                 'pagesReview' => (int)$db->val('SELECT COUNT(*) FROM pages WHERE is_published = 1 AND needs_review = 1'),
                 'https' => str_starts_with((string)App::config('app_url', ''), 'https://'),
@@ -77,7 +85,9 @@ final class SeoController extends AdminController
         Settings::set('seo.home_title', $homeTitle);
         Settings::set('seo.home_description', $homeDesc);
         Settings::set('tracking.gsc_verification', $gsc);
-        $this->audit('seo.saved', 'setting', 'seo', ['gsc' => $gsc !== '']);
+        $ai = $req->str('ai_access', 10);
+        Settings::set('seo.ai_access', isset(Seo::AI_ACCESS[$ai]) ? $ai : 'all');
+        $this->audit('seo.saved', 'setting', 'seo', ['gsc' => $gsc !== '', 'ai' => Seo::aiAccess()]);
 
         $warn = [];
         if (mb_strlen($homeTitle) > self::TITLE_WARN) {
@@ -90,6 +100,19 @@ final class SeoController extends AdminController
             $this->to('seo', 'Setările SEO au fost salvate. De știut: ' . implode('; ', $warn) . '. Restul textului poate fi tăiat în rezultatele căutării.', 'warning');
         }
         $this->to('seo', 'Setările SEO au fost salvate.');
+    }
+
+    /** Trimite adresele din harta site-ului catre motoarele de cautare care folosesc IndexNow (Bing si altele). */
+    public function indexNow(Request $req): never
+    {
+        $r = Seo::indexNowSubmit();
+        $this->audit('seo.indexnow', 'setting', 'seo', ['status' => $r['status'], 'count' => $r['count']]);
+        if ($r['ok']) {
+            $this->to('seo', 'Am anunțat motoarele de căutare: ' . $r['count'] . ' de adrese trimise prin IndexNow (Bing și partenerii lui). Google le preia din harta site-ului.');
+        }
+        $this->to('seo', $r['error'] === 'config'
+            ? 'IndexNow nu este pregătit pe acest server (lipsește cheia sau extensia cURL).'
+            : 'Serviciul IndexNow nu a confirmat primirea (cod ' . $r['status'] . '). Încearcă din nou mai târziu; nu este nimic stricat pe site.', 'warning');
     }
 
     private function line(string $v): string

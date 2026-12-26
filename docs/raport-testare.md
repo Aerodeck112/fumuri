@@ -1,12 +1,12 @@
-# Raport de testare FUMURI v1.10.1
+# Raport de testare FUMURI v1.11.0
 
-Data rulării: 26.12.2026 11:39  
+Data rulării: 26.12.2026 16:56  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 16.3 s)
+Comandă: `php tests/run.php` (durată: 17 s)
 
 ## Rezultat
 
-**762 verificări reușite, 0 eșuate.**
+**827 verificări reușite, 0 eșuate.**
 
 Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
 
@@ -44,6 +44,8 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 30. Robustețe: parametri neașteptați și proporțiile din Control Center | 25 | 0 |
 | 31. Oferta de Revelion: preparatele de Crăciun (la bucată și la kilogram) plus trei garnituri | 29 | 0 |
 | 32. După Crăciun: campania de Crăciun iese de pe site, preparatele rămân la Revelion | 12 | 0 |
+| 33. SEO și asistenți AI: robots.txt, llms.txt, întrebări frecvente, date structurate, IndexNow | 50 | 0 |
+| 34. Decor de iarnă: ninsoare pe site până la data aleasă, cu oprire automată | 15 | 0 |
 
 ## 1. Pagini publice și protecția fișierelor
 
@@ -308,7 +310,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 
 ## 12. Actualizări prin ZIP
 
-- ✅ Pachetul de actualizare 1.10.2 a fost construit și semnat
+- ✅ Pachetul de actualizare 1.11.1 a fost construit și semnat
 - ✅ Pachetul conține doar fișierele modificate (3)
 - ✅ Fișier modificat după semnare → respins (integritate SHA-256)
 - ✅ Manifest modificat → semnătură invalidă → respins
@@ -323,7 +325,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Pachetul modificat încărcat prin Control Center este respins și șters
 - ✅ Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare
 - ✅ Fără parola administratorului, actualizarea nu pornește
-- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.10.2
+- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.11.1
 - ✅ Migrația din pachet a fost rulată
 - ✅ Fișierele eliminate din noua versiune sunt șterse
 - ✅ Comenzile, prețurile, fotografiile și configurația NU au fost modificate de actualizare
@@ -902,6 +904,77 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Pagina unui preparat rămâne pe site și se poate comanda, prin campania de Revelion
 - ✅ Campania de Crăciun oprită nu mai primește produse în coș
 - ✅ Același preparat intră în coș prin campania de Revelion
+
+## 33. SEO și asistenți AI: robots.txt, llms.txt, întrebări frecvente, date structurate, IndexNow
+
+- ✅ robots.txt păstrează regulile comune și harta site-ului
+- ✅ Roboții asistenților AI au permisiune explicită pe paginile publice, cu aceleași zone private blocate
+- ✅ robots.txt indică rezumatul pentru asistenții AI
+- ✅ „Doar căutare”: roboții de căutare AI rămân permiși, cei de antrenare sunt blocați
+- ✅ „Blochează”: toți roboții AI sunt opriți, Google și Bing rămân neatinși
+- ✅ /llms.txt răspunde cu un rezumat în Markdown
+- ✅ Rezumatul conține adresa, telefonul, programul și harta din Setări
+- ✅ … și linkuri către meniu, campania activă, contact și meniul complet
+- ✅ Niciun text-model necompletat în rezumat
+- ✅ Profilurile sociale apar fără parametrii de urmărire lipiți din greșeală
+- ✅ Rezumatul există și în maghiară
+- ✅ … și în engleză
+- ✅ Meniul complet pentru asistenții AI are preparatele cu gramaj, preț și link
+- ✅ Preparatele campaniei active apar ca ofertă sezonieră, cu prețul la kilogram unde este cazul
+- ✅ Un produs dezactivat și preparatele unei campanii oprite nu apar în meniul pentru asistenții AI
+- ✅ Alergenii apar doar la preparatele unde au fost confirmați
+- ✅ Prima pagină are secțiunea „Întrebări frecvente”
+- ✅ Adresa și programul din răspunsuri sunt cele din Setări
+- ✅ Răspunsul despre comenzi trimite la campania deschisă
+- ✅ Aceleași întrebări sunt trimise și ca date structurate (FAQPage)
+- ✅ Când se schimbă programul sau adresa, răspunsurile se schimbă singure
+- ✅ Fără campanie deschisă și fără comenzi din meniu, întrebarea despre comenzi online nu apare (nu promitem ce nu se poate)
+- ✅ Cu comenzile din meniu pornite, răspunsul trimite la meniu
+- ✅ Pagina de contact afișează aceleași întrebări (datele structurate rămân o singură dată, pe prima pagină)
+- ✅ Întrebările frecvente sunt traduse (hu)
+- ✅ Întrebările frecvente sunt traduse (en)
+- ✅ Datele structurate trimit profilurile sociale curate
+- ✅ … meniul, orașul, adresa și programul
+- ✅ … și unde se poate comanda acum (campania deschisă)
+- ✅ Descrierea restaurantului din datele structurate este în limba paginii
+- ✅ Site-ul este legat de restaurant în datele structurate
+- ✅ Descrierea automată a unui preparat: nume, restaurant, oraș, gramaj, preț, apoi ingredientele
+- ✅ La preparatele vândute la kilogram, descrierea spune prețul pe kilogram
+- ✅ În maghiară, titlurile și descrierile folosesc „Marosvásárhely”
+- ✅ O descriere SEO scrisă de administrator are prioritate
+- ✅ Un sufix de titlu schimbat de administrator este folosit în toate limbile
+- ✅ Harta site-ului trimite și fotografia fiecărui preparat
+- ✅ Data din harta site-ului pentru meniu este data ultimei modificări reale a unui preparat
+- ✅ Harta site-ului rămâne XML valid
+- ✅ Adresa cu „www” trimite permanent (301) la adresa site-ului, cu aceeași pagină
+- ✅ Alte nume de gazdă și sarcina cron nu sunt redirecționate
+- ✅ Formularele trimise (POST) nu sunt redirecționate între adrese
+- ✅ Instalarea a generat cheia IndexNow
+- ✅ Fișierul-cheie IndexNow răspunde doar la cheia site-ului
+- ✅ Rulată din nou, actualizarea nu schimbă cheia
+- ✅ Trimiterea către motoarele de căutare cere autentificare
+- ✅ Butonul din Control Center trimite prin IndexNow toate adresele din harta site-ului (303)
+- ✅ Pagina SEO confirmă trimiterea și explică partea pentru asistenții AI
+- ✅ Politica pentru roboții AI se schimbă din pagina SEO
+- ✅ O valoare necunoscută revine la „Permite tuturor”
+
+## 34. Decor de iarnă: ninsoare pe site până la data aleasă, cu oprire automată
+
+- ✅ Actualizarea pornește decorul de iarnă până la 15 ianuarie (doar dacă este instalată în sezon)
+- ✅ Rulată din nou, actualizarea nu repornește un decor oprit de administrator
+- ✅ În ultima zi aleasă, site-ul are încă decorul de iarnă (ninsoare)
+- ✅ Vizitatorul are în subsol un buton de oprire a ninsorii
+- ✅ Scriptul și stilurile decorului sunt în pachet; scriptul se încarcă doar când decorul este activ
+- ✅ Pe pagina coșului nu ninge (rămâne doar marginea de zăpadă)
+- ✅ Butonul este tradus în maghiară și engleză
+- ✅ Control Center nu primește decorul
+- ✅ A doua zi după data aleasă, decorul dispare singur
+- ✅ Oprit din Control Center, decorul nu se afișează nici înainte de dată
+- ✅ Setări generale are secțiunea „Decor de sezon”
+- ✅ O dată greșită nu este salvată
+- ✅ Decorul nu poate fi pornit fără data de sfârșit
+- ✅ Administratorul pornește decorul și alege data din Setări generale
+- ✅ Pagina de setări spune dacă decorul este afișat acum
 
 ## Ce NU acoperă testele automate
 

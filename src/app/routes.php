@@ -65,6 +65,9 @@ return static function (Router $r): void {
 
     $r->get('/sitemap.xml', [C\SystemController::class, 'sitemap']);
     $r->get('/robots.txt', [C\SystemController::class, 'robots']);
+    $r->get('/llms.txt', [C\SystemController::class, 'llms']);
+    $r->get('/llms-full.txt', [C\SystemController::class, 'llmsFull']);
+    $r->get('/{indexnow:indexnow-[a-f0-9]{32}\.txt}', [C\SystemController::class, 'indexNowKey']);
     $r->get('/{gsc:google[a-z0-9]{8,40}\.html}', [C\SystemController::class, 'gscFile']);
     $r->get('/feed/google-merchant.xml', [C\SystemController::class, 'merchantFeed']);
     $r->get('/site.webmanifest', [C\SystemController::class, 'manifest']);
@@ -218,6 +221,7 @@ return static function (Router $r): void {
 
         $r->get('/seo', [A\SeoController::class, 'index'], ['perm:seo']);
         $r->post('/seo', [A\SeoController::class, 'save'], ['perm:seo']);
+        $r->post('/seo/indexnow', [A\SeoController::class, 'indexNow'], ['perm:seo']);
         $r->get('/marketing', [A\MarketingController::class, 'index'], ['perm:marketing']);
         $r->post('/marketing', [A\MarketingController::class, 'save'], ['perm:marketing']);
         $r->post('/marketing/search-console', [A\MarketingController::class, 'gsc'], ['perm:marketing']);

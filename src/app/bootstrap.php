@@ -64,6 +64,17 @@ if (App::config('force_https') && !App::isHttps() && PHP_SAPI !== 'cli') {
     exit;
 }
 
+// Adresa canonica: perechea cu/fara "www" a domeniului configurat trimite permanent la adresa site-ului,
+// ca motoarele de cautare sa vada o singura varianta. Sarcina cron si webhook-urile raman pe adresa apelata.
+$canonHost = strtolower((string)parse_url((string)App::config('app_url', ''), PHP_URL_HOST));
+$reqHost = strtolower((string)preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
+if ($canonHost !== '' && $reqHost !== '' && $reqHost !== $canonHost && ($reqHost === 'www.' . $canonHost || 'www.' . $reqHost === $canonHost)
+    && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)
+    && !preg_match('#/(cron|webhooks)/#', (string)($_SERVER['REQUEST_URI'] ?? ''))) {
+    header('Location: ' . App::origin() . ($_SERVER['REQUEST_URI'] ?? '/'), true, 301);
+    exit;
+}
+
 $req = new Request();
 $isAdmin = $req->path === '/control' || str_starts_with($req->path, '/control/');
 Response::securityHeaders($isAdmin);

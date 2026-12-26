@@ -296,7 +296,7 @@ define('FUMURI_ROOT', SITE);
 require SITE . '/vendor/autoload.php';
 $config = [
     'db' => ['host' => '127.0.0.1', 'port' => 3306, 'name' => DBN, 'user' => 'fumuri', 'pass' => 'devpass'],
-    'app_url' => BASE, 'app_key' => bin2hex(random_bytes(32)), 'debug' => false, 'stripe_api_base' => MOCK . '/v1',
+    'app_url' => BASE, 'app_key' => bin2hex(random_bytes(32)), 'debug' => false, 'stripe_api_base' => MOCK . '/v1', 'indexnow_endpoint' => MOCK . '/indexnow',
 ];
 \Fumuri\Services\Setup::ensureDirs(SITE);
 \Fumuri\Services\Setup::writeConfig(SITE, $config);
@@ -313,6 +313,7 @@ $afterInstall = [
     'active' => (int)val("SELECT is_active FROM campaigns WHERE slug = 'platouri-craciun'"),
     'nye' => array_column(q("SELECT p.slug FROM campaign_products cp JOIN products p ON p.id = cp.product_id JOIN campaigns c ON c.id = cp.campaign_id WHERE c.slug = 'platouri-revelion' ORDER BY cp.sort"), 'slug'),
     'nye_active' => (int)val("SELECT is_active FROM campaigns WHERE slug = 'platouri-revelion'"),
+    'winter' => [json_decode((string)val("SELECT value FROM settings WHERE `key` = 'site.winter'"), true), json_decode((string)val("SELECT value FROM settings WHERE `key` = 'site.winter_until'"), true)],
 ];
 // Scenariile existente comanda platourile din meniu prin campania de Craciun si folosesc un produs "de completat":
 // le punem la loc, langa oferta de sarbatori.
@@ -1294,6 +1295,7 @@ require __DIR__ . '/i18n.php';
 require __DIR__ . '/craciun.php';
 require __DIR__ . '/robustete.php';
 require __DIR__ . '/revelion.php';
+require __DIR__ . '/seo.php';
 
 // ------------------------------------------------------------------ rulare
 $start = microtime(true);

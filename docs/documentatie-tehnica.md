@@ -1,4 +1,4 @@
-# FUMURI – documentație tehnică (v1.10.1)
+# FUMURI – documentație tehnică (v1.11.0)
 
 Platforma oficială de comenzi și precomenzi a restaurantului FUMURI, Târgu Mureș. Dezvoltator: VITIM SRL.
 
@@ -151,6 +151,16 @@ Dependențe: `phpmailer/phpmailer` (PHP), `gsap`, `qrcode-generator`, fonturi `@
 - `<title>`, meta description, canonical, Open Graph pentru fiecare pagină; câmpuri SEO pe produs, categorie, pagină, campanie.
 - Date structurate JSON-LD: `Restaurant` (LocalBusiness), `WebSite`, `Menu`, `Product` + `Offer`, `ItemList`, `BreadcrumbList`, `FAQPage`. Câmpurile necompletate (adresă, coordonate, program) nu sunt emise.
 - `/sitemap.xml` (cu `hreflang` când sunt active mai multe limbi), `/robots.txt`, `/feed/google-merchant.xml`.
+- SEO și asistenți AI (din v1.11.0), toate în `Services\Seo`:
+  - `robotsTxt()`: grup explicit pentru roboții AI (`AI_SEARCH_BOTS`, `AI_TRAINING_BOTS`), după setarea `seo.ai_access` (`all` / `search` / `none`);
+  - `llmsTxt()`: `/llms.txt` și `/llms-full.txt` (Markdown, în fiecare limbă activă) – date de contact, program, pagini, întrebări frecvente și meniul cu prețuri; conțin doar date din baza de date;
+  - `siteFaq()`: întrebările frecvente de pe prima pagină și de la Contact (`views/public/partials/faq.php`), generate din setări; `FAQPage` doar pe prima pagină;
+  - `restaurantSchema()`: `hasMenu`, `areaServed`, `potentialAction` (comandă / rezervare), profiluri sociale fără parametri de urmărire (`cleanProfileUrl()`), descriere în limba paginii;
+  - harta site-ului: `lastmod` real pentru prima pagină și meniu, `image:image` pentru preparate și campanii;
+  - IndexNow: cheia `seo.indexnow_key` (migrarea `0016_seo_ai`), fișierul `/indexnow-<cheie>.txt`, `indexNowSubmit()` (buton în Control Center → SEO; punctul de trimitere se poate schimba cu `indexnow_endpoint` în `config.php`, folosit de teste).
+  - titluri: sufixul `seo.title_suffix` are traducere (`setting.seo.title_suffix`); descrierea automată a unui preparat = nume + restaurant + oraș + gramaj + preț + ingrediente.
+- Adresă canonică: în `bootstrap.php`, perechea cu/fără `www` a domeniului din `app_url` este redirecționată 301 (doar GET/HEAD; fără `/cron/` și `/webhooks/`).
+- Decor de iarnă (din v1.11.0): `winter_on()` (`site.winter` + `site.winter_until`) pune clasa `is-winter` pe `<body>` și un `<canvas data-snow>`; `frontend/js/snow.js` se încarcă doar atunci (bucată separată), nu rulează cu `prefers-reduced-motion`, iar alegerea vizitatorului (butonul din subsol) se ține în `localStorage`.
 - Imagini: JPG optimizat + variante WebP (480/960/1600) în `<picture>` cu `srcset`, `width`/`height` (fără salturi de layout), `loading="lazy"`; imaginea principală are `fetchpriority="high"`.
 - Performanță: CSS unic (~45 KB), JS principal ~16 KB, animațiile într-un fișier separat încărcat după conținut; fonturi preîncărcate; cache de un an pentru fișierele statice (cu versiune în URL).
 - Consent Mode v2: stare implicită „denied”; GTM/GA4/Ads/Meta Pixel se încarcă doar după acord. Evenimente: `view_item`, `add_to_cart`, `begin_checkout`, `purchase` (cu `transaction_id` = numărul comenzii). Achiziția se raportează o singură dată (marcaj pe server + `localStorage` + `eventID` pentru Pixel).
