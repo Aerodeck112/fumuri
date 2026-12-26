@@ -32,6 +32,8 @@ return [
         'craciun-porc' => ['name' => 'Sertés'],
         'craciun-pasare' => ['name' => 'Szárnyas'],
         'craciun-peste' => ['name' => 'Hal'],
+        // Oferta de Revelion
+        'garnituri-sarbatori' => ['name' => 'Ünnepi köretek'],
     ],
 
     'product' => [
@@ -174,6 +176,10 @@ return [
         'pui-intreg' => ['name' => 'Egész csirke (kb. 1 kg)', 'short_description' => 'Csirke pirult bőrrel, szaftos mellel és omlós combokkal, a családi asztalnál szeletelve.'],
         'dorada' => ['name' => 'Aranydurbincs (400–600 g)', 'short_description' => 'Egészben, füstön készült aranydurbincs, finom fehér hússal és lágy ízzel.'],
         'pastrav' => ['name' => 'Pisztráng (300–400 g)', 'short_description' => 'Egész pisztráng, a szálkáról könnyen leváló hússal és diszkrét füstös aromával.'],
+        // Garniturile din oferta de Revelion
+        'iahnie-de-fasole-in-stil-chicago' => ['name' => 'Babragu Chicago módra'],
+        'varza-calita-cu-bacon' => ['name' => 'Párolt káposzta baconnel'],
+        'piure-de-cartofi-cu-usturoi-copt-si-afumat' => ['name' => 'Burgonyapüré sült, füstölt fokhagymával'],
         'somon' => ['name' => 'Lazac', 'short_description' => 'Füstön készült lazac, szaftos hússal, amely könnyen nagy darabokra válik.'],
     ],
 
@@ -199,12 +205,12 @@ return [
             'name' => 'Szilveszter lassú tűzön 2026',
             'hero_kicker' => 'Szilveszter 2027',
             'hero_title' => 'Te a másodperceket számolod éjfélig. Mi az órákat számoltuk a smoker mellett.',
-            'hero_subtitle' => 'FUMURI tálak a szilveszteri bulira: füstölt húsok, köretek és szószok, tálalásra készen. Rendeld meg előre online, és vedd át az általad választott időpontban.',
-            'intro_title' => 'A te bulid, a mi tálaink',
-            'intro_text' => 'Válaszd ki a tálakat, tegyél hozzá köreteket és szószokat, majd add meg az átvétel napját és időpontját. A többit mi intézzük.',
+            'hero_subtitle' => 'Marha, sertés, szárnyas és hal, a FUMURI füstölőjében, füstön készítve, hozzá köretek a szilveszteri asztalra. Rendeld meg előre online, és vedd át az általad választott időpontban.',
+            'intro_title' => 'A te bulid, a mi ételeink',
+            'intro_text' => 'Válaszd ki az ételeket, tegyél hozzá köreteket, majd add meg az átvétel napját és időpontját. A többit mi intézzük.',
             'faq' => $faq,
-            'seo_title' => 'Szilveszteri tálak Marosvásárhelyen – előrendelés online',
-            'seo_description' => 'Szilveszteri tálak FUMURI füstölt húsokkal. Rendeld meg előre online, és válaszd ki az átvétel napját és időpontját Marosvásárhely központjában.',
+            'seo_title' => 'Szilveszteri ételek Marosvásárhelyen – előrendelés online',
+            'seo_description' => 'Füstön készült szilveszteri ételek a FUMURI füstölőjéből: marha, sertés, szárnyas és hal, hozzá köretek. Rendeld meg előre online, és vedd át Marosvásárhely központjában.',
         ],
     ],
 

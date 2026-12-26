@@ -114,13 +114,16 @@ if ($pickupPromo) {
         <?php foreach ($sec['items'] as $p):
             $soldOut = $p['remaining'] !== null && $p['remaining'] <= 0;
             [$base, $note] = Catalog::nameParts((string)$p['name']);
+            $note = $note !== '' ? $note : Catalog::sizeLabel($p);
             $href = url('/produs/' . $p['slug'], ['c' => $cid]);
             $allergens = (int)$p['allergens_confirmed'] === 1 ? Catalog::allergens((int)$p['id']) : [];
         ?>
-        <li class="dish" id="p-<?= e($p['slug']) ?>">
+        <li class="dish<?= $p['image'] ? '' : ' dish--nomedia' ?>" id="p-<?= e($p['slug']) ?>">
+          <?php if ($p['image']): ?>
           <a class="dish__media" href="<?= e($href) ?>" tabindex="-1" aria-hidden="true">
-            <?php if ($p['image']): ?><?= picture($p['image'], '', '(min-width: 1100px) 25vw, (min-width: 640px) 46vw, 100vw') ?><?php else: ?><span class="dish__nophoto"></span><?php endif; ?>
+            <?= picture($p['image'], '', '(min-width: 1100px) 25vw, (min-width: 640px) 46vw, 100vw') ?>
           </a>
+          <?php endif; ?>
           <div class="dish__body">
             <h4 class="dish__name"><a href="<?= e($href) ?>"><?= e($base) ?></a></h4>
             <?php if ($note !== ''): ?><p class="dish__note"><?= e($note) ?></p><?php endif; ?>

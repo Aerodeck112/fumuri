@@ -306,11 +306,13 @@ $config = [
 \Fumuri\Services\Setup::createAdmin(\Fumuri\Core\App::db(), 'Bucătar Test', 'staff@fumuri.test', 'Test-Staff-2026-Pass', 'staff');
 setv('mail.driver', 'log');
 setv('orders.rate_per_hour', 100000);
-// Starea de dupa instalare, pentru testele ofertei de Craciun (sectiunea 29).
+// Starea de dupa instalare, pentru testele ofertelor de Craciun (sectiunea 29) si de Revelion (sectiunea 31).
 $afterInstall = [
     'xmas' => array_column(q("SELECT p.slug FROM campaign_products cp JOIN products p ON p.id = cp.product_id JOIN campaigns c ON c.id = cp.campaign_id WHERE c.slug = 'platouri-craciun' ORDER BY cp.sort"), 'slug'),
     'placeholder' => (int)val("SELECT COUNT(*) FROM products WHERE slug = 'ciolan-afumat'"),
     'active' => (int)val("SELECT is_active FROM campaigns WHERE slug = 'platouri-craciun'"),
+    'nye' => array_column(q("SELECT p.slug FROM campaign_products cp JOIN products p ON p.id = cp.product_id JOIN campaigns c ON c.id = cp.campaign_id WHERE c.slug = 'platouri-revelion' ORDER BY cp.sort"), 'slug'),
+    'nye_active' => (int)val("SELECT is_active FROM campaigns WHERE slug = 'platouri-revelion'"),
 ];
 // Scenariile existente comanda platourile din meniu prin campania de Craciun si folosesc un produs "de completat":
 // le punem la loc, langa oferta de sarbatori.
@@ -1291,6 +1293,7 @@ require __DIR__ . '/giftnews.php';
 require __DIR__ . '/i18n.php';
 require __DIR__ . '/craciun.php';
 require __DIR__ . '/robustete.php';
+require __DIR__ . '/revelion.php';
 
 // ------------------------------------------------------------------ rulare
 $start = microtime(true);

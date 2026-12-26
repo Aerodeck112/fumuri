@@ -14,6 +14,8 @@ $section('29. Oferta „Preparate de Crăciun”: 13 preparate, la bucată și l
     setv('pay.card.enabled', false);
     setv('orders.notify_emails', ['bucatarie@fumuri.test']);
     q("UPDATE campaigns SET is_active = 1, order_deadline = ?, pickup_from = ?, pickup_until = ? WHERE id = ?", [date('Y-m-d H:i:s', strtotime('+3 days')), date('Y-m-d', strtotime('+5 days')), date('Y-m-d', strtotime('+6 days')), $xmas]);
+    // Din v1.10.0 aceleasi preparate sunt si in campania de Revelion: o oprim aici, ca sa testam doar campania de Craciun.
+    q("UPDATE campaigns SET is_active = 0 WHERE slug = 'platouri-revelion'");
     \Fumuri\Core\I18n::flush();
     $offer = require $repo . '/src/app/content/craciun/oferta.php';
     $slugs = array_column($offer['products'], 1);
@@ -24,7 +26,7 @@ $section('29. Oferta „Preparate de Crăciun”: 13 preparate, la bucată și l
     T::eq($afterInstall['placeholder'], 0, 'Produsul provizoriu „Ciolan afumat” (fără preț) a fost înlocuit de „Ciolan de porc”');
     T::eq($afterInstall['active'], 0, 'Actualizarea nu activează singură campania (o pornește administratorul)');
     $rows = [];
-    foreach (q("SELECT p.*, c.slug AS cat, c.kind FROM products p JOIN categories c ON c.id = p.category_id WHERE c.kind = 'seasonal'") as $r) {
+    foreach (q("SELECT p.*, c.slug AS cat, c.kind FROM products p JOIN categories c ON c.id = p.category_id WHERE c.kind = 'seasonal' AND c.slug LIKE 'craciun-%'") as $r) {
         $rows[$r['slug']] = $r;
     }
     $bad = [];
@@ -155,7 +157,7 @@ $section('29. Oferta „Preparate de Crăciun”: 13 preparate, la bucată și l
     T::ok((int)val("SELECT price_cents FROM products WHERE slug = 'brisket'") === 25000 && val("SELECT short_description FROM products WHERE slug = 'brisket'") === 'Text propriu',
         'Rulată din nou, instalarea ofertei nu suprascrie prețul și descrierea schimbate de administrator');
     T::ok(val('SELECT hero_subtitle FROM campaigns WHERE id = ?', [$xmas]) === 'Subtitlu propriu', '… nici textele campaniei modificate');
-    T::ok((int)val('SELECT COUNT(*) FROM campaign_products WHERE campaign_id = ?', [$xmas]) === $before && (int)val("SELECT COUNT(*) FROM products p JOIN categories c ON c.id = p.category_id WHERE c.kind = 'seasonal'") === 13
+    T::ok((int)val('SELECT COUNT(*) FROM campaign_products WHERE campaign_id = ?', [$xmas]) === $before && (int)val("SELECT COUNT(*) FROM products p JOIN categories c ON c.id = p.category_id WHERE c.kind = 'seasonal' AND c.slug LIKE 'craciun-%'") === 13
         && (int)val("SELECT COUNT(*) FROM campaign_products cp JOIN products p ON p.id = cp.product_id WHERE cp.campaign_id = ? AND p.slug = 'southern-combo'", [$xmas]) === 1,
         '… nu dublează preparatele și nu scoate produsele adăugate de administrator în campanie');
     foreach ($offer['products'] as [, $slug, , , $lei, $text]) {
@@ -163,4 +165,5 @@ $section('29. Oferta „Preparate de Crăciun”: 13 preparate, la bucată și l
     }
     q('UPDATE campaigns SET hero_subtitle = ? WHERE id = ?', [$offer['campaign_texts']['hero_subtitle'][1], $xmas]);
     \Fumuri\Services\Translations::installDefaults(\Fumuri\Core\App::db());
+    q("UPDATE campaigns SET is_active = 1 WHERE slug = 'platouri-revelion'");
 });

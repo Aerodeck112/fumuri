@@ -82,6 +82,7 @@ final class PageController extends Controller
             ],
             'bodyClass' => 'page-campaign theme-' . preg_replace('/[^a-z]/', '', (string)$c['theme']),
             'stickyOrder' => $open,
+            'stickyDishes' => (bool)array_filter($products, static fn($p) => Catalog::isSeasonal($p) && (int)$p['price_cents'] > 0),
             'preloadImage' => (string)$c['hero_image'],
         ]);
     }

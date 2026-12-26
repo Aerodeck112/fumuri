@@ -32,6 +32,8 @@ return [
         'craciun-porc' => ['name' => 'Pork'],
         'craciun-pasare' => ['name' => 'Poultry'],
         'craciun-peste' => ['name' => 'Fish'],
+        // Oferta de Revelion
+        'garnituri-sarbatori' => ['name' => 'Holiday sides'],
     ],
 
     'product' => [
@@ -174,6 +176,10 @@ return [
         'pui-intreg' => ['name' => 'Whole chicken (approx. 1 kg)', 'short_description' => 'Chicken with browned skin, juicy breast and tender legs, to carve at the family table.'],
         'dorada' => ['name' => 'Sea bream (400–600 g)', 'short_description' => 'Sea bream cooked whole over smoke, with fine white flesh and a delicate taste.'],
         'pastrav' => ['name' => 'Trout (300–400 g)', 'short_description' => 'Whole trout, with flesh that comes easily off the bone and a subtle smoky aroma.'],
+        // Garniturile din oferta de Revelion
+        'iahnie-de-fasole-in-stil-chicago' => ['name' => 'Chicago-style bean stew'],
+        'varza-calita-cu-bacon' => ['name' => 'Braised cabbage with bacon'],
+        'piure-de-cartofi-cu-usturoi-copt-si-afumat' => ['name' => 'Mashed potatoes with roasted, smoked garlic'],
         'somon' => ['name' => 'Salmon', 'short_description' => 'Salmon cooked over smoke, with juicy flesh that flakes easily into large pieces.'],
     ],
 
@@ -199,12 +205,12 @@ return [
             'name' => 'Slow-Fire New Year\'s Eve 2026',
             'hero_kicker' => 'New Year\'s Eve 2027',
             'hero_title' => 'You count the seconds to midnight. We counted the hours at the smoker.',
-            'hero_subtitle' => 'FUMURI platters for your New Year\'s Eve party: smoked meats, sides and sauces, ready to serve. Pre-order online and pick up at the time you choose.',
-            'intro_title' => 'Your party, our platters',
-            'intro_text' => 'Choose the platters, add sides and sauces, then set the pickup day and time. We take care of the rest.',
+            'hero_subtitle' => 'Beef, pork, poultry and fish, cooked over smoke in the FUMURI smoker, plus sides for your New Year\'s Eve table. Pre-order online and pick up at the time you choose.',
+            'intro_title' => 'Your party, our dishes',
+            'intro_text' => 'Choose the dishes, add the sides, then set the pickup day and time. We take care of the rest.',
             'faq' => $faq,
-            'seo_title' => 'New Year\'s Eve platters in Târgu Mureș – pre-order online',
-            'seo_description' => 'New Year\'s Eve platters with FUMURI smoked meats. Pre-order online, choose the pickup day and time in the centre of Târgu Mureș.',
+            'seo_title' => 'New Year\'s Eve dishes in Târgu Mureș – pre-order online',
+            'seo_description' => 'New Year\'s Eve dishes cooked over smoke in the FUMURI smoker: beef, pork, poultry and fish, plus sides. Pre-order online and pick up in the centre of Târgu Mureș.',
         ],
     ],
 

@@ -90,6 +90,9 @@ foreach ($packages as $pkg) {
     if ($to === '1.9.0') {
         $products += 12; // 13 preparate de Craciun adaugate, produsul provizoriu "Ciolan afumat" inlocuit
     }
+    if ($to === '1.10.0') {
+        $products += 3; // cele trei garnituri din oferta de Revelion
+    }
     $check((int)$val("SELECT price_cents FROM products WHERE slug = 'southern-combo'") === 18900 && (int)$val('SELECT COUNT(*) FROM products') === $products
         && $val("SELECT name FROM customers WHERE email = 'client.vechi@example.com'") === 'Client Vechi' && $val("SELECT `value` FROM settings WHERE `key` = 'business.address'") === '"Adresa de test 1"'
         && (int)$val("SELECT is_active FROM campaigns WHERE slug = 'platouri-craciun'") === 1 && (int)$val("SELECT is_active FROM campaigns WHERE slug = 'platouri-revelion'") === 0
@@ -117,6 +120,18 @@ foreach (['/club' => 404, '/rezervari' => 404, '/catering' => 404, '/meat-atlas'
     $r = $http('GET', $u);
     $check($r['code'] === $code, "$u → $code" . ($code === 404 ? ' (modul oprit implicit)' : ''), 'cod ' . $r['code']);
 }
+
+// v1.10.0: oferta de Revelion ajunge si pe un site instalat la 1.0.0 (preparatele de Craciun + 3 garnituri in campanie).
+$nyeRows = $pdo->query("SELECT p.slug, p.price_cents, p.unit_type, p.weight_grams FROM fumuri_upgrade.campaign_products cp JOIN fumuri_upgrade.products p ON p.id = cp.product_id JOIN fumuri_upgrade.campaigns c ON c.id = cp.campaign_id WHERE c.slug = 'platouri-revelion' ORDER BY cp.sort")->fetchAll(PDO::FETCH_ASSOC);
+$nyeBySlug = array_column($nyeRows, null, 'slug');
+$check(count($nyeRows) === 16 && (int)($nyeBySlug['brisket']['price_cents'] ?? 0) === 21900 && ($nyeBySlug['brisket']['unit_type'] ?? '') === 'kg'
+    && (int)($nyeBySlug['varza-calita-cu-bacon']['price_cents'] ?? 0) === 1900 && (int)($nyeBySlug['piure-de-cartofi-cu-usturoi-copt-si-afumat']['price_cents'] ?? 0) === 1700
+    && ($nyeBySlug['iahnie-de-fasole-in-stil-chicago']['unit_type'] ?? '') === 'portie' && (int)($nyeBySlug['iahnie-de-fasole-in-stil-chicago']['weight_grams'] ?? 0) === 200,
+    'Actualizarea 1.10.0 a pus în campania de Revelion cele 13 preparate de Crăciun (la kilogram și la bucată) și cele 3 garnituri la 200 g (' . count($nyeRows) . ')');
+$check((int)$pdo->query("SELECT COUNT(*) FROM fumuri_upgrade.content_translations t JOIN fumuri_upgrade.products p ON p.id = t.entity_id AND t.entity = 'product' WHERE p.slug = 'varza-calita-cu-bacon' AND t.field = 'name'")->fetchColumn() === 2,
+    'Garniturile au primit traducerile în maghiară și engleză');
+$check($pdo->query("SELECT intro_title FROM fumuri_upgrade.campaigns WHERE slug = 'platouri-revelion'")->fetchColumn() === 'Petrecerea ta, preparatele noastre'
+    && (int)$pdo->query("SELECT is_active FROM fumuri_upgrade.campaigns WHERE slug = 'platouri-revelion'")->fetchColumn() === 0, 'Textele campaniei de Revelion vorbesc despre preparate; campania rămâne oprită până o pornește administratorul');
 
 // v1.9.1: corecturile de aspect si de robustete ajung prin actualizare.
 $cssChain = preg_replace('/\s+/', '', (string)file_get_contents($site . '/assets/admin.css'));

@@ -161,7 +161,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElem
 
 <?php if (empty($hideCartButton)): ?>
 <div class="order-bar<?= $cartCount > 0 ? ' is-visible' : '' ?><?= !empty($stickyOrder) ? ' order-bar--campaign' : '' ?>" data-order-bar role="region" aria-label="<?= e(t('cart.title')) ?>">
-  <a class="order-bar__cta" href="#platouri" data-order-bar-empty<?= $cartCount > 0 || empty($stickyOrder) ? ' hidden' : '' ?>><?= e(t('campaign.cta_order')) ?></a>
+  <a class="order-bar__cta" href="#platouri" data-order-bar-empty<?= $cartCount > 0 || empty($stickyOrder) ? ' hidden' : '' ?>><?= e(t(!empty($stickyDishes) ? 'campaign.cta_order_dishes' : 'campaign.cta_order')) ?></a>
   <button class="order-bar__cart" type="button" data-cart-open<?= $cartCount > 0 ? '' : ' hidden' ?> data-order-bar-cart>
     <span><span data-cart-count><?= e(qty_fmt($cartCount)) ?></span> <?= e(t('cart.in_cart')) ?></span>
     <strong><?= e(t('cart.checkout')) ?> <span data-cart-total></span></strong>

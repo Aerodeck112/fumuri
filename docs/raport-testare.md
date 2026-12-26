@@ -1,12 +1,12 @@
-# Raport de testare FUMURI v1.9.1
+# Raport de testare FUMURI v1.10.0
 
-Data rulării: 09.12.2026 08:01  
+Data rulării: 26.12.2026 10:32  
 Mediu: PHP 8.3.6, 10.11.14-MariaDB-0ubuntu0.24.04.1, server PHP local, procesator de plăți Stripe **simulat** (aceleași apeluri HTTP și aceeași semnătură de webhook ca în producție).  
-Comandă: `php tests/run.php` (durată: 18.1 s)
+Comandă: `php tests/run.php` (durată: 14.7 s)
 
 ## Rezultat
 
-**721 verificări reușite, 0 eșuate.**
+**750 verificări reușite, 0 eșuate.**
 
 Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date separată: aceleași rute, aceleași formulare și aceleași verificări de securitate ca pe site-ul real.
 
@@ -42,6 +42,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 | 28. Comenzi și emailuri în limba clientului; restaurantul lucrează în română | 13 | 0 |
 | 29. Oferta „Preparate de Crăciun”: 13 preparate, la bucată și la kilogram | 49 | 0 |
 | 30. Robustețe: parametri neașteptați și proporțiile din Control Center | 25 | 0 |
+| 31. Oferta de Revelion: preparatele de Crăciun (la bucată și la kilogram) plus trei garnituri | 29 | 0 |
 
 ## 1. Pagini publice și protecția fișierelor
 
@@ -306,7 +307,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 
 ## 12. Actualizări prin ZIP
 
-- ✅ Pachetul de actualizare 1.9.2 a fost construit și semnat
+- ✅ Pachetul de actualizare 1.10.1 a fost construit și semnat
 - ✅ Pachetul conține doar fișierele modificate (3)
 - ✅ Fișier modificat după semnare → respins (integritate SHA-256)
 - ✅ Manifest modificat → semnătură invalidă → respins
@@ -321,7 +322,7 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Pachetul modificat încărcat prin Control Center este respins și șters
 - ✅ Pachetul valid este acceptat și prezentat (versiune, noutăți) înainte de aplicare
 - ✅ Fără parola administratorului, actualizarea nu pornește
-- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.9.2
+- ✅ Actualizarea a fost aplicată: versiunea instalată este 1.10.1
 - ✅ Migrația din pachet a fost rulată
 - ✅ Fișierele eliminate din noua versiune sunt șterse
 - ✅ Comenzile, prețurile, fotografiile și configurația NU au fost modificate de actualizare
@@ -853,6 +854,38 @@ Testele rulează prin HTTP pe o copie izolată a aplicației, cu bază de date s
 - ✅ Request::get() tratează un parametru trimis ca tablou drept absent
 - ✅ Request::postStr() păstrează textul nemodificat și ignoră tablourile
 - ✅ Nicio eroare nouă în jurnalul serverului după toate aceste cereri
+
+## 31. Oferta de Revelion: preparatele de Crăciun (la bucată și la kilogram) plus trei garnituri
+
+- ✅ După instalare, campania de Revelion conține cele 13 preparate de Crăciun și cele 3 garnituri, în ordinea din ofertă
+- ✅ Actualizarea nu activează singură campania de Revelion (o pornește administratorul)
+- ✅ Garniturile au denumirea, prețul și gramajul transmise (200 g / porție); fără descriere inventată, alergenii rămân de confirmat
+- ✅ Iahnie de fasole 19 lei, varză călită cu bacon 19 lei, piure de cartofi 17 lei
+- ✅ În Control Center garniturile apar „de verificat” (lipsesc fotografia și alergenii)
+- ✅ Preparatele de Crăciun nu au fost dublate sau schimbate: aceleași produse, aceleași prețuri, tot la kilogram
+- ✅ Pagina de Revelion grupează oferta: Vită, Porc, Pasăre, Pește, Garnituri de sărbători
+- ✅ Pe pagina de Revelion apar 16 produse (13 preparate + 3 garnituri)
+- ✅ Garnitura apare cu denumire, „200 g” și 19 lei / porție
+- ✅ Un produs fără fotografie nu lasă un pătrat gol pe pagină
+- ✅ Brisket rămâne la 219 lei / kg, din 0,5 în 0,5 kg
+- ✅ Textele campaniei vorbesc despre preparate și garnituri, nu despre platouri
+- ✅ Butonul fix de pe telefon spune „Comandă preparatele”
+- ✅ În meniu și pe prima pagină campania se numește „Preparate de Revelion”
+- ✅ Garniturile de sărbători nu apar în meniul zilnic
+- ✅ În campania de Revelion, 1,5 kg de brisket = 328,50 lei
+- ✅ 2 porții de varză călită = 38 lei
+- ✅ Comanda de Revelion se plasează
+- ✅ Subtotal: 2 kg coaste (258) + 3 × iahnie (57) + piure (17) = 332 lei
+- ✅ Emailul de confirmare arată kilogramele și porțiile
+- ✅ Oferta de Revelion apare tradusă în maghiară
+- ✅ Oferta de Revelion apare tradusă în engleză
+- ✅ Pagina de Revelion nu are texte rămase în română (hu)
+- ✅ Pagina de Revelion nu are texte rămase în română (en)
+- ✅ Raportul de traduceri nu semnalează nimic netradus după adăugarea garniturilor
+- ✅ După termenul-limită al campaniei, garnitura de sărbători nu mai poate fi comandată
+- ✅ O listă de produse aranjată de administrator este păstrată; oferta se adaugă lângă ea
+- ✅ Un text al campaniei modificat de administrator nu este suprascris
+- ✅ Un preț sau o denumire schimbate între timp rămân cum le-a pus administratorul; produsele nu se dublează
 
 ## Ce NU acoperă testele automate
 

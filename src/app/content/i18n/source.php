@@ -110,6 +110,10 @@ return array (
     array (
       'name' => 'b5d8d8f7ca76',
     ),
+    'garnituri-sarbatori' => 
+    array (
+      'name' => '166383fef89c',
+    ),
   ),
   'product' => 
   array (
@@ -748,6 +752,18 @@ return array (
       'name' => 'aebded0181e7',
       'short_description' => 'd067fd9be774',
     ),
+    'iahnie-de-fasole-in-stil-chicago' => 
+    array (
+      'name' => 'd31d2468a6b7',
+    ),
+    'varza-calita-cu-bacon' => 
+    array (
+      'name' => '69ec3e53cc07',
+    ),
+    'piure-de-cartofi-cu-usturoi-copt-si-afumat' => 
+    array (
+      'name' => 'bde63e7ec558',
+    ),
   ),
   'option_group' => 
   array (
@@ -782,12 +798,12 @@ return array (
       'name' => '87c58e5569c1',
       'hero_kicker' => '512a1a3cb3a8',
       'hero_title' => 'a52ed5dc7256',
-      'hero_subtitle' => 'eccf3c020b62',
-      'intro_title' => '48e57f26e7ae',
-      'intro_text' => '453ac4ab1f17',
+      'hero_subtitle' => 'e9e830d42d78',
+      'intro_title' => '67df6d987cd3',
+      'intro_text' => 'edec9d767a9f',
       'faq' => '88f8af239bd6',
-      'seo_title' => 'cd2a0728f7d2',
-      'seo_description' => '64a9a2192883',
+      'seo_title' => '320e84050b07',
+      'seo_description' => 'e9237ad74fee',
     ),
   ),
   'page' => 

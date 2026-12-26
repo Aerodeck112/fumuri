@@ -84,6 +84,18 @@ Clientul alege tipul evenimentului, data, numărul de persoane și cantitățile
 
 Adresele paginilor: `/platouri-craciun/` și `/platouri-revelion/`.
 
+### Oferta de Revelion (din v1.10.0)
+
+Actualizarea 1.10.0 pune în campania de Revelion (`/platouri-revelion/`) **toate cele 13 preparate din oferta de Crăciun**, cu aceleași prețuri, la bucată și la kilogram, plus trei **garnituri de sărbători** la 200 g / porție: Iahnie de fasole în stil Chicago (19 lei), Varză călită cu bacon (19 lei) și Piure de cartofi cu usturoi copt și afumat (17 lei). În meniu și pe prima pagină campania se numește acum „Preparate de Revelion”.
+
+**Ce ai de făcut după actualizare:**
+
+1. **Campanii → Revelion la foc mocnit**: verifică **termenul-limită** al precomenzilor și **zilele de ridicare** (cele puse la instalare: 28 decembrie, ora 20:00; ridicare 30–31 decembrie), apoi **activează** campania, dacă nu este deja activă.
+2. **Produse → filtrul „De verificat”**: cele trei garnituri nu au fotografie și descriere (restaurantul a transmis doar denumirea, gramajul și prețul). Le poți adăuga din pagina fiecărui produs; tot acolo confirmi **alergenii**.
+3. Preparatele sunt aceleași produse ca la Crăciun: un preț schimbat la un preparat se vede în ambele campanii.
+
+Actualizarea nu șterge nimic din ce ai aranjat deja: dacă ai pus singur produse în campania de Revelion sau i-ai schimbat textele, ele rămân, iar oferta se adaugă lângă ele.
+
 ### Oferta „Preparate de Crăciun” (din v1.9.0)
 
 Actualizarea 1.9.0 pune în campania de Crăciun cele 13 preparate din oferta restaurantului, cu prețurile, descrierile și fotografiile lor, grupate pe **Vită, Porc, Pasăre, Pește**. Pe pagina campaniei fiecare preparat apare ca o fișă cu fotografie, descriere, preț și buton de comandă.

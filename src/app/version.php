@@ -1,2 +1,2 @@
 <?php
-return '1.9.1';
+return '1.10.0';

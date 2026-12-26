@@ -7,6 +7,9 @@ Bifează în ordine. Punctele marcate **[obligatoriu]** blochează lansarea; ace
 Platforma nu conține date inventate. Următoarele lipsesc din materialele primite și trebuie completate:
 
 - [x] **Preparatele de Crăciun**: cele 13 preparate din oferta restaurantului (denumiri, prețuri la bucată / la kilogram, descrieri, fotografii) sunt în campanie din v1.9.0.
+- [x] **Oferta de Revelion**: preparatele de Crăciun (aceleași prețuri, la bucată și la kilogram) și trei garnituri la 200 g / porție sunt în campania de Revelion din v1.10.0.
+- [ ] **[obligatoriu]** **Campania de Revelion**: termenul-limită, zilele de ridicare și activarea. → *Campanii* → „Revelion la foc mocnit”.
+- [ ] **Garniturile de Revelion**: fotografie, descriere și alergeni (au fost transmise doar denumirea, gramajul și prețul). → *Produse* → filtrul „De verificat”.
 - [ ] **[obligatoriu]** **Alergenii preparatelor de Crăciun**: oferta nu îi preciza. → *Produse* → filtrul „Alergeni neconfirmați” → bifează și confirmă.
 - [ ] **Cantitatea minimă la kilogram** (acum 0,5 kg, în pași de 0,5 kg) – de confirmat sau schimbat. → *Produse* → produsul → „Cantități”.
 - [ ] **[obligatoriu]** **Platourile de Revelion**: denumire, compoziție, gramaj, număr de persoane, preț, fotografie. În acest moment campania de Revelion conține produsele din meniul existent (Southern Combo, Smoked BBQ Ribs, Buffalo Chicken Wings, Kentucky Combo). → *Produse* → „Produs nou”, apoi *Campanii* → „Produse în campanie”.
